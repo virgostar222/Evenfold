@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.9.0';
+const VERSION='1.9.1';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -309,7 +309,7 @@ function renderToday(){
  const adv=ST().auto!==false?autoPlan(Math.max(1,w)).pop():null;
  const list=weighList(),a=list.length?avg7(list,list[list.length-1].id):null;
  const todayW=S.weighs[t];
- $('v-today').innerHTML=`<div class="top"><div><div class="eyebrow">${esc(new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</div><h1>${greet}${name}</h1></div><div class="hdact"><a class="avatar" href="#profile" aria-label="Your profile and journal">${avatarHTML()}</a><a class="icon-btn" href="#more" aria-label="Settings">${ic('gear')}</a></div></div>
+ $('v-today').innerHTML=`<div class="top"><div><div class="eyebrow">${esc(new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</div><h1>${greet}${name}</h1></div><div class="hdact"><a class="avatar" href="#profile" aria-label="Your profile and journal">${avatarHTML()}</a><a class="icon-btn setlogo" href="#more" aria-label="Settings">${LOGO}</a></div></div>
  ${banners}
  ${heroHTML({t,k,pd,w,ph,sess,sets,T,tt})}
  ${nextUpHTML(t,T,tt,pd,sess)}

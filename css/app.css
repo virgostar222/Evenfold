@@ -464,3 +464,4 @@ input.sw::after{transition:transform .28s var(--ease-pop)}
 @keyframes markIn{from{opacity:0;transform:scale(.9) rotate(-8deg)}}
 details[open]>:not(summary){animation:sheetIn .3s var(--ease-out)}
 @media(prefers-reduced-motion:reduce){.view.enter .card,.view.enter .rg,.view.enter .bar i,.sheet.on #sheetBody>*{animation:none!important}}
+.icon-btn.setlogo .logo-mark{width:21px;height:19px;color:var(--ink);transition:transform .35s var(--ease-pop)}.icon-btn.setlogo:active .logo-mark{transform:rotate(-25deg) scale(.9)}
