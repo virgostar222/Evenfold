@@ -32,7 +32,7 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
 
 (async()=>{
  await new Promise(r=>server.listen(PORT,r));
- b=await pptr.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox']});
+ b=await pptr.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  pg=await b.newPage();await pg.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
  await b.defaultBrowserContext().overridePermissions(BASE.slice(0,-1),['geolocation']);
  pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|ERR_|esm\.sh|openfoodfacts/.test(m.text()))errs.push(m.text())});
@@ -136,6 +136,14 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   await ev(()=>recapOpen());ok(await pg.$('#rcp .rcbig'),'no recap');for(let i=0;i<5;i++)await click('[data-a=rcnext]');ok(await pg.$('[data-a=rcshare]'),'no share slide');await click('[data-a=rcshare]');ok(await ev(()=>SHR&&SHR.kind==='month'),'month share');await click('[data-a=shclose]');await W(300);
   await pg.goto(BASE+'#progress');await W(400);ok(await ev(()=>!!document.querySelector('#v-progress .scrub')||!document.querySelector('#gChart circle')),'no scrub layer')});
  await test('PR shows a banner',async()=>{await ev(()=>{const e=cur&&cur.ex[0];if(e)prBanner(e,{w:'100',r:'5'})});ok(await ev(()=>!cur||document.getElementById('prb')?.classList.contains('on')),'no banner')});
+
+ console.log('Camera');
+ await test('barcode scanner turns the camera off when closed',async()=>{await pg.goto(BASE+'#food');await W(300);
+  await ev(()=>{window.BarcodeDetector=class{detect(){return Promise.resolve([])}};barcodeSheet()});await W(1500);
+  ok(await ev(()=>{const v=$('bcV');return !!(v&&v.srcObject&&v.srcObject.getTracks().some(t=>t.readyState==='live'))}),'camera did not start');
+  const tr=await ev(()=>{window._tr=$('bcV').srcObject.getTracks();return _tr.length});await ev(()=>closeSheet());await W(200);
+  ok(await ev(()=>_tr.every(t=>t.readyState==='ended')),'camera still on after close');
+  await ev(()=>barcodeSheet());await W(30);await ev(()=>closeSheet());await W(1500);ok(await ev(()=>!scan&&!($('bcV')&&$('bcV').srcObject)),'camera started after a fast close')});
 
  console.log('Premium');
  await test('exercise demo animates, Health paste applies, weekly review runs',async()=>{await ev(()=>{closeSheet();exInfoSheet(EX.squat.n)});await W(700);ok(await pg.$('#sheetBody .dmbox'),'no demo');

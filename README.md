@@ -30,6 +30,21 @@
 - **Trust:** sources on every tip with the date the evidence was last checked, undo on deletes, and a privacy page listing what is stored and what leaves the phone.
 - **Feel:** a floating glass tab bar, dark and light themes with any accent colour. Animations use only transform and opacity, and they respect Reduce Motion.
 
+## Add it to your Home Screen
+
+**iPhone and iPad (Safari)**
+1. Open https://virgostar222.github.io/Evenfold/ in Safari.
+2. Tap the More button (three dots) next to the address bar, then Share. On iOS 18 and earlier, tap the Share button in the toolbar.
+3. Tap Add to Home Screen. Swipe up or tap View More if you don't see it.
+4. Keep Open as Web App on, then tap Add.
+
+**Android (Chrome)**
+1. Open the link in Chrome.
+2. Tap the menu (three dots, top right), then Add to Home screen or Install app.
+3. Tap Install.
+
+Your data lives in the installed app on your phone. If you remove the icon, export a backup first from Settings › Backup and data.
+
 ## Privacy
 
 Everything stays on your device in local storage and IndexedDB. There are no accounts and no tracking. Backups are JSON files you save yourself.

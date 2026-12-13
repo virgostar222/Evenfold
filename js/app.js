@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.15.0';
+const VERSION='1.15.1';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -807,7 +807,7 @@ async function aiRun(mode){const out=$('aiOut'),txt=$('aiTxt').value.trim();if(m
 function renderMore(){const st=ST(),P=S.profile,T=tgt(today()),u=U();
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  $('v-more').innerHTML=`<div class="top"><div><h1>Settings</h1></div><a class="icon-btn" href="#today" aria-label="Back">${ic('x')}</a></div>
- ${standalone?'':`<div class="card"><h3>Install on your home screen</h3><ol class="cues"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><p class="mute small">On Android Chrome, use the menu › Install app.</p></div>`}
+ ${standalone?'':`<div class="card"><h3>Install on your home screen</h3><ol class="cues"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>More</b> button (three dots) next to the address bar, then <b>Share</b>. On iOS 18 and earlier, tap the <b>Share</b> button in the toolbar.</li><li>Tap <b>Add to Home Screen</b>. Swipe up or tap <b>View More</b> if you do not see it.</li><li>Keep <b>Open as Web App</b> on, then tap <b>Add</b>.</li></ol><p class="mute small">On Android Chrome, use the menu › Install app.</p></div>`}
  <div class="card"><div class="hd"><h3>Appearance</h3></div>
  <div class="seg" style="margin-bottom:12px">${[['dark','Dark'],['light','Light'],['auto','Auto']].map(([k,l])=>`<button class="${(st.theme||'dark')===k?'on':''}" data-a="settheme" data-t="${k}">${l}</button>`).join('')}</div>
  <div class="accrow"><button class="swatch ${(st.accent||'mono')==='mono'?'on':''}" data-a="setaccent" data-t="mono"><i style="background:linear-gradient(90deg,#0a0a0b 0 33%,#8e8e93 33% 66%,#f5f5f7 66%)"></i><span>Mono</span></button>

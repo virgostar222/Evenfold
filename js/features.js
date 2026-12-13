@@ -6,6 +6,9 @@
 /* ---------- hooks: run extra code after the app's own render functions ---------- */
 const AFTER={};
 function installFeatures(){
+ // the camera is only on while the scanner is open
+ {const cs=window.closeSheet;if(cs)window.closeSheet=function(...a){stopScan();return cs.apply(this,a)};const sh=window.sheet;if(sh)window.sheet=function(...a){if(scan)stopScan();return sh.apply(this,a)};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScan()});window.addEventListener('pagehide',()=>stopScan())}
  if(typeof foodSheet==='function'&&!foodSheet._h){const fs0=foodSheet;window.foodSheet=function(m){fs0(m);if(!ST().aiKey){const g=document.querySelector('#sheetBody .grid3');g&&g.remove()}const t=document.querySelector('#fTabs');t&&t.insertAdjacentHTML('beforeend','<button data-a="ftab" data-t="hands">Hands</button>')};window.foodSheet._h=1}
  if(typeof foodResults==='function'&&!foodResults._h){const fr0=foodResults;window.foodResults=function(){if(fTab!=='hands')return fr0();document.querySelectorAll('#fTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='hands'));const H=handPer();
   $('fRes').innerHTML=`<p class="mute small" style="margin:4px 0 10px">No scale? Tap a hand portion to add it to ${esc(fMeal)}. ${I('hands')}</p><div class="hgrid">${['palm','cup','thumb','fist'].map(k=>`<button class="hbtn" data-a="handf" data-k="${k}"><em class="hword">${HAND_WORD[k]}</em><b>+1</b><span>${esc(H[k].what)}</span></button>`).join('')}</div>
@@ -337,13 +340,18 @@ function barcodeSheet(meal){fMeal=meal||fMeal;
  <p class="mute tiny" style="text-align:center;margin-top:8px">Product data from Open Food Facts, a free, open database built by volunteers. Check the numbers against the package.</p>`,startScan)}
 async function startScan(){stopScan();const v=$('bcV');if(!v)return;const msg=t=>{const m=$('bcMsg');if(m)m.textContent=t};
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Camera not available here. Type the number instead.');return}
- try{scan={};
-  if('BarcodeDetector' in window){const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});scan.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=scan.stream;await v.play();
-   const loop=async()=>{if(!scan||!$('bcV'))return;try{const r=await det.detect(v);if(r.length){gotCode(r[0].rawValue);return}}catch(e){}scan.raf=requestAnimationFrame(loop)};loop()}
-  else{msg('Starting camera…');const {BrowserMultiFormatReader}=await import('https://esm.sh/@zxing/browser@0.1.5');const rd=new BrowserMultiFormatReader();
-   scan.ctl=await rd.decodeFromConstraints({video:{facingMode:'environment'}},v,(res)=>{if(res&&scan){gotCode(res.getText())}});msg('Point the camera at the barcode on the package.')}
- }catch(e){msg(e&&e.name==='NotAllowedError'?'Camera permission was denied. Allow it in Settings, or type the number.':'Could not start the camera. Type the number instead.')}}
-function stopScan(){if(!scan)return;try{scan.raf&&cancelAnimationFrame(scan.raf);scan.ctl&&scan.ctl.stop();scan.stream&&scan.stream.getTracks().forEach(t=>t.stop())}catch(e){}scan=null}
+ const me=scan={};const alive=()=>scan===me&&$('bcV')&&$('sheet').classList.contains('on');
+ // if the scanner was closed while the camera was starting, turn it straight off
+ const keep=st=>{if(!alive()){st&&st.getTracks().forEach(t=>t.stop());return false}me.stream=st;return true};
+ try{
+  if('BarcodeDetector' in window){const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(!keep(st))return;v.srcObject=st;await v.play();
+   const loop=async()=>{if(!alive())return stopScan();try{const r=await det.detect(v);if(r.length){gotCode(r[0].rawValue);return}}catch(e){}if(scan===me)me.raf=requestAnimationFrame(loop)};loop()}
+  else{msg('Starting camera…');const {BrowserMultiFormatReader}=await import('https://esm.sh/@zxing/browser@0.1.5');if(!alive())return;const rd=new BrowserMultiFormatReader();
+   const ctl=await rd.decodeFromConstraints({video:{facingMode:'environment'}},v,(res)=>{if(res&&scan===me){gotCode(res.getText())}});me.ctl=ctl;if(!keep(v.srcObject)){try{ctl.stop()}catch(e){}return}msg('Point the camera at the barcode on the package.')}
+ }catch(e){if(scan===me)msg(e&&e.name==='NotAllowedError'?'Camera permission was denied. Allow it in Settings, or type the number.':'Could not start the camera. Type the number instead.')}}
+function stopScan(){const s=scan;scan=null;try{s&&s.raf&&cancelAnimationFrame(s.raf)}catch(e){}try{s&&s.ctl&&s.ctl.stop()}catch(e){}
+ try{s&&s.stream&&s.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+ const v=$('bcV');if(v){try{v.pause();v.srcObject&&v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}catch(e){}}}
 function gotCode(code){buzz(40);stopScan();if($('bcCode'))$('bcCode').value=code;lookupCode(code)}
 async function lookupCode(code){code=String(code||'').replace(/\D/g,'');const out=$('bcOut');if(!out)return;if(code.length<8){toast('Barcodes are 8 to 14 digits');return}
  const cache=ST().bcCache||(ST().bcCache={});if(cache[code]){showProduct(cache[code]);return}
@@ -362,7 +370,7 @@ function showProduct(f){const out=$('bcOut');if(!out)return;const g0=f.sq||100;
  <div id="bcCalc" class="mute small" style="margin:8px 0"></div><button class="btn pri block" data-a="bclog">Add to log</button></div>`;
  const calc=()=>{const g=num($('bcG').value)/100;$('bcCalc').textContent=`${fmt(f.k*g)} kcal · P ${r1(f.p*g)} g · C ${r1(f.c*g)} g · F ${r1(f.f*g)} g`};$('bcG').oninput=calc;calc();scan={prod:f}}
 function bcLog(){const f=scan&&scan.prod;if(!f)return;const g=num($('bcG').value),x=g/100,m=$('bcM').value;
- setDay(fDate,d=>d.items.push({n:f.n,q:g+' g',m,k:Math.round(f.k*x),p:r1(f.p*x),c:r1(f.c*x),f:r1(f.f*x)}));scan=null;closeSheet();renderFood();toast('Added '+esc(f.n))}
+ setDay(fDate,d=>d.items.push({n:f.n,q:g+' g',m,k:Math.round(f.k*x),p:r1(f.p*x),c:r1(f.c*x),f:r1(f.f*x)}));closeSheet();renderFood();toast('Added '+esc(f.n))}
 
 /* ---------- workout templates and programs ---------- */
 function tplSheet(){const T=ST().tpls||[],P=ST().programs||[];
@@ -833,6 +841,11 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.15.1',d:'December 13, 2026',items:[
+  'New program covers: a soft gradient for each type of program, with its own drawing, like plates, rings, a clock or a route.',
+  'Program cards no longer have a dark edge around the cover, and their corners are smooth.',
+  'The barcode scanner now turns the camera off as soon as you close it, switch apps or open something else.',
+  'Updated install steps for the latest iPhone Safari.']},
  {v:'1.15.0',d:'December 13, 2026',items:[
   'Exercise guides now show a moving demo with the timing for each rep.',
   'Connect Apple Health with a Shortcut and paste your steps, sleep and weight in one tap.',

@@ -8,16 +8,36 @@ const EVIDENCE_CHECKED='2026-12-13'; // the weekly evidence check updates this d
 const COVER_IC={Gym:'lift',Strength:'lift',Hypertrophy:'up2',Home:'look',Calisthenics:'user',
  'Short on time':'clock',Health:'spark',Hybrid:'run'};
 function hashStr(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
-function progCover(p,big){const h=hashStr(p.id),r=(n,m)=>((h>>n)%m),cx=205+r(1,70),cy=58+r(5,40),R=44+r(9,22),rot=r(13,4)*45;
- const lv={Beginner:1,Intermediate:2,Advanced:3}[p.level]||1,days=progPerWeek(p),id='cg'+p.id;
- const bars=Array.from({length:7},(_,i)=>`<rect x="${18+i*11}" y="${big?132:112}" width="7" height="${i<days?14:6}" rx="3.5" class="${i<days?'cvon':'cvoff'}" transform="translate(0 ${i<days?0:8})"/>`).join('');
- return `<svg class="pcover" viewBox="0 0 320 ${big?160:140}" role="img" aria-label="${esc(p.name)} cover">
- <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="cvg1"/><stop offset="1" class="cvg2"/></linearGradient></defs>
- <rect width="320" height="${big?160:140}" fill="url(#${id})"/>
- <g transform="translate(${cx-R*1.14} ${cy-R}) scale(${R/50})" class="cvmark"><path d="M50 7 A43 43 0 0 0 50 93" fill="none" class="cvline" stroke="currentColor" stroke-width="14" stroke-linecap="round"/><path d="M64 0 A50 50 0 0 1 64 100 Z" class="cvfill"/></g>
- <circle cx="${cx}" cy="${cy}" r="${R*1.45}" class="cvring" fill="none"/>
- <g transform="translate(18 18)" class="cvic">${ic(COVER_IC[p.cat]||'lift').replace('<svg ','<svg width="26" height="26" ')}</g>
- <g class="cvlv">${[1,2,3].map(i=>`<circle cx="${102+i*11}" cy="${big?139:119}" r="4" class="${i<=lv?'cvon':'cvoff'}"/>`).join('')}</g>
+const COVER_PAL={Gym:['#ff6a3d','#ffb347','#3a0f1a'],Strength:['#ff3b5c','#ff8a5c','#2a0a14'],Hypertrophy:['#a770ef','#ff7ac6','#1e0b3a'],Home:['#ff7a7a','#f6b26b','#3a1450'],
+ Calisthenics:['#36d1dc','#5b86e5','#0e1a4a'],'Short on time':['#ffb347','#ff5f9e','#3a0d2a'],Health:['#7fd6ff','#b490ca','#1a1d4a'],Hybrid:['#4facfe','#ff9a6b','#101a3a']};
+// a line drawing per program type, drawn in white over the gradient
+function coverMotif(cat,H,h){const x=196+((h>>3)%24),y=H/2+6;const v=(h>>6)%3;
+ if(cat==='Gym'&&v===1)cat='_db';if(cat==='Gym'&&v===2)cat='Strength';if(cat==='Home'&&v===1)cat='_db';const L='fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"';
+ switch(cat){
+ case 'Gym':return `<g ${L} stroke-width="2.4"><line x1="${x-120}" y1="${y}" x2="${x+120}" y2="${y}" opacity=".5"/><circle cx="${x}" cy="${y}" r="54"/><circle cx="${x}" cy="${y}" r="40" opacity=".7"/><circle cx="${x}" cy="${y}" r="11"/><circle cx="${x}" cy="${y}" r="68" opacity=".35"/></g>`;
+ case 'Strength':return `<g ${L} stroke-width="2.6"><line x1="${x-130}" y1="${y}" x2="${x+130}" y2="${y}" stroke-width="5" opacity=".6"/>${[0,16,30].map((d,i)=>`<rect x="${x-40+d}" y="${y-58+i*8}" width="12" height="${116-i*16}" rx="5"/>`).join('')}${[0,16,30].map((d,i)=>`<rect x="${x+28-d}" y="${y-58+i*8}" width="12" height="${116-i*16}" rx="5" opacity=".6"/>`).join('')}</g>`;
+ case 'Hypertrophy':return `<g ${L} stroke-width="2">${Array.from({length:7},(_,i)=>`<path d="M${x-150} ${y-48+i*16} C ${x-80} ${y-80+i*16}, ${x-20} ${y-10+i*16}, ${x+40} ${y-40+i*16} S ${x+120} ${y-60+i*16}, ${x+160} ${y-30+i*16}" opacity="${.25+i*.08}"/>`).join('')}</g>`;
+ case 'Home':return `<g ${L} stroke-width="2.6"><path d="M${x-22} ${y-30} a22 22 0 0 1 44 0"/><circle cx="${x}" cy="${y+12}" r="36"/><path d="M${x-14} ${y+4} h28" opacity=".6"/><g opacity=".45"><rect x="${x-110}" y="${y+18}" width="12" height="30" rx="4"/><rect x="${x-66}" y="${y+18}" width="12" height="30" rx="4"/><line x1="${x-98}" y1="${y+33}" x2="${x-66}" y2="${y+33}" stroke-width="4"/></g></g>`;
+ case 'Calisthenics':return `<g ${L} stroke-width="2.6"><line x1="${x-120}" y1="${y-48}" x2="${x+62}" y2="${y-48}" stroke-width="5"/><line x1="${x-30}" y1="${y-48}" x2="${x-30}" y2="${y+4}" opacity=".6"/><line x1="${x+30}" y1="${y-48}" x2="${x+30}" y2="${y+4}" opacity=".6"/><circle cx="${x-30}" cy="${y+22}" r="18"/><circle cx="${x+30}" cy="${y+22}" r="18"/></g>`;
+ case 'Short on time':return `<g ${L} stroke-width="2.6"><circle cx="${x}" cy="${y}" r="50" opacity=".45"/><circle cx="${x}" cy="${y}" r="50" stroke-width="6" stroke-dasharray="${Math.PI*100*.3} 400" transform="rotate(-90 ${x} ${y})"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${x+Math.sin(a)*38}" y1="${y-Math.cos(a)*38}" x2="${x+Math.sin(a)*43}" y2="${y-Math.cos(a)*43}" opacity=".6"/>`}).join('')}<line x1="${x}" y1="${y}" x2="${x}" y2="${y-28}"/><line x1="${x}" y1="${y}" x2="${x+18}" y2="${y+8}"/></g>`;
+ case 'Health':return `<g ${L} stroke-width="2.2">${[30,48,66].map((r,i)=>`<circle cx="${x}" cy="${y}" r="${r}" opacity="${.55-i*.15}"/>`).join('')}<path d="M${x-150} ${y} H${x-40} l10 -22 l14 44 l12 -36 l8 14 H${x+150}" stroke-width="3"/></g>`;
+ case 'Hybrid':return `<g ${L} stroke-width="2.6"><path d="M${x-140} ${y+40} C ${x-90} ${y-50}, ${x-30} ${y+60}, ${x+10} ${y-10} S ${x+60} ${y-40}, ${x+80} ${y-20}" stroke-dasharray="2 9" stroke-width="3.4"/><circle cx="${x+80}" cy="${y-20}" r="7" fill="#fff"/><circle cx="${x-140}" cy="${y+40}" r="5"/></g>`;
+ case '_db':return `<g ${L} stroke-width="2.6"><rect x="${x-84}" y="${y-40}" width="22" height="80" rx="8"/><rect x="${x-58}" y="${y-28}" width="16" height="56" rx="6" opacity=".7"/><line x1="${x-42}" y1="${y}" x2="${x+42}" y2="${y}" stroke-width="6"/><rect x="${x+42}" y="${y-28}" width="16" height="56" rx="6" opacity=".7"/><rect x="${x+62}" y="${y-40}" width="22" height="80" rx="8"/></g>`;
+ default:return ''}}
+function progCover(p,big){const h=hashStr(p.id),H=big?160:140,c0=COVER_PAL[p.cat]||COVER_PAL.Gym,c=(h>>2)%2?[c0[1],c0[0],c0[2]]:c0,id='cg'+p.id+(big?'b':''),r=(n,m)=>(h>>n)%m;
+ const lv={Beginner:1,Intermediate:2,Advanced:3}[p.level]||1,days=progPerWeek(p);
+ const bars=Array.from({length:7},(_,i)=>`<rect x="${18+i*11}" y="${H-28+(i<days?0:8)}" width="7" height="${i<days?14:6}" rx="3.5" fill="#fff" opacity="${i<days?1:.3}"/>`).join('');
+ const blobs=[[40+r(1,80),20+r(4,40),150,c[0]],[200+r(7,80),H-20-r(9,30),160,c[1]],[120+r(11,80),H/2,120,c[0]]];
+ return `<svg class="pcover${big?' big':''}" viewBox="0 0 320 ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(p.name)} cover">
+ <defs><linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[2]}" stop-opacity=".85"/></linearGradient>
+ ${blobs.map((b,i)=>`<radialGradient id="${id}r${i}"><stop offset="0" stop-color="${b[3]}" stop-opacity="${i===2?.55:.95}"/><stop offset="1" stop-color="${b[3]}" stop-opacity="0"/></radialGradient>`).join('')}</defs>
+ <rect width="320" height="${H}" fill="url(#${id}l)"/>
+ ${blobs.map((b,i)=>`<g class="cvb cvb${i}"><circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="url(#${id}r${i})"/></g>`).join('')}
+ <rect width="320" height="${H}" fill="#000" opacity=".12"/>
+ <g class="cvmotif" opacity=".8">${coverMotif(p.cat,H,h)}</g>
+ <g transform="translate(18 18)" color="#fff">${ic(COVER_IC[p.cat]||'lift').replace('<svg ','<svg width="24" height="24" ')}</g>
+ <g transform="translate(278 18) scale(.22)" fill="#fff"><path d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M64 0 A50 50 0 0 1 64 100 Z"/></g>
+ ${[1,2,3].map(i=>`<circle cx="${102+i*11}" cy="${H-21}" r="4" fill="#fff" opacity="${i<=lv?1:.3}"/>`).join('')}
  ${bars}</svg>`}
 
 /* ---------- compact header that appears as the big title scrolls away ---------- */
