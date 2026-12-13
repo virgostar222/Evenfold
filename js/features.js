@@ -8,7 +8,7 @@ const AFTER={};
 function installFeatures(){
  if(typeof foodSheet==='function'&&!foodSheet._h){const fs0=foodSheet;window.foodSheet=function(m){fs0(m);if(!ST().aiKey){const g=document.querySelector('#sheetBody .grid3');g&&g.remove()}const t=document.querySelector('#fTabs');t&&t.insertAdjacentHTML('beforeend','<button data-a="ftab" data-t="hands">Hands</button>')};window.foodSheet._h=1}
  if(typeof foodResults==='function'&&!foodResults._h){const fr0=foodResults;window.foodResults=function(){if(fTab!=='hands')return fr0();document.querySelectorAll('#fTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='hands'));const H=handPer();
-  $('fRes').innerHTML=`<p class="mute small" style="margin:4px 0 10px">No scale? Tap a hand portion to add it to ${esc(fMeal)}. ${I('hands')}</p><div class="hgrid">${['palm','cup','thumb','fist'].map(k=>`<button class="hbtn" data-a="handf" data-k="${k}">${HAND_IC[k]}<b>+1</b><span>${esc(H[k].what)}</span></button>`).join('')}</div>
+  $('fRes').innerHTML=`<p class="mute small" style="margin:4px 0 10px">No scale? Tap a hand portion to add it to ${esc(fMeal)}. ${I('hands')}</p><div class="hgrid">${['palm','cup','thumb','fist'].map(k=>`<button class="hbtn" data-a="handf" data-k="${k}"><em class="hword">${HAND_WORD[k]}</em><b>+1</b><span>${esc(H[k].what)}</span></button>`).join('')}</div>
   <ul class="list" style="margin-top:10px">${['palm','cup','thumb','fist'].map(k=>`<li><span class="nm"><b>${esc(H[k].n)}</b><div class="sub">About ${H[k].k} kcal · P ${H[k].p} · C ${H[k].c} · F ${H[k].f}</div></span></li>`).join('')}</ul>`};window.foodResults._h=1}
  if(typeof pickFood==='function'&&!pickFood._m){const op=pickFood;window.pickFood=function(f){op(f);const M=foodMeasures(f);const row=document.querySelector('#fPick [data-a=mult]');
   if(M&&row)row.parentElement.insertAdjacentHTML('beforebegin',`<div class="mute small" style="margin-top:10px">No scale? Pick a size</div><div class="sbnames">${M.map(([l,g])=>`<button class="chip sm" data-a="fmeas" data-g="${g}">${esc(l)}</button>`).join('')}</div>`)};window.pickFood._m=1}
@@ -695,6 +695,7 @@ const PTABS={body:['Weight','Weekly check-in','Estimated calorie burn','Measurem
 function XG(b){return{ptab:()=>{ptab=b.dataset.t;renderProgress()}}}
 
 /* ================= hand portions ================= */
+const HAND_WORD={palm:'Palm',cup:'Cupped hand',thumb:'Thumb',fist:'Fist'};
 const HAND_IC={
  palm:'<svg viewBox="0 0 32 32" class="hic" fill="currentColor"><rect x="8" y="14" width="16.5" height="14.5" rx="5.5"/><rect x="8" y="5.5" width="3.8" height="13" rx="1.9"/><rect x="12.6" y="3" width="3.8" height="14" rx="1.9"/><rect x="17.2" y="4" width="3.8" height="13" rx="1.9"/><rect x="21.6" y="7" width="3.4" height="11" rx="1.7"/><rect x="2" y="16" width="10" height="3.6" rx="1.8" transform="rotate(-38 7 17.8)"/></svg>',
  cup:'<svg viewBox="0 0 32 32" class="hic"><path d="M4 14h24c0 7-5 12-12 12S4 21 4 14z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 11c1.2-1.6 3.2-2.5 6-2.5s4.8.9 6 2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
@@ -711,7 +712,7 @@ function handEaten(items){const H=handPer(),t={p:0,c:0,f:0},fist=items.filter(x=
 function handCardHTML(){const T=tgt(fDate),H=handPer(),items=dayRec(fDate).items||[],tg=handTargets(T),e=handEaten(items),on=!!ST().hands;
  return `<div class="card hands"><div class="hd"><h3>${on?'Your day in hand portions':'No scale? Use your hand'}</h3>${I('hands')}</div>
  ${on?'':`<p class="mute small" style="margin-top:0">Tap to log one portion to ${esc(nowMeal())}. Your hand grows with your body, so portions scale to you.</p>`}
- <div class="hgrid">${['palm','cup','thumb','fist'].map(k=>`<button class="hbtn" data-a="hand" data-k="${k}" aria-label="Log a ${H[k].n.toLowerCase()}">${HAND_IC[k]}<b>${on?`${r1(e[k])} / ${tg[k]}`:'+1'}</b><span>${on?esc(H[k].lbl):esc(H[k].what)}</span></button>`).join('')}</div>
+ <div class="hgrid">${['palm','cup','thumb','fist'].map(k=>`<button class="hbtn" data-a="hand" data-k="${k}" aria-label="Log a ${H[k].n.toLowerCase()}"><em class="hword">${HAND_WORD[k]}</em><b>${on?`${r1(e[k])} / ${tg[k]}`:'+1'}</b><span>${on?esc(H[k].lbl):esc(H[k].what)}</span></button>`).join('')}</div>
  ${on?`<p class="mute small" style="margin:10px 0 0">Daily target from your plan: ${tg.palm} palms of protein, ${tg.cup} cupped hands of carbs, ${tg.thumb} thumbs of fats, ${tg.fist}+ fists of vegetables. Tap a hand to log one portion to ${esc(nowMeal())}.</p>`:''}</div>`}
 (function(){const o=AFTER.renderFood;AFTER.renderFood=(...a)=>{o&&o(...a);const v=$('v-food');if(!v)return;const top=v.querySelector('.card');if(!top)return;
  if(ST().hands){top.insertAdjacentHTML('beforebegin',handCardHTML())}else{const meals=v.querySelectorAll('.meal');const last=meals[meals.length-1];(last||top).insertAdjacentHTML('afterend',handCardHTML())}}})();

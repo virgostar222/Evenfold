@@ -495,3 +495,4 @@ input.bad,select.bad{box-shadow:0 0 0 2px var(--red);animation:shake .42s cubic-
 .mrow:active>svg.ic:last-child{transform:translateX(4px)}
 .mrow .li-ic{transition:transform .2s var(--ease-pop)}.mrow:active .li-ic{transform:scale(.9)}
 @media(prefers-reduced-motion:reduce){input.bad{animation:none}}
+.hbtn .hword{font-style:normal;font-size:12px;font-weight:700;color:var(--ink);letter-spacing:.01em;min-height:30px;display:flex;align-items:center;text-align:center;line-height:1.15}
