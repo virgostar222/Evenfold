@@ -16,6 +16,26 @@
 
 <p align="center"><img src="docs/screens.png" alt="Today, Progress, Habits, Train and Settings screens" width="900"></p>
 
+## Screens
+
+<table align="center">
+  <tr>
+    <td><img src="docs/store/01-today.jpg" alt="Your day at a glance" width="260"></td>
+    <td><img src="docs/store/02-programs.jpg" alt="33 free programs" width="260"></td>
+    <td><img src="docs/store/03-focus.jpg" alt="Focus mode" width="260"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/store/04-demo.jpg" alt="Exercise demos" width="260"></td>
+    <td><img src="docs/store/05-food.jpg" alt="Food logging" width="260"></td>
+    <td><img src="docs/store/06-progress.jpg" alt="Progress" width="260"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/store/07-share.jpg" alt="Share cards" width="260"></td>
+    <td><img src="docs/store/08-recap.jpg" alt="Weekly and monthly recaps" width="260"></td>
+    <td><img src="docs/store/09-privacy.jpg" alt="Private by design" width="260"></td>
+  </tr>
+</table>
+
 ## What it does
 
 - **Guided setup:** builds a plan from 2 to 6 days for the gym or dumbbells. Pick a preset split or build your own, then get calorie and protein targets. A tour that explains each screen comes after setup and can be skipped or replayed. Update notes show once after each update.
@@ -31,6 +51,8 @@
 - **Feel:** a floating glass tab bar, dark and light themes with any accent colour. Animations use only transform and opacity, and they respect Reduce Motion.
 
 ## Add it to your Home Screen
+
+<p align="center"><img src="docs/store/10-install-iphone.jpg" alt="Add Evenfold to your iPhone Home Screen" width="300"> <img src="docs/store/11-install-android.jpg" alt="Install Evenfold in Chrome on Android" width="300"></p>
 
 **iPhone and iPad (Safari)**
 1. Open https://virgostar222.github.io/Evenfold/ in Safari.
