@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Evenfold: free training, cardio and food tracker</title>
+<meta name="description" content="A free fitness app for beginners and experienced lifters. 77 free programs, exercise demos, food logging and progress. No account, no ads, your data stays on your phone.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+@font-face{font-family:Outfit;src:url(../fonts/outfit-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;background:#0a0a0b;color:#f5f5f7;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+h1,h2,h3,.brand{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.03em;margin:0}
+.hero{position:relative;overflow:hidden;min-height:92vh;display:flex;align-items:center;padding:calc(env(safe-area-inset-top) + 40px) 0 60px}
+.bg{position:absolute;inset:-30%;z-index:0;background:linear-gradient(160deg,#ff7a7a,#6a3093 55%,#1c2a6b)}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9;will-change:transform}
+.b1{width:55%;height:55%;left:8%;top:8%;background:#ff7a7a;animation:m1 12s ease-in-out infinite alternate}
+.b2{width:50%;height:50%;right:5%;top:25%;background:#f6b26b;animation:m2 15s ease-in-out infinite alternate}
+.b3{width:60%;height:50%;left:25%;bottom:5%;background:#5b86e5;animation:m3 18s ease-in-out infinite alternate}
+@keyframes m1{50%{transform:translate(20%,15%) scale(1.2)}100%{transform:translate(-5%,25%) scale(.9)}}
+@keyframes m2{50%{transform:translate(-25%,-5%) scale(.85)}100%{transform:translate(-10%,20%) scale(1.15)}}
+@keyframes m3{50%{transform:translate(15%,-20%) scale(1.25)}100%{transform:translate(-15%,-8%)}}
+.grain{position:absolute;inset:0;z-index:1;opacity:.3;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.05) 50%,#0a0a0b)}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;width:100%}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:26px;margin-bottom:36px}.brand svg{width:40px}
+h1{font-size:clamp(44px,7vw,84px);line-height:1;font-weight:700}
+.lead{font-size:clamp(18px,2.2vw,22px);opacity:.92;margin:20px 0 30px;max-width:30em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:15px 24px;border-radius:999px;font-weight:600;text-decoration:none;font-size:17px;transition:transform .15s}
+.btn:active{transform:scale(.97)}.pri{background:#fff;color:#000}.sec{background:rgba(255,255,255,.16);color:#fff;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.small{font-size:14px;opacity:.75;margin-top:14px}
+.phone{justify-self:center;width:min(300px,70vw);aspect-ratio:585/1266;border-radius:46px;overflow:hidden;background:#0a0a0b;border:9px solid #0a0a0b;box-shadow:0 40px 90px rgba(0,0,0,.5),0 0 0 1.5px rgba(255,255,255,.16);transform:rotate(3deg);-webkit-mask-image:-webkit-radial-gradient(white,black)}
+.phone img{width:100%;height:100%;object-fit:cover;display:block;border-radius:37px}
+section{padding:70px 0}
+h2{font-size:clamp(32px,4.5vw,48px);line-height:1.05;font-weight:700;margin-bottom:12px}
+.sub{color:#a1a1a6;max-width:36em;margin:0 0 34px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#1c1c1e;border-radius:24px;padding:24px}
+.card h3{font-size:21px;margin:12px 0 6px}.card p{margin:0;color:#a1a1a6;font-size:15.5px}
+.ic{width:44px;height:44px;border-radius:14px;background:#2c2c2e;display:flex;align-items:center;justify-content:center}.ic svg{width:24px;height:24px}
+.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 24px 20px;margin:0 -24px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.strip img{flex:none;width:240px;border-radius:26px;scroll-snap-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ol{margin:0;padding-left:22px}ol li{margin:8px 0;color:#d1d1d6}ol b{color:#fff}
+.priv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+footer{padding:40px 0 calc(env(safe-area-inset-bottom) + 40px);color:#8e8e93;font-size:14px;border-top:1px solid #2c2c2e}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:800px){.hero .wrap{grid-template-columns:1fr}.phone{display:none}.grid,.priv{grid-template-columns:1fr}.two{grid-template-columns:1fr}.hero{min-height:auto;padding-top:calc(env(safe-area-inset-top) + 30px)}}
+@media (prefers-reduced-motion:reduce){.bg i{animation:none}}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style></head>
+<body>
+<header class="hero">
+ <div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div><div class="grain" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+ <div class="wrap">
+  <div>
+   <div class="brand"><svg viewBox="0 0 114 100" aria-hidden="true"><path d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M64 0 A50 50 0 0 1 64 100 Z" fill="#fff"/></svg>Evenfold</div>
+   <h1>Two halves.<br>One goal.</h1>
+   <p class="lead">Training and food each do half the work. Evenfold puts both in one free app, with step-by-step help if you are new and detailed numbers if you have lifted for years.</p>
+   <div class="cta"><a class="btn pri" href="../">Open the app</a><a class="btn sec" href="#install">Add it to your phone</a></div>
+   <p class="small">Free. No account. No ads. Your data stays on your phone.</p>
+  </div>
+  <div class="phone"><img src="img/today.jpg" alt="The Today screen with a ring that fills as you train and eat" width="585" height="1266"></div>
+ </div>
+</header>
+<main>
+<section><div class="wrap">
+ <h2>Everything, free.</h2>
+ <p class="sub">No paywalls and no premium tier. It is a web app, so it installs from your browser and works offline.</p>
+ <div class="grid">
+  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></div><h3>77 free programs</h3><p>Gym splits, strength, muscle building, home, calisthenics, short sessions, healthy aging and sport. Each says who it suits and which studies back it.</p></div>
+  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg></div><h3>Moving demos</h3><p>Every exercise shows how it moves, the timing for each rep, the muscles it works and common mistakes.</p></div>
+  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><h3>Focus mode</h3><p>One exercise at a time, last time's numbers, big buttons, a rest timer and a moment for every personal record.</p></div>
+  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M7 3v8a3 3 0 0 0 6 0V3M10 3v18M17 3c-2 2-2 6 0 8v10"/></svg></div><h3>Food in a tap</h3><p>Same as yesterday, barcode scan, cups and spoons, or hand portions if you have no scale. Targets adjust each week.</p></div>
+  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg></div><h3>Progress you can trust</h3><p>A 7-day weight average, strength charts, weekly reviews and a monthly recap story you can share.</p></div>
+  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"/></svg></div><h3>Apple Health, your way</h3><p>An iPhone Shortcut copies your steps, sleep and weight, and one tap pastes them in.</p></div>
+ </div>
+</div></section>
+<section style="padding-top:20px"><div class="wrap">
+ <h2>Take a look.</h2>
+ <div class="strip" tabindex="0" aria-label="App screenshots, scroll sideways">
+  <img src="../docs/store/02-programs.jpg" alt="Program library" loading="lazy" width="645" height="1398">
+  <img src="../docs/store/03-focus.jpg" alt="Focus mode" loading="lazy" width="645" height="1398">
+  <img src="../docs/store/04-demo.jpg" alt="Exercise demo" loading="lazy" width="645" height="1398">
+  <img src="../docs/store/05-food.jpg" alt="Food log" loading="lazy" width="645" height="1398">
+  <img src="../docs/store/06-progress.jpg" alt="Progress charts" loading="lazy" width="645" height="1398">
+  <img src="../docs/store/07-share.jpg" alt="Share card" loading="lazy" width="645" height="1398">
+  <img src="../docs/store/08-recap.jpg" alt="Monthly recap" loading="lazy" width="645" height="1398">
+ </div>
+</div></section>
+<section id="install"><div class="wrap">
+ <h2>Add it to your Home Screen.</h2>
+ <p class="sub">It takes about 20 seconds. After that it opens full screen like any other app.</p>
+ <div class="two">
+  <div class="card"><h3>iPhone and iPad (Safari)</h3><ol>
+   <li>Open <b>virgostar222.github.io/Evenfold</b> in Safari.</li>
+   <li>Tap the <b>More</b> button (three dots) next to the address bar, then <b>Share</b>. On iOS 18 and earlier, tap the <b>Share</b> button in the toolbar.</li>
+   <li>Tap <b>Add to Home Screen</b>. Swipe up or tap <b>View More</b> if you do not see it.</li>
+   <li>Keep <b>Open as Web App</b> on, then tap <b>Add</b>.</li></ol></div>
+  <div class="card"><h3>Android (Chrome)</h3><ol>
+   <li>Open the link in <b>Chrome</b>.</li>
+   <li>Tap the <b>menu</b> (three dots, top right).</li>
+   <li>Tap <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>.</li></ol></div>
+ </div>
+</div></section>
+<section><div class="wrap">
+ <h2>Private by design.</h2>
+ <div class="priv">
+  <div class="card"><h3>Stays on your phone</h3><p>Workouts, food, weight and photos are saved on your device only. There is no account and no server holding your data.</p></div>
+  <div class="card"><h3>No tracking</h3><p>No ads, no analytics and no third-party trackers. Nothing leaves your phone unless you choose to share it.</p></div>
+  <div class="card"><h3>Back up any time</h3><p>Save a backup file whenever you like and restore it on a new phone. Back up before you remove the app, because removing it deletes its data.</p></div>
+ </div>
+ <p style="margin-top:34px"><a class="btn pri" href="../">Open the app</a></p>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Evenfold. Free to use.</span><span><a href="https://github.com/virgostar222/Evenfold">Source code</a> · General fitness information, not medical advice.</span></div></footer>
+</body></html>

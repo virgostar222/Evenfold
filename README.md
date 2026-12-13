@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="https://virgostar222.github.io/Evenfold/">Open the app</a> ·
+  <a href="https://virgostar222.github.io/Evenfold/welcome/">Website</a> ·
   <a href="https://github.com/virgostar222/Evenfold/actions/workflows/test.yml"><img src="https://github.com/virgostar222/Evenfold/actions/workflows/test.yml/badge.svg" alt="Tests" align="center"></a>
 </p>
 
