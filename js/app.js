@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.14.1';
+const VERSION='1.15.0';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -985,7 +985,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){const hadSW=!!navi
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW||reloaded)return;reloaded=true;const busy=(typeof gps!=='undefined'&&gps)||(typeof iv!=='undefined'&&iv)||($('timer')&&$('timer').classList.contains('on'));if(busy){window.__upd=1;return}location.reload()});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}
 
-if(window.installFeatures)installFeatures();if(window.installPolish)installPolish();if(window.installMoments)installMoments();applyTheme();route();
+if(window.installFeatures)installFeatures();if(window.installPolish)installPolish();if(window.installMoments)installMoments();if(window.installPremium)installPremium();if(window.installDemos)installDemos();applyTheme();route();
 
 /* ===== onboarding + in-screen motion ===== */
 (function(){const base=renderOnboarding;let last=-1,tap=null;

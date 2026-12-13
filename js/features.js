@@ -324,7 +324,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{}),...(window.XN?XN(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{}),...(window.XN?XN(b):{}),...(window.XO?XO(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -833,6 +833,13 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.15.0',d:'December 13, 2026',items:[
+  'Exercise guides now show a moving demo with the timing for each rep.',
+  'Connect Apple Health with a Shortcut and paste your steps, sleep and weight in one tap.',
+  'A weekly review story on Sundays and Mondays, next to the monthly recap.',
+  'Numbers count up when a screen opens, and digits line up so they no longer jump.',
+  'The recap now fills the whole screen with no dark edges, and its gradient keeps moving between slides.',
+  'Share cards have smoother corners on iPhone.']},
  {v:'1.14.1',d:'December 13, 2026',items:[
   'Tidier headers: Progress keeps its title on one line, and Train says "Practice week" before your plan starts.',
   'On rest days, the line under the greeting now shows the steps and protein you have left.']},

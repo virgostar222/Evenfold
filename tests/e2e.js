@@ -137,6 +137,13 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   await pg.goto(BASE+'#progress');await W(400);ok(await ev(()=>!!document.querySelector('#v-progress .scrub')||!document.querySelector('#gChart circle')),'no scrub layer')});
  await test('PR shows a banner',async()=>{await ev(()=>{const e=cur&&cur.ex[0];if(e)prBanner(e,{w:'100',r:'5'})});ok(await ev(()=>!cur||document.getElementById('prb')?.classList.contains('on')),'no banner')});
 
+ console.log('Premium');
+ await test('exercise demo animates, Health paste applies, weekly review runs',async()=>{await ev(()=>{closeSheet();exInfoSheet(EX.squat.n)});await W(700);ok(await pg.$('#sheetBody .dmbox'),'no demo');
+  const a=await ev(()=>document.querySelector('#sheetBody .dmbox svg').innerHTML);await W(500);ok(await ev(()=>document.querySelector('#sheetBody .dmbox svg').innerHTML)!==a,'demo not moving');await ev(()=>closeSheet());
+  const r=await ev(()=>{const x=healthParse('EVENFOLD steps=9123 weight=82.5 unit=kg sleep=444');return x});ok(r&&r.steps=='9123'&&r.weight=='82.5'&&r.sleep=='444','parse '+JSON.stringify(r));
+  await ev(()=>weekOpen());ok(await pg.$('#rcp .rcbig'),'no week review');const b1=await ev(()=>{window._bb=document.querySelector('#rcp .b1');return 1});await click('[data-a=rcnext]');ok(await ev(()=>_bb===document.querySelector('#rcp .b1')),'background remounted');await ev(()=>recapClose())});
+ await test('numbers count up to the right value',async()=>{await pg.goto(BASE+'#today');await W(1600);ok(await ev(()=>[...document.querySelectorAll('.kpi b,.ring-c b')].every(b=>!/NaN|undefined/.test(b.textContent))),'bad number')});
+
  console.log('Tour');
  await test('tour starts after setup and walks every step',async()=>{await onboard({tour:1});await W(1200);ok(await pg.$('#tBox'),'tour did not start');
   const n=await ev(()=>TOUR.length);for(let i=0;i<n;i++){await W(450);ok(await pg.$('#tBox'),'box missing at step '+(i+1));await click('[data-a=tournext]')}

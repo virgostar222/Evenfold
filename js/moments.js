@@ -73,13 +73,16 @@ function recapOpen(ym){ym=ym||recapMonth();const M=monthStats(ym),u=U(),name=mon
   {k:'Habits',big:String(M.pdays),unit:M.pdays===1?'day':'days',sub:`Days you hit your protein. You logged food on ${M.logged} day${M.logged===1?'':'s'} and weighed in ${M.weighs} time${M.weighs===1?'':'s'}${M.dw!=null?`, ${M.dw<=0?'down':'up'} ${Math.abs(M.dw)} ${u} this month`:''}.`},
   {k:'Next month',big:'Keep going',sub:'Small, steady weeks add up.',share:1}];
  RC={ym,i:0,slides,pal:['dusk','ocean','violet','ember','rose','dusk']};recapRender(1)}
-function recapRender(first){const o=$('rcp')||(()=>{const d=document.createElement('div');d.id='rcp';d.setAttribute('role','dialog');d.setAttribute('aria-label','Monthly recap');document.body.appendChild(d);document.body.classList.add('shron');return d})();
- const s=RC.slides[RC.i],c=shColors(RC.pal[RC.i]);
- o.innerHTML=`<div class="rcbars">${RC.slides.map((x,i)=>`<i class="${i<RC.i?'done':i===RC.i?'now':''}"><b></b></i>`).join('')}</div>
- <button class="icon-btn rcx" data-a="rcclose" aria-label="Close">${ic('x')}</button>
- <div class="shcard rcard" data-a="rcnext" style="--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}"><div class="shbg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div><div class="shgrain"></div><div class="shshade"></div>
- <div class="shin"><div class="shbrand">${SH_MARK}<b>Evenfold</b></div><div class="shmid rcmid ${first?'':'rcin'}"><div class="sheye">${esc(s.k)}</div><div class="rcbig ${s.big.length>6?'long':''}">${esc(s.big)}${s.unit?`<span>${esc(s.unit)}</span>`:''}</div><p class="rcsub">${esc(s.sub)}</p>
- ${s.share?`<button class="btn block rcshare" data-a="rcshare">${ic('share')} Share my month</button>`:''}</div></div></div>`;
+function recapRender(first){let o=$('rcp');
+ if(!o){o=document.createElement('div');o.id='rcp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',RC.week?'Weekly review':'Monthly recap');
+  o.innerHTML=`<div class="shcard rcard" data-a="rcnext"><div class="shbg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div><div class="shgrain"></div><div class="shshade"></div><div class="shin rcbody"></div></div><div class="rcbars"></div><button class="icon-btn rcx" data-a="rcclose" aria-label="Close">${ic('x')}</button>`;
+  document.body.appendChild(o);document.body.classList.add('shron')}
+ // the background stays mounted between slides so the gradient keeps moving
+ const s=RC.slides[RC.i],c=shColors(RC.pal[RC.i]),card=o.querySelector('.rcard');
+ card.style.setProperty('--c1',c[0]);card.style.setProperty('--c2',c[1]);card.style.setProperty('--c3',c[2]);
+ o.querySelector('.rcbars').innerHTML=RC.slides.map((x,i)=>`<i class="${i<RC.i?'done':i===RC.i?'now':''}"><b></b></i>`).join('');
+ o.querySelector('.rcbody').innerHTML=`<div class="shbrand">${SH_MARK}<b>Evenfold</b></div><div class="shmid rcmid ${first?'':'rcin'}"><div class="sheye">${esc(s.k)}</div><div class="rcbig ${s.big.length>6?'long':''}">${esc(s.big)}${s.unit?`<span>${esc(s.unit)}</span>`:''}</div><p class="rcsub">${esc(s.sub)}</p>
+ ${s.share?`<button class="btn block rcshare" data-a="rcshare">${ic('share')} ${RC.week?'Share my week':'Share my month'}</button>`:''}</div>`;
  clearTimeout(RC.t);if(!s.share)RC.t=setTimeout(()=>{if(RC){RC.i++;recapRender()}},5200)}
 function recapClose(){const o=$('rcp');o&&o.remove();if(RC)clearTimeout(RC.t);RC=null;if(!$('shr'))document.body.classList.remove('shron')}
 
