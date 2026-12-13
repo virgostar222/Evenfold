@@ -423,3 +423,5 @@ body:has(.timer.on) .toast{bottom:calc(var(--safeb) + 150px)}
 
 .hlink{color:inherit;text-decoration:none;display:block}.hlink .row svg.ic{color:var(--mute);width:14px;height:14px}
 .kpi.kgoal{grid-column:1/-1;border:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.kpi.kgoal b{display:flex;align-items:center;gap:8px;font-size:18px}
+.toast{opacity:0;visibility:hidden;transition:transform .25s,opacity .2s,visibility 0s .25s}.toast.on{opacity:1;visibility:visible;transition:transform .25s,opacity .2s}
+body:has(.timer.on) .view.on{padding-bottom:96px}
