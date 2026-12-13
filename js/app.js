@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.16.0';
+const VERSION='1.16.1';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -234,7 +234,7 @@ function render(){$('tabbar').style.display=S.profile?'':'none';if(!S.profile){r
 addEventListener('hashchange',route);
 
 /* ================= sheet ================= */
-function sheet(title,html,onopen){$('sheetBody').innerHTML=`<div class="grab"></div><div class="sh"><h2>${esc(title)}</h2><button class="icon-btn" data-a="close" aria-label="Close">${ic('x')}</button></div>`+html;
+function sheet(title,html,onopen){$('sheetBody').innerHTML=`<div class="grab"></div><div class="sh"><h2 id="sheetTitle" tabindex="-1">${esc(title)}</h2><button class="icon-btn" data-a="close" aria-label="Close">${ic('x')}</button></div>`+html;
  $('sheet').classList.add('on');$('scrim').classList.add('on');document.body.style.overflow='hidden';onopen&&onopen()}
 function closeSheet(){$('sheet').classList.remove('on');$('scrim').classList.remove('on');document.body.style.overflow=''}
 function gloss(k){const g=GLOSS[k];if(g)sheet(g[0],`<p class="art">${g[1]}</p>${srcHTML(GLOSS_SRC[k])}`)}
@@ -700,7 +700,7 @@ function renderProgress(){
  <div class="card"><div class="hd"><h3>Measurements</h3></div>${measHTML()}</div>
  <div class="card"><div class="hd"><h3>Sleep and steps, last 7 days</h3></div>${habitsHTML()}</div>
  <div class="card"><div class="hd"><h3>Progress photos</h3></div><p class="mute small" style="margin-top:0">Same spot, light and time of day every 2–4 weeks. Photos stay on this phone and are not in backups.</p>
- <div class="grid2"><select id="pPose"><option>Front</option><option>Side</option><option>Back</option></select><label class="btn">${ic('cam')} Add photo<input type="file" accept="image/*" id="pFile" hidden></label></div><div id="pCmp" style="margin-top:10px"></div><div id="pGrid"></div></div>
+ <div class="grid2"><select id="pPose" aria-label="Photo pose"><option>Front</option><option>Side</option><option>Back</option></select><label class="btn">${ic('cam')} Add photo<input type="file" accept="image/*" id="pFile" hidden></label></div><div id="pCmp" style="margin-top:10px"></div><div id="pGrid"></div></div>
  <div class="card"><div class="hd"><h3>Recent weigh-ins</h3></div><ul class="list">${list.slice(-10).reverse().map(x=>`<li><span class="nm">${nice(x.id)}</span><span>${esc(x.w)} ${u}${x.waist?' · waist '+esc(x.waist):''}</span><button class="btn sm quiet" data-a="delweigh" data-id="${esc(x.id)}" aria-label="Delete">${ic('x')}</button></li>`).join('')||'<li class="mute">No weigh-ins yet.</li>'}</ul></div>`;
  $('v-progress').insertAdjacentHTML('beforeend',challengesHTML());drawWeights();heat();liftSelect();renderPhotos();
 }

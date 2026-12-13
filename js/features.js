@@ -8,7 +8,12 @@ const AFTER={};
 function installFeatures(){
  // the camera is only on while the scanner is open
  {const cs=window.closeSheet;if(cs)window.closeSheet=function(...a){stopScan();return cs.apply(this,a)};const sh=window.sheet;if(sh)window.sheet=function(...a){if(scan)stopScan();return sh.apply(this,a)};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScan()});window.addEventListener('pagehide',()=>stopScan())}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScan()});
+  // move focus into a sheet when it opens and back when it closes; Escape closes
+  {const sh2=window.sheet,cs2=window.closeSheet;let back=null;
+   window.sheet=function(...a){if(!$('sheet').classList.contains('on'))back=document.activeElement;const r=sh2.apply(this,a);$('sheet').inert=false;setTimeout(()=>{const t=$('sheetTitle');t&&t.focus({preventScroll:true})},60);return r};
+   window.closeSheet=function(...a){const r=cs2.apply(this,a);$('sheet').inert=true;if(back&&back.isConnected&&back.focus)try{back.focus({preventScroll:true})}catch(e){}back=null;return r};
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('rcp'))recapClose();else if($('sheet').classList.contains('on'))closeSheet()}})}window.addEventListener('pagehide',()=>stopScan())}
  if(typeof foodSheet==='function'&&!foodSheet._h){const fs0=foodSheet;window.foodSheet=function(m){fs0(m);if(!ST().aiKey){const g=document.querySelector('#sheetBody .grid3');g&&g.remove()}const t=document.querySelector('#fTabs');t&&t.insertAdjacentHTML('beforeend','<button data-a="ftab" data-t="hands">Hands</button>')};window.foodSheet._h=1}
  if(typeof foodResults==='function'&&!foodResults._h){const fr0=foodResults;window.foodResults=function(){if(fTab!=='hands')return fr0();document.querySelectorAll('#fTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='hands'));const H=handPer();
   $('fRes').innerHTML=`<p class="mute small" style="margin:4px 0 10px">No scale? Tap a hand portion to add it to ${esc(fMeal)}. ${I('hands')}</p><div class="hgrid">${['palm','cup','thumb','fist'].map(k=>`<button class="hbtn" data-a="handf" data-k="${k}"><em class="hword">${HAND_WORD[k]}</em><b>+1</b><span>${esc(H[k].what)}</span></button>`).join('')}</div>
@@ -724,7 +729,7 @@ function handEaten(items){const H=handPer(),t={p:0,c:0,f:0},fist=items.filter(x=
 function handCardHTML(){const T=tgt(fDate),H=handPer(),items=dayRec(fDate).items||[],tg=handTargets(T),e=handEaten(items),on=!!ST().hands;
  return `<div class="card hands"><div class="hd"><h3>${on?'Your day in hand portions':'No scale? Use your hand'}</h3>${I('hands')}</div>
  ${on?'':`<p class="mute small" style="margin-top:0">Tap to log one portion to ${esc(nowMeal())}. Your hand grows with your body, so portions scale to you.</p>`}
- <div class="hgrid">${['palm','cup','thumb','fist'].map(k=>`<button class="hbtn" data-a="hand" data-k="${k}" aria-label="Log a ${H[k].n.toLowerCase()}"><em class="hword">${HAND_WORD[k]}</em><b>${on?`${r1(e[k])} / ${tg[k]}`:'+1'}</b><span>${on?esc(H[k].lbl):esc(H[k].what)}</span></button>`).join('')}</div>
+ <div class="hgrid">${['palm','cup','thumb','fist'].map(k=>`<button class="hbtn" data-a="hand" data-k="${k}"><em class="hword">${HAND_WORD[k]}</em><b>${on?`${r1(e[k])} / ${tg[k]}`:'+1'}</b><span>${on?esc(H[k].lbl):esc(H[k].what)}</span></button>`).join('')}</div>
  ${on?`<p class="mute small" style="margin:10px 0 0">Daily target from your plan: ${tg.palm} palms of protein, ${tg.cup} cupped hands of carbs, ${tg.thumb} thumbs of fats, ${tg.fist}+ fists of vegetables. Tap a hand to log one portion to ${esc(nowMeal())}.</p>`:''}</div>`}
 (function(){const o=AFTER.renderFood;AFTER.renderFood=(...a)=>{o&&o(...a);const v=$('v-food');if(!v)return;const top=v.querySelector('.card');if(!top)return;
  if(ST().hands){top.insertAdjacentHTML('beforebegin',handCardHTML())}else{const meals=v.querySelectorAll('.meal');const last=meals[meals.length-1];(last||top).insertAdjacentHTML('afterend',handCardHTML())}}})();
@@ -841,6 +846,10 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.16.1',d:'December 13, 2026',items:[
+  'Easier to read: grey text is a little brighter in dark mode and a little darker in light mode, so it meets contrast guidelines.',
+  'Works better with VoiceOver: panels are announced by their title, focus moves into a panel when it opens and back when it closes, and hidden panels stay out of the way.',
+  'Escape closes panels and recaps when you use a keyboard.']},
  {v:'1.16.0',d:'December 13, 2026',items:[
   'The program library grows from 33 to 77 free plans. New ones include a linear 3×5 strength plan, four-week wave strength, tiered heavy, medium and light training, a 10×10 volume block, classic bodybuilding, arm, shoulder, back and chest focus plans, and a plan for keeping muscle while dieting.',
   'More home and bodyweight plans: dumbbells only, kettlebell swing and press, bands only, a quiet no-jumping workout, first dips, handstand basics, single-leg strength and a park workout.',
