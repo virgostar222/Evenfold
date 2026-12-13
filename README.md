@@ -1,12 +1,41 @@
-# Recomp
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-white.svg">
+    <img src="docs/wordmark-black.svg" alt="Evenfold" width="320">
+  </picture>
+</p>
 
-A beginner-friendly training, cardio and food tracker that installs to your phone's home screen and works offline.
+<p align="center"><b>Two halves. One goal.</b><br>A free training, cardio and food tracker for beginners and experienced lifters. It installs to your phone's home screen and works offline.</p>
 
-- Guided setup that builds a plan (2–6 days, gym or dumbbells) and calorie and macro targets
-- Workout logger with how-to cues for every exercise, next-session targets, PR detection, warm-ups, plate calculator, supersets and a rest timer
-- GPS run, walk, ride and hike tracking with route, splits and personal records
-- Food log with search, recents, saved foods and meals, water, and optional AI logging (describe, photo, label) using your own Anthropic API key
-- Progress: weight trend, adaptive calorie burn estimate, weekly auto-adjusted targets, nutrition trends, sets per muscle, muscle readiness, rep-range analysis, strength charts, measurements and photos
-- All data stays on the device. Export and import backups as JSON, or export CSV.
+<p align="center">
+  <a href="https://virgostar222.github.io/recomp/">Open the app</a> ·
+  <a href="https://github.com/virgostar222/recomp/actions/workflows/test.yml"><img src="https://github.com/virgostar222/recomp/actions/workflows/test.yml/badge.svg" alt="Tests" align="center"></a>
+</p>
 
-Static site: no build step. Serve the folder over HTTPS (for example GitHub Pages).
+<p align="center"><img src="docs/screens.png" alt="Today, Progress, Habits, Train and Settings screens" width="900"></p>
+
+## What it does
+
+- **Guided setup:** builds a plan from 2 to 6 days for the gym or dumbbells. Pick a preset split or build your own, then get calorie and protein targets. A short tour comes after setup and can be skipped.
+- **Train:** how-to cues and muscle maps for every exercise, next-session targets, personal record (PR) detection, warm-ups, a plate calculator, supersets and a rest timer.
+- **Cardio:** import runs from your watch or app as GPX files, with route, splits and records. You can also log manually, or track with the screen on.
+- **Food:** search, recents, saved meals, barcode scan, water and fasting. No-scale logging works with cups, spoons, S/M/L sizes and hand portions. Optional AI logging uses your own Anthropic API key.
+- **Progress:** weight trend, weekly auto-adjusted targets, estimated calorie burn, sets per muscle, strength charts, measurements, photos, a weekly report card and monthly challenges.
+- **Feel:** dark and light themes with any accent colour. Animations use only transform and opacity, and they respect Reduce Motion.
+
+## Privacy
+
+Everything stays on your device in local storage and IndexedDB. There are no accounts and no tracking. Backups are JSON files you save yourself.
+
+## Development
+
+It's a static site with no build step. Serve the folder over HTTPS, for example with GitHub Pages.
+
+```
+npm install
+npm test            # headless browser tests (tests/e2e.js)
+```
+
+Tests run on every push via GitHub Actions. Internal storage keys still use the old `recomp.*` prefix so existing data keeps working.
+
+Tips and numbers in the app cite their sources, under Settings › Help and learning › Learn.

@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.9.3';
+const VERSION='1.10.0';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -120,12 +120,12 @@ const ICS={
 function ic(n,o={}){if(ICS[n]&&!o.line)return `<svg class="ic ${o.c||''}" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="${o.w||1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICS[n]}</svg>`;const f=o.fill||(FILLED[n]&&o.solid!==false);return `<svg class="ic ${o.c||''}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="${o.w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`}
 /* ================= targets ================= */
 function calcTargets(P){
- const lb=P.unit==='kg'?P.weight*2.2046:P.weight, kg=lb/2.2046, cm=P.heightCm, male=P.sex!=='f';
+ const lb=P.unit==='kg'?P.weight*2.2046:P.weight, kg=lb/2.2046, cm=P.heightCm, mw=P.sex==='f'?0:P.sex==='x'?.5:1, male=mw>=.5;
  const bmi=kg/((cm/100)**2);
- const bfEst=clamp(1.2*bmi+0.23*P.age-10.8*(male?1:0)-5.4,male?8:15,55);
+ const bfEst=clamp(1.2*bmi+0.23*P.age-10.8*mw-5.4,15-7*mw,55);
  const bf=P.bf?num(P.bf):bfEst;
  const lbmKg=kg*(1-bf/100);
- const mif=10*kg+6.25*cm-5*P.age+(male?5:-161);
+ const mif=10*kg+6.25*cm-5*P.age+(-161+166*mw);
  const bmr=P.bf?(mif+370+21.6*lbmKg)/2:mif;
  const factor={sit:1.35,feet:1.5,phys:1.7}[P.activity||'sit']+0.025*(P.days||3);
  const maint=Math.round(bmr*factor/50)*50;
@@ -133,7 +133,7 @@ function calcTargets(P){
  if(P.goal==='lose')k=maint-Math.min(750,Math.max(300,maint*.2));
  else if(P.goal==='recomp')k=maint-Math.min(400,maint*.12);
  else if(P.goal==='build')k=maint+250;
- const floor=Math.max(Math.round(bmr/50)*50,male?1500:1200);
+ const floor=Math.max(Math.round(bmr/50)*50,1200+300*mw);
  k=Math.max(floor,Math.round(k/50)*50);
  const ramp=(P.goal==='lose'||P.goal==='recomp')&&(P.exp==='new'||P.exp==='back')?Math.round((maint+k)/2/50)*50:null;
  const p=Math.round(lbmKg*2.2046*(P.goal==='lose'||P.goal==='recomp'?1.1:1.0)/5)*5;
@@ -256,10 +256,10 @@ function renderOnboarding(){
   body=`<h1>About you</h1><p class="mute">Used to estimate your calories. It never leaves this phone.</p>
   <div class="stack" style="margin-top:16px"><label class="f">First name (optional)<input id="obName" value="${esc(p.name)}" autocomplete="given-name"></label>
   <div class="f" style="font-size:13px;color:var(--mute);font-weight:600">Units</div><div class="seg"><button class="${p.unit==='lb'?'on':''}" data-a="obset" data-f="unit" data-v="lb">lb, inches</button><button class="${p.unit==='kg'?'on':''}" data-a="obset" data-f="unit" data-v="kg">kg, cm</button></div>
-  <div class="f" style="font-size:13px;color:var(--mute);font-weight:600">Sex (for the calorie formula)</div><div class="seg"><button class="${p.sex==='m'?'on':''}" data-a="obset" data-f="sex" data-v="m">Male</button><button class="${p.sex==='f'?'on':''}" data-a="obset" data-f="sex" data-v="f">Female</button></div>
-  <div class="grid2"><label class="f">Age<input id="obAge" type="number" inputmode="numeric" value="${esc(p.age||'')}"></label>
+  <div class="f" style="font-size:13px;color:var(--mute);font-weight:600">Calorie formula ${I('bodyf')}</div><div class="seg"><button class="${p.sex==='m'?'on':''}" data-a="obset" data-f="sex" data-v="m">Male</button><button class="${p.sex==='f'?'on':''}" data-a="obset" data-f="sex" data-v="f">Female</button><button class="${p.sex==='x'?'on':''}" data-a="obset" data-f="sex" data-v="x">In between</button></div>
+  <div class="grid2"><label class="f">Age<input id="obAge" type="number" inputmode="numeric" min="13" max="100" step="1" value="${esc(p.age||'')}"></label>
   <label class="f">Weight (${p.unit})<input id="obW" type="number" inputmode="decimal" value="${esc(p.weight||'')}"></label></div>
-  ${p.unit==='lb'?`<div class="grid2"><label class="f">Height, feet<input id="obFt" type="number" inputmode="numeric" value="${p.heightCm?ft:''}"></label><label class="f">inches<input id="obIn" type="number" inputmode="decimal" value="${p.heightCm?inch:''}"></label></div>`
+  ${p.unit==='lb'?`<div class="grid2"><label class="f">Height, feet<input id="obFt" type="number" inputmode="numeric" min="3" max="8" step="1" value="${p.heightCm?ft:''}"></label><label class="f">inches<input id="obIn" type="number" inputmode="decimal" min="0" max="11.5" step="0.5" value="${p.heightCm?inch:''}"></label></div>`
    :`<label class="f">Height (cm)<input id="obCm" type="number" inputmode="decimal" value="${p.heightCm?Math.round(p.heightCm):''}"></label>`}
   <div class="mute small" id="obErr"></div></div>`}
  if(s===2)body=`<h1>What's your main goal?</h1><p class="mute">You can change this later.</p><div style="margin-top:16px">
@@ -986,3 +986,14 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){const hadSW=!!navi
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}
 
 if(window.installFeatures)installFeatures();applyTheme();route();
+
+/* ===== onboarding + in-screen motion ===== */
+(function(){const base=renderOnboarding;let last=-1,tap=null;
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-a="obset"]');if(b)tap=b.dataset.f+'|'+b.dataset.v},true);
+ renderOnboarding=function(){base.apply(this,arguments);const el=document.querySelector('#ob .ob');if(!el)return;
+  const s=ob.step;if(s!==last){el.classList.add(s>last?'fwd':'back');el.querySelectorAll('.body > *').forEach((c,i)=>c.style.setProperty('--i',Math.min(i,8)));
+   const segs=el.querySelectorAll('.prog i');if(s>last&&segs[s])segs[s].classList.add('grow');last=s;tap=null}
+  else if(tap){const [f,v]=tap.split('|');const n=el.querySelector(`[data-a="obset"][data-f="${f}"][data-v="${v}"]`);n&&n.classList.add('pop');tap=null}}})();
+/* re-run the entrance when a screen swaps its own content (tabs, days, menus) */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+ if(/^(ptab|msec|wday|fday|ftab|wrange|sbday)$/.test(b.dataset.a))setTimeout(()=>{if(!$('sheet').classList.contains('on')||b.closest('#v-'+view))motionEnter()},0)});

@@ -699,10 +699,10 @@ const HAND_IC={
  cup:'<svg viewBox="0 0 32 32" class="hic"><path d="M4 14h24c0 7-5 12-12 12S4 21 4 14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 14c0-2 2-4 6-4s6 2 6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
  thumb:'<svg viewBox="0 0 32 32" class="hic"><path d="M13 29V9a3 3 0 0 1 6 0v20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
  fist:'<svg viewBox="0 0 32 32" class="hic"><rect x="6" y="8" width="20" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8v6M16 8v6M21 8v6M6 18h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
-function handPer(){const f=S.profile&&S.profile.sex==='f';return{
- palm:{n:'Palm of protein',lbl:'palms',what:'protein',k:f?130:145,p:f?22:24,c:2,f:f?4:4.5},
- cup:{n:'Cupped hand of carbs',lbl:'cupped hands',what:'carbs',k:f?110:120,p:3,c:f?22:25,f:1},
- thumb:{n:'Thumb of fats',lbl:'thumbs',what:'fats',k:f?90:100,p:2,c:2,f:f?8:9},
+function handPer(){const sx=S.profile&&S.profile.sex,f=sx==='f',x=sx==='x',h=(a,b)=>x?(a+b)/2:f?a:b;return{
+ palm:{n:'Palm of protein',lbl:'palms',what:'protein',k:h(130,145),p:h(22,24),c:2,f:h(4,4.5)},
+ cup:{n:'Cupped hand of carbs',lbl:'cupped hands',what:'carbs',k:h(110,120),p:3,c:h(22,25),f:1},
+ thumb:{n:'Thumb of fats',lbl:'thumbs',what:'fats',k:h(90,100),p:2,c:2,f:h(8,9)},
  fist:{n:'Fist of vegetables',lbl:'fists',what:'veggies',k:25,p:1.5,c:5,f:0}}}
 function handTargets(T){const H=handPer(),palm=Math.max(2,Math.round(T.p/H.palm.p)),cup=Math.max(0,Math.round((T.c-palm*2)/H.cup.c)),thumb=Math.max(1,Math.round((T.f-palm*H.palm.f-cup)/H.thumb.f));return{palm,cup,thumb,fist:Math.max(4,palm)}}
 function handEaten(items){const H=handPer(),t={p:0,c:0,f:0},fist=items.filter(x=>x.n===H.fist.n).length;items.forEach(x=>{t.p+=num(x.p);t.c+=num(x.c);t.f+=num(x.f)});
@@ -773,3 +773,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('#v-train [data
  sh.addEventListener('touchmove',e=>{if(!drag)return;y=Math.max(0,e.touches[0].clientY-y0);if(y>0&&sh.scrollTop<=0){sh.style.transition='none';sc.style.transition='none';sh.style.transform=`translateY(${y}px)`;sc.style.opacity=String(Math.max(0,1-y/420))}},{passive:true});
  sh.addEventListener('touchend',()=>{if(!drag)return;drag=false;const v=y/Math.max(1,performance.now()-t0);sh.style.transition='';sc.style.transition='';
   if(y>120||(y>30&&v>.6)){sh.style.transform='';sc.style.opacity='';closeSheet()}else{sh.style.transform='';sc.style.opacity=''}});})();
+
+/* keep inches between 0 and 11.5: 12 or more rolls over into feet */
+document.addEventListener('change',e=>{const t=e.target;if(!t||!/^(obIn|pIn)$/.test(t.id))return;const ftEl=document.getElementById(t.id==='obIn'?'obFt':'pFt');let i=parseFloat(t.value);if(isNaN(i))return;
+ if(i<0)i=0;if(i>=12&&ftEl){ftEl.value=(parseInt(ftEl.value)||0)+Math.floor(i/12);i=i%12}t.value=Math.round(Math.min(i,11.5)*2)/2});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!/^(obFt|pFt)$/.test(t.id))return;const f=parseInt(t.value);if(isNaN(f))return;t.value=Math.max(3,Math.min(8,f))});

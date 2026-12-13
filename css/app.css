@@ -470,3 +470,20 @@ details[open]>:not(summary){animation:sheetIn .3s var(--ease-out)}
 .rc-mini .mring{width:48px;height:48px}.rc-mini .mring b{font-size:13px}
 .mring.rc-grade{background:none;color:var(--ink);border-radius:0;font:inherit}
 .kpi b.kpi-wait{font-size:15px;color:var(--mute)}
+/* onboarding motion */
+.ob.fwd .body>*{animation:obFwd .42s var(--ease-out) both;animation-delay:calc(var(--i,0) * 40ms)}
+.ob.back .body>*{animation:obBack .42s var(--ease-out) both;animation-delay:calc(var(--i,0) * 30ms)}
+@keyframes obFwd{from{opacity:0;transform:translate3d(28px,0,0)}}
+@keyframes obBack{from{opacity:0;transform:translate3d(-28px,0,0)}}
+.ob .prog i{position:relative;overflow:hidden}
+.ob .prog i.grow{background:var(--card2)}
+.ob .prog i.grow::after{content:'';position:absolute;inset:0;background:var(--red);transform-origin:left center;animation:barIn .55s var(--ease-out) .05s both}
+.choice{transition:transform .16s var(--ease-out),border-color .2s,background-color .2s}
+.choice:active{transform:scale(.985)}
+.choice.pop,.seg button.pop{animation:choicePop .38s var(--ease-pop)}
+@keyframes choicePop{0%{transform:scale(.96)}100%{transform:scale(1)}}
+.seg button{transition:background-color .22s,color .22s,transform .16s var(--ease-out)}
+.ob .foot .btn.pri{transition:transform .12s,opacity .2s}
+input,select,textarea{transition:box-shadow .2s,background-color .2s}
+.view.enter .kpi,.view.enter .list>li{animation:cardIn .4s var(--ease-out) both;animation-delay:calc(var(--i,0) * 38ms + 60ms)}
+@media(prefers-reduced-motion:reduce){.ob .body>*,.ob .prog i.grow::after,.choice.pop{animation:none!important}}
