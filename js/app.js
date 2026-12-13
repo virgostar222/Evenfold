@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.5.0';
+const VERSION='1.5.1';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -640,7 +640,7 @@ function renderProgress(){
  <div class="card"><div class="hd"><h3>Nutrition trends</h3></div>${nutritionTrendsHTML()}</div>
  <div class="card"><div class="hd"><h3>Training consistency</h3><span class="tag red">${ic('bolt')} ${streakWeeks()} wk</span></div><div class="heat" id="heat"></div><p class="mute tiny" style="margin-top:6px">Last 16 weeks. Darker = more sets.</p></div>
  <div class="card"><div class="hd"><h3>Sets per muscle this week</h3>${I('volume')}</div><div class="vol">${volumeHTML()}</div></div>
- <div class="card"><div class="hd"><h3>Muscle readiness</h3>${I('ready')}</div><div class="grid2">${Object.entries(rd).map(([m,v])=>`<div><div class="row between small"><span>${m}</span><b>${v}%</b></div><div class="bar"><i class="${v>=80?'ok':v>=60?'over':''}" style="width:${v}%"></i></div></div>`).join('')}</div><p class="mute tiny" style="margin-top:8px">Green: ready. Yellow: train it, keep a rep or two extra in reserve. Red: still recovering.</p></div>
+ <div class="card"><div class="hd"><h3>Muscle readiness</h3>${I('ready')}</div><div class="grid2">${Object.entries(rd).map(([m,v])=>`<div><div class="row between small"><span>${m}</span><b>${v}%</b></div><div class="bar"><i class="${v>=80?'ok':v>=60?'over':'low'}" style="width:${v}%"></i></div></div>`).join('')}</div><p class="mute tiny" style="margin-top:8px">Full colour: ready. Yellow: train it, but keep a rep or two in reserve. Faded: still recovering.</p></div>
  <div class="card"><div class="hd"><h3>Strength</h3>${I('e1rm')}</div><select id="gLift"></select><svg class="ch" id="gLiftChart" style="margin-top:8px"></svg><div class="mute small" id="gLiftNote"></div></div>
  <div class="card"><div class="hd"><h3>Personal records</h3></div>${prTable()}</div>
  <div class="card"><div class="hd"><h3>Rep ranges, last 4 weeks</h3>${I('range')}</div>${repRangeHTML()}</div>
@@ -673,7 +673,7 @@ function heat(){const el=$('heat');if(!el)return;const end=addDays(monOf(today()
  let h='';for(let d=start;d<=end;d=addDays(d,1)){const v=byDate[d]||0;h+=`<i class="${d>today()?'fut':v>=18?'l3':v>=10?'l2':v>0?'l1':''}" title="${d}"></i>`}el.innerHTML=h}
 function volumeHTML(){const mon=monOf(today()),c={};Object.values(S.sessions).filter(s=>s.date>=mon).forEach(s=>s.ex.forEach(e=>{const n=e.sets.filter(x=>!x.wu&&(x.d||num(x.r))).length;if(n){const m=muscleOf(e.n);c[m]=(c[m]||0)+n}}));
  const ms=['Chest','Back','Shoulders','Biceps','Triceps','Quads','Hamstrings','Glutes','Calves','Abs'];
- return ms.map(m=>{const v=c[m]||0;return `<div><div class="row between"><span>${m}</span><span class="mute">${v} sets</span></div><div class="bar"><i class="${v>=10?'ok':''}" style="width:${Math.min(100,v/20*100)}%"></i></div></div>`}).join('')+'<p class="mute tiny">Green = 10+ sets, the usual sweet spot for growth.</p>'}
+ return ms.map(m=>{const v=c[m]||0;return `<div><div class="row between"><span>${m}</span><span class="mute">${v} sets</span></div><div class="bar"><i class="${v>=10?'ok':'low'}" style="width:${Math.min(100,v/20*100)}%"></i></div></div>`}).join('')+'<p class="mute tiny">Full colour = 10 or more sets, a good weekly target for growth.</p>'}
 function liftSelect(){const sel=$('gLift');const names=[...new Set(Object.values(S.sessions).flatMap(s=>s.ex.filter(e=>e.sets.some(x=>!x.wu&&num(x.w)&&num(x.r))).map(e=>e.n)))].sort();
  sel.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('')||'<option value="">Log a workout to see strength trends</option>';if(liftSelect.v&&names.includes(liftSelect.v))sel.value=liftSelect.v;
  sel.onchange=()=>{liftSelect.v=sel.value;drawLift()};drawLift()}
@@ -689,7 +689,7 @@ function habitsHTML(){const t=today(),d7=Array.from({length:7},(_,i)=>addDays(t,
  const av=a=>{const x=a.filter(Boolean);return x.length?x.reduce((p,q)=>p+q)/x.length:0};
  const lb=`<div class="habl">${d7.map(d=>`<span>${parse(d).toLocaleDateString(undefined,{weekday:'narrow'})}</span>`).join('')}</div>`;
  const bar=(arr,max,hit)=>`<div class="hab">${arr.map(v=>`<i class="${hit(v)?'hit':''}" style="height:${Math.min(100,v/max*100)}%"></i>`).join('')}</div>`+lb;
- return `<div class="grid2"><div><b>${fmt(av(stp))}</b> <span class="mute small">avg steps</span>${bar(stp,12000,v=>v>=8000)}</div><div><b>${r1(av(slp))} h</b> <span class="mute small">avg sleep</span>${bar(slp,9,v=>v>=7)}</div></div><p class="mute tiny">Log both on the Food tab. Green = goal hit.</p>`}
+ return `<div class="grid2"><div><b>${fmt(av(stp))}</b> <span class="mute small">avg steps</span>${bar(stp,12000,v=>v>=8000)}</div><div><b>${r1(av(slp))} h</b> <span class="mute small">avg sleep</span>${bar(slp,9,v=>v>=7)}</div></div><p class="mute tiny">Log both on the Food tab. Highlighted = goal hit.</p>`}
 async function renderPhotos(){let ps=[];try{ps=(await idb.all()).sort((a,b)=>a.date<b.date?1:-1)}catch(e){}
  const fr=ps.filter(p=>p.pose==='Front');if(!$('pGrid'))return;
  $('pCmp').innerHTML=fr.length>1?`<div class="cmp"><figure><img alt="First front photo" src="${fr[fr.length-1].img}"><figcaption>First · ${short(fr[fr.length-1].date)}</figcaption></figure><figure><img alt="Latest front photo" src="${fr[0].img}"><figcaption>Latest · ${short(fr[0].date)}</figcaption></figure></div>`:'';
@@ -717,7 +717,7 @@ function nutritionTrendsHTML(){const t=today(),T=tgt(t),days=Array.from({length:
  const max=Math.max(T.k*1.3,...tots.map(x=>x.k));
  return `<div class="grid4" style="margin-bottom:10px">${[['kcal',av('k'),''],['protein',av('p'),'g'],['carbs',av('c'),'g'],['fat',av('f'),'g']].map(([n,v,u])=>`<div><b>${fmt(v)}${u}</b><div class="tiny mute">avg ${n}</div></div>`).join('')}</div>
  <div class="hab" style="height:90px;grid-template-columns:repeat(14,1fr);position:relative">${tots.map(x=>`<i class="${x.k&&Math.abs(x.k-T.k)<=T.k*.1?'hit':''}" style="height:${Math.min(100,x.k/max*100)}%"></i>`).join('')}<div style="position:absolute;left:0;right:0;bottom:${T.k/max*100}%;border-top:1px dashed var(--red)"></div></div>
- <p class="mute small">Last 14 days. Green = within 10% of target; dashed line = today's target. Protein hit on ${pHit} of ${logged.length} logged days.</p>`}
+ <p class="mute small">Last 14 days. Highlighted = within 10% of target; dashed line = today's target. Protein hit on ${pHit} of ${logged.length} logged days.</p>`}
 function repRangeHTML(){const from=addDays(today(),-27),b={'1–5':0,'6–12':0,'13–20':0,'21+':0};let n=0;
  Object.values(S.sessions).filter(s=>s.date>=from).forEach(s=>s.ex.forEach(e=>e.sets.forEach(x=>{if(x.wu||!num(x.r))return;const r=num(x.r);n++;b[r<=5?'1–5':r<=12?'6–12':r<=20?'13–20':'21+']++})));
  if(!n)return '<div class="empty">Log some sets to see which rep ranges you train in.</div>';

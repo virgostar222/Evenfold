@@ -399,3 +399,4 @@ ul.tips{margin:10px 0 0;padding-left:18px}ul.tips li{margin:6px 0;color:var(--mu
 #tourO .thd{display:flex;align-items:center;justify-content:space-between;margin:-4px -6px 0 0}#tourO .thd .icon-btn{width:32px;height:32px}
 @keyframes tin{from{opacity:0;transform:translateY(6px)}}
 :root.rm #tourO .tbox{animation:none}:root.rm #tourO .tspot{transition:none}
+.bar i.low{opacity:.35}

@@ -493,7 +493,7 @@ AFTER.renderFood=()=>{const v=$('v-food');const first=[...v.querySelectorAll('.c
  const html=`<div class="grid2" style="margin-bottom:12px"><button class="btn" data-a="scan">${ic('barcode')} Scan barcode</button><button class="btn" data-a="mealplan">${ic('cal')} Meal planner</button></div>`+fastCard();
  if(first)first.insertAdjacentHTML('afterend',html);else v.insertAdjacentHTML('beforeend',html);
  clearInterval(AFTER.fi);if(ST().fast)AFTER.fi=setInterval(()=>{const t=$('fastT');if(!t){clearInterval(AFTER.fi);return}t.textContent=mmss((Date.now()-ST().fast.start)/1000)},1000)};
-AFTER.renderProgress=()=>{const v=$('v-progress');const k=v.querySelector('.kpis');const R=weekReport(addDays(monOf(today()),-7));
+AFTER.renderProgress=()=>{const v=$('v-progress');const k=v.querySelector('.kpis');if(ST().start&&ST().start>addDays(monOf(today()),-1))return;const R=weekReport(addDays(monOf(today()),-7));
  const html=`<div class="card rc-mini" data-a="report"><div class="rc-grade sm">${R.g.overall}</div><div class="grow"><b>Last week's report card</b><div class="mute small">${R.sess.length}/${R.planned} workouts · protein ${R.pHit}/7 days</div></div>${ic('chev')}</div>`;
  if(k)k.insertAdjacentHTML('afterend',html);else v.insertAdjacentHTML('afterbegin',html)};
 AFTER.renderToday=()=>{checkBadges()};
