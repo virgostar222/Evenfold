@@ -107,6 +107,17 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   const r=await ev(()=>Object.values(S.runs).find(x=>x.src==='gpx'));ok(r,'not imported');ok(r.type==='run','type '+(r&&r.type));ok(r.km>1.8&&r.km<2.2,'km '+(r&&r.km));ok(r.splits.length>=1,'no splits');ok(r.date==='2026-12-12','date '+r.date);
   await pg.keyboard.press('Escape');await ev(()=>closeSheet())});
 
+ console.log('Programs and update notes');
+ await test('every program uses real exercises and sources',async()=>{const bad=await ev(()=>{const o=[];for(const p of PROGRAMS){const D=progDays(p);if(!Object.keys(D).length)o.push(p.id+' no days');for(const d of Object.values(D))for(const r of d.ex){if(!EX[r[0]])o.push(p.id+' '+r[0]);if(!parseRange(r[2]))o.push(p.id+' range '+r[2])}
+   for(const k of p.src||[])if(!SRC[k])o.push(p.id+' src '+k);if(!p.who||!p.how)o.push(p.id+' text')}return o});ok(!bad.length,bad.join(', '));ok(await ev(()=>PROGRAMS.length>=30),'too few')});
+ await test('browse, filter and start a program',async()=>{await pg.goto(BASE+'#train');await W(300);await click('#v-train [data-a=progs]');ok(await ev(()=>document.querySelectorAll('.pcard').length>=30),'list');
+  await click('[data-a=pfwhere][data-k=none]');ok(await ev(()=>[...document.querySelectorAll('.pcard')].every(c=>{const p=PROGRAMS.find(x=>x.id===c.dataset.k);return p.equip==='bw'||p.equip==='bar'})),'filter');
+  await click('[data-a=pfwhere][data-k=any]');await click('[data-a=progopen][data-k=bw3]');ok(await ev(()=>document.querySelectorAll('.pday').length===3),'detail days');
+  await click('[data-a=progstart]');await click('[data-a=progstart]');const r=await ev(()=>({t:ST().plan.tpl,e:S.profile.equip,n:tplName(ST().plan.tpl),ex:ST().plan.days.mon.ex[0]}));
+  ok(r.t==='prog:bw3','tpl '+r.t);ok(r.e==='db','equip '+r.e);ok(r.n==='Bodyweight Foundation','name '+r.n);ok(r.ex.id==='squat_bw'&&r.ex.s===3,'ex '+JSON.stringify(r.ex))});
+ await test('update notes show once for returning users',async()=>{await ev(()=>{localStorage.setItem('recomp.seenv','0.0.1');closeSheet();checkNotes()});await W(500);ok(await ev(()=>/What's new/.test($('sheetBody').textContent)),'no notes');
+  await ev(()=>closeSheet());await W(300);await ev(()=>checkNotes());await W(300);ok(await ev(()=>!$('sheet').classList.contains('on')),'shown twice');ok(await ev(()=>localStorage.getItem('recomp.seenv')===VERSION),'not saved')});
+
  console.log('Tour');
  await test('tour starts after setup and walks every step',async()=>{await onboard({tour:1});await W(1200);ok(await pg.$('#tBox'),'tour did not start');
   const n=await ev(()=>TOUR.length);for(let i=0;i<n;i++){await W(450);ok(await pg.$('#tBox'),'box missing at step '+(i+1));await click('[data-a=tournext]')}

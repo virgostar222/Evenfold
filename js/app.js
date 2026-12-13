@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.10.3';
+const VERSION='1.11.0';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -438,7 +438,7 @@ function buildSession(){
  const id=sid();if(S.sessions[id])return JSON.parse(JSON.stringify(S.sessions[id]));
  const w=weekOf(wDate),ph=phase(w),p=planDay(wDay)||{name:'Rest day',ex:[]};
  return{id,date:wDate,day:wDay,name:p.name,week:w,note:'',ex:p.ex.map(pe=>{let e=EX[pe.id];if(!e){if(!pe.n)return null;const cn=ph.sets(pe.s||3);return{n:pe.n,id:null,t:pe.r||'8–12',c:0,alt:'',custom:1,sets:Array.from({length:cn},()=>({w:'',r:'',d:0}))}}
-  if(ph.block==='B'&&e.b&&EX[e.b]&&(S.profile.equip!=='db'||EX[e.b].eq!=='gym'))e=EX[e.b];
+  if(ph.block==='B'&&!(ST().plan||{}).fixed&&e.b&&EX[e.b]&&(S.profile.equip!=='db'||EX[e.b].eq!=='gym'))e=EX[e.b];
   let n=ph.sets(pe.s);const nt=nextTarget(e.n,pe.r,id);
   if(nt&&nt.dSets&&w>=3&&!ph.deload&&!ph.ramp)n=clamp(n+nt.dSets,2,pe.s+1);
   return{n:e.n,id:e.id,t:pe.r,c:e.t==='C'?1:0,alt:e.alt&&EX[e.alt]?EX[e.alt].n:'',sets:Array.from({length:n},()=>({w:'',r:'',d:0}))}}).filter(Boolean)}}
@@ -491,7 +491,7 @@ function exMenu(i){const e=cur.ex[i],info=exInfo(e.n);
  <button class="btn block danger" data-a="rmex" data-i="${i}">Remove from this workout</button></div>`)}
 function exInfoSheet(name){const e=exInfo(name),H=histFor(name),m=muscleOf(name);
  const best=H.length?Math.max(...H.map(h=>h.best)):0;
- sheet(name,`${artFor(name)?`<div class="artbox">${artFor(name)}</div>`:''}${e?`<div class="row" style="margin-bottom:8px"><span class="tag red">${esc(e.m)}</span><span class="tag">${e.t==='C'?'Compound':'Isolation'}</span><span class="tag">${{gym:'Gym',db:'Dumbbells',bw:'Bodyweight'}[e.eq]}</span></div>
+ sheet(name,`${artFor(name)?`<div class="artbox">${artFor(name)}</div>`:''}${e?`<div class="row" style="margin-bottom:8px"><span class="tag red">${esc(e.m)}</span><span class="tag">${e.t==='C'?'Compound':'Isolation'}</span><span class="tag">${EQ_LABEL[e.eq]}</span></div>
  <h3>How to do it</h3><ol class="cues">${e.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
  <h3 style="margin-top:12px">Avoid</h3><p class="mute">${esc(e.bad)}</p>
  ${e.alt&&EX[e.alt]?`<p class="small mute">Swap: ${esc(EX[e.alt].n)}</p>`:''}`:`<p class="mute">Custom exercise (${esc(m)}).</p>`}
@@ -509,7 +509,7 @@ function platesSheet(target){const kg=U()==='kg',bars=(ST().bars&&ST().bars[U()]
   $('plT').oninput=go;$('plB').onchange=go;go()})}
 function swapAny(i){const e=cur.ex[i],m=muscleOf(e.n),eq=S.profile.equip;
  const opts=Object.values(EX).filter(x=>x.m===m&&x.n!==e.n&&(eq!=='db'||x.eq!=='gym'));
- sheet('Swap exercise',`<div class="sres">${opts.map(x=>`<button class="fr" data-a="swapto" data-i="${i}" data-id="${x.id}"><span><b>${esc(x.n)}</b><div class="sub">${x.t==='C'?'Compound':'Isolation'} · ${{gym:'Gym',db:'Dumbbells',bw:'Bodyweight'}[x.eq]}</div></span><span class="mute">›</span></button>`).join('')||'<p class="mute">No other options in the library.</p>'}</div>`)}
+ sheet('Swap exercise',`<div class="sres">${opts.map(x=>`<button class="fr" data-a="swapto" data-i="${i}" data-id="${x.id}"><span><b>${esc(x.n)}</b><div class="sub">${x.t==='C'?'Compound':'Isolation'} · ${EQ_LABEL[x.eq]}</div></span><span class="mute">›</span></button>`).join('')||'<p class="mute">No other options in the library.</p>'}</div>`)}
 function addWarmups(i){const e=cur.ex[i];if(e.sets.some(s=>s.wu)){toast('Warm-ups already added');return}
  const nt=nextTarget(e.n,e.t,cur.id),l=lastFor(e.n,cur.id);const W=nt?nt.w:l?Math.max(...l.sets.map(s=>num(s.w))):0;
  if(!W){toast('Log one working set first, then warm-ups can be calculated');return}

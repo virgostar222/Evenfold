@@ -324,7 +324,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -619,6 +619,7 @@ function sbSave(){sbCollect();const D={};for(const k of ORDER)if(SB.days[k]&&SB.
  ST().plan={tpl:'custom',equip:(ST().plan||{}).equip||S.profile.equip,days:D};save();SB=null;closeSheet();renderMore();toast('Split saved')}
 function splitPickSheet(){const curT=(ST().plan||{}).tpl;
  sheet('Change split',`<p class="mute small" style="margin-top:0">Pick a ready-made split or build your own. Your logged workouts stay as they are.</p>
+ <button class="choice" data-a="progs"><b>Browse all ${PROGRAMS.length} free programs</b><span>Strength, muscle, home, calisthenics, short sessions, healthy aging and more.</span></button>
  ${TPL_ORDER.map(k=>`<button class="choice ${curT==k?'on':''}" data-a="sbpreset" data-k="${k}"><b>${esc(TEMPLATES[k].name)}</b><span>${esc(TEMPLATES[k].why)}</span></button>`).join('')}
  <button class="choice ${curT==='custom'?'on':''}" data-a="sbmine"><b>Build my own split</b><span>${curT==='custom'?'Edit your current split.':'Start from your current plan and change anything.'}</span></button>`)}
 function XE(b){const k=b.dataset.d,i=+b.dataset.i;return{
@@ -638,23 +639,26 @@ function XE(b){const k=b.dataset.d,i=+b.dataset.i;return{
 /* ================= guided tour ================= */
 const TOURK='recomp.tour';
 const TOUR=[
- {v:'today',t:'Welcome to Evenfold',x:'Here is a quick look around. It takes about a minute. You can skip it at any time and replay it later from Settings.'},
- {v:'today',q:'.tabbar a[data-v=today]',t:'Today',x:'Your day at a glance: today\'s workout, calories and protein left, water, and your weigh-in.'},
- {v:'today',q:'.wcard',t:'Weigh in',x:'Weigh yourself in the morning and log it here. The app uses your 7-day average, not single days, to adjust your calories each week.'},
- {v:'today',q:'.hdact .avatar',t:'Profile and journal',x:'Write posts, add photos and keep notes on how training is going. Good for looking back on later.'},
- {v:'today',q:'.hdact a[href="#more"]',t:'Settings',x:'Change units, your split, colours, rest timers, measurements and more. Your backups are here too.'},
- {v:'train',q:'.tabbar a[data-v=train]',t:'Train',x:'Your workout for the day, with a target weight and reps for every set based on what you did last time.'},
- {v:'train',q:'[data-a=exinfo]',t:'How to do it',x:'Tap an exercise name to see how to do it, with an illustration and the common mistakes to avoid.'},
- {v:'train',q:'.set',t:'Log your sets',x:'Tap the weight or reps to set them, then tick the set. The rest timer starts on its own.'},
- {v:'cardio',q:'.tabbar a[data-v=cardio]',t:'Cardio',x:'Track runs, walks and rides with GPS, use the interval timer, or follow a couch to 5K plan.'},
- {v:'food',q:'.tabbar a[data-v=food]',t:'Food',x:'Log meals, scan barcodes, plan your week and build a grocery list. Hit your protein first, then your calories.'},
- {v:'progress',q:'.tabbar a[data-v=progress]',t:'Progress',x:'Weight trend, strength, sets per muscle, photos, measurements and a weekly report card.'},
- {v:'today',t:'You are all set',x:'Small ? buttons around the app explain any term you do not know. You can replay this tour in Settings under Help.'}];
+ {v:'today',t:'Welcome to Evenfold',x:'A quick tour of the five tabs, about two minutes. Skip any time and replay it from Settings › Help and learning.'},
+ {v:'today',q:'.ringwrap',t:'Your day, in two halves',x:'The left half fills as you train: sets done out of today\'s plan, or steps on a rest day. The right half fills as you eat: calories and protein against your targets. Fill both and the day is done.'},
+ {v:'today',q:'.wcard',t:'Weigh in',x:'Weigh in the morning, after the bathroom, before food. Daily weight swings 1 to 2 kg with water and salt, so the app uses your 7-day average and adjusts your calories once a week, not every day.'},
+ {v:'today',q:'.hdact a[href="#more"]',t:'Settings',x:'Units, targets, colours, rest timers, reminders and backups. Your data stays on this phone, so make a backup now and then.'},
+ {v:'train',q:'.tabbar a[data-v=train]',t:'Train',x:'Today\'s workout from your plan. Tap the day pills to see other days of the week.'},
+ {v:'train',q:'#v-train [data-a=progs]',t:'Free programs',x:'Browse 33 free programs: gym splits, strength, muscle building, home and dumbbell plans, calisthenics, short sessions and healthy aging. Each one says who it suits, how to progress and the research behind it.'},
+ {v:'train',q:'[data-a=exinfo]',t:'How to do each exercise',x:'Tap an exercise name for step-by-step cues, the muscles it works and the most common mistake. The three dots let you swap it if a machine is taken.'},
+ {v:'train',q:'.set',t:'Log a set',x:'The grey numbers are your target: the weight and reps the app suggests from last time. Enter what you did and tick the set. The rest timer starts on its own.'},
+ {v:'train',q:'.note',t:'How hard to push',x:'Most sets should end with 1 to 3 good reps left in the tank. That is enough to grow without wearing you down. Tap the ? to learn more.'},
+ {v:'cardio',q:'.tabbar a[data-v=cardio]',t:'Cardio',x:'Record a walk, run or ride with GPS while the screen stays on, import a run from your watch as a GPX file, use the interval timer, or follow a beginner 5K plan.'},
+ {v:'food',q:'.tabbar a[data-v=food]',t:'Food',x:'Log meals by search, barcode or a quick calorie entry. No scale? Use hand portions: a palm of protein, a cupped hand of carbs, a thumb of fats, a fist of vegetables. Aim for protein first, then calories.'},
+ {v:'progress',q:'.ptabs',t:'Progress',x:'Body shows your weight trend and measurements. Strength shows your lifts, records and sets per muscle. Habits shows food, sleep, steps and challenges. Charts fill in as you log.'},
+ {v:'today',q:'.info',t:'The ? buttons',x:'Any time you see a small ?, tap it for a plain explanation, with sources where it matters.'},
+ {v:'today',t:'You are set',x:'Start with your next workout and log your food today. Small steps add up. You can replay this tour in Settings › Help and learning.'}];
 let tourI=-1;
 function startTour(){tourI=0;closeSheet();tourShow()}
 function tourEnd(){tourI=-1;localStorage.setItem(TOURK,'done');const o=$('tourO');o&&o.remove()}
 function tourShow(){const st=TOUR[tourI];if(!st)return tourEnd();
  if(view!==st.v){location.hash='#'+st.v;route()}
+ if(st.v==='train'&&/exinfo|\.set|\.note/.test(st.q||'')&&!document.querySelector('#v-train [data-a=exinfo]')){const k=ORDER.find(d=>planDay(d));if(k){wDate=addDays(monOf(wDate),ORDER.indexOf(k));wDay=k;renderTrain()}}
  setTimeout(()=>{let o=$('tourO');if(!o){o=document.createElement('div');o.id='tourO';o.setAttribute('role','dialog');o.setAttribute('aria-live','polite');document.body.appendChild(o)}
   const el=st.q?[...document.querySelectorAll(st.q)].find(e=>e.offsetParent!==null||e.closest('.tabbar')):null;
   if(el&&!el.closest('.tabbar'))el.scrollIntoView({block:'center'});
@@ -780,3 +784,72 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('#v-train [data
 document.addEventListener('change',e=>{const t=e.target;if(!t||!/^(obIn|pIn)$/.test(t.id))return;const ftEl=document.getElementById(t.id==='obIn'?'obFt':'pFt');let i=parseFloat(t.value);if(isNaN(i))return;
  if(i<0)i=0;if(i>=12&&ftEl){ftEl.value=(parseInt(ftEl.value)||0)+Math.floor(i/12);i=i%12}t.value=Math.round(Math.min(i,11.5)*2)/2});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!/^(obFt|pFt)$/.test(t.id))return;const f=parseInt(t.value);if(isNaN(f))return;t.value=Math.max(3,Math.min(8,f))});
+
+/* ================= free program library ================= */
+let PF={cat:'All',where:'any'};
+const PWHERE=[['any','Anywhere'],['gym','Gym'],['home','Home with weights'],['none','No equipment']];
+const pWhere=p=>p.equip==='gym'?'gym':p.equip==='bw'||p.equip==='bar'?'none':'home';
+const curProg=()=>{const t=String((ST().plan||{}).tpl||'');return t.startsWith('prog:')?t.slice(5):(PROGRAMS.find(p=>p.tpl!=null&&String(p.tpl)===t&&!p.dbVariant)||{}).id};
+function progMeta(p){return `${progPerWeek(p)} days a week · ${p.min} min · ${esc(p.level)} · ${esc(EQ_LABEL[p.equip])}`}
+function progSheet(){const cp=curProg();
+ const L=PROGRAMS.filter(p=>(PF.cat==='All'||p.cat===PF.cat)&&(PF.where==='any'||pWhere(p)===PF.where));
+ sheet('Programs',`<p class="mute small" style="margin-top:0">${PROGRAMS.length} programs, all free. Tap one to see who it suits, the weekly plan and how to progress. ${I('progs')}</p>
+ <div class="sbnames pcats">${PROG_CATS.map(c=>`<button class="chip sm ${PF.cat===c?'on':''}" data-a="pfcat" data-k="${c}">${c}</button>`).join('')}</div>
+ <div class="seg pwhere" style="margin:8px 0 12px">${PWHERE.map(([k,n])=>`<button class="${PF.where===k?'on':''}" data-a="pfwhere" data-k="${k}">${n}</button>`).join('')}</div>
+ <div class="plist">${L.map(p=>`<button class="pcard ${cp===p.id?'on':''}" data-a="progopen" data-k="${p.id}">
+  <span class="part">${muscleMap(p.mus)}</span>
+  <span class="pbody"><span class="prow"><b>${esc(p.name)}</b><span class="tag">${cp===p.id?'Current':'Free'}</span></span>
+  <span class="sub">${progMeta(p)}</span>
+  <span class="pfoc">${p.focus.map(f=>`<em>${esc(f)}</em>`).join('')}</span>
+  <span class="sub">Targets ${esc(p.mus.join(', '))}</span></span></button>`).join('')||'<p class="mute">No programs match. Try another filter.</p>'}</div>
+ <p class="mute tiny" style="margin-top:12px">Names describe the training style. They are not affiliated with any coach or brand.</p>`)}
+function progDetail(id){const p=PROGRAMS.find(x=>x.id===id);if(!p)return;const D=progDays(p),cp=curProg()===p.id;
+ const days=ORDER.filter(k=>D[k]).map(k=>{const d=D[k];return `<div class="pday"><div class="pdh"><b>${DAYNAME[k]} · ${esc(d.name)}</b><span class="mute small">${esc(d.focus||'')}</span></div>
+  <ul>${d.ex.map(([eid,s,r])=>`<li><button class="linkbtn" data-a="progex" data-k="${eid}">${esc(EX[eid].n)}</button><span>${s} × ${esc(r)}</span></li>`).join('')}</ul>${d.fin?`<p class="tiny mute" style="margin:6px 0 0">${esc(d.fin)}</p>`:''}</div>`}).join('');
+ sheet(p.name,`<div class="pdart">${muscleMap(p.mus)}</div>
+ <div class="row" style="flex-wrap:wrap;gap:6px;margin:8px 0"><span class="tag red">Free</span><span class="tag">${esc(p.level)}</span><span class="tag">${progPerWeek(p)} days a week</span><span class="tag">About ${p.min} min</span><span class="tag">${esc(EQ_LABEL[p.equip])}</span></div>
+ <h3>Who it's for</h3><p class="mute" style="margin-top:4px">${esc(p.who)}</p>
+ <h3>How to progress</h3><p class="mute" style="margin-top:4px">${esc(p.how)}</p>
+ <h3>Your week</h3><p class="tiny mute" style="margin:2px 0 8px">Sets × reps. A number with "s" is seconds to hold. Tap an exercise for how to do it.</p>${days}
+ <p class="small mute">Weeks 1 and 2 start easier if you are new or coming back, and every 9th week is a lighter week. ${I('deload')}</p>
+ ${srcHTML(p.src)}
+ <button class="btn ${cp?'':'pri'} block" style="margin-top:12px" data-a="progstart" data-k="${p.id}">${cp?'This is your current program':'Start this program'}</button>
+ <p class="tiny mute" style="text-align:center;margin-top:8px">Your logged workouts stay. You can change any day later in Settings › Training.</p>`)}
+function progStart(b){const p=PROGRAMS.find(x=>x.id===b.dataset.k);if(!p||curProg()===p.id)return;
+ if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to start '+p.name;return}
+ const D=progDays(p),days={};for(const [k,d] of Object.entries(D))days[k]={name:d.name,focus:d.focus,fin:d.fin||'',ex:d.ex.map(([id,s,r])=>({id,s,r}))};
+ const equip=p.equip==='gym'?'gym':'db';S.profile.equip=equip;
+ ST().plan={tpl:'prog:'+p.id,equip,fixed:p.days?1:0,days};save();closeSheet();
+ if(view==='train')renderTrain();else if(view==='more')renderMore();toast(p.name+' started')}
+function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()},pfwhere:()=>{PF.where=b.dataset.k;progSheet()},
+ progopen:()=>progDetail(b.dataset.k),progstart:()=>progStart(b),progex:()=>{const e=EX[b.dataset.k];e&&exInfoSheet(e.n)}}}
+/* entry points: Train header, Settings › Training, Change split sheet */
+(function(){const o=AFTER.renderTrain;AFTER.renderTrain=(...a)=>{o&&o(...a);const t=document.querySelector('#v-train .top');
+ if(t&&!t.querySelector('[data-a=progs]'))t.lastElementChild.insertAdjacentHTML('beforebegin',`<button class="icon-btn" data-a="progs" aria-label="Programs" style="margin-left:auto;margin-right:6px">${ic('book')}</button>`);
+ const rest=[...document.querySelectorAll('#v-train .card')].find(c=>/Rest day\./.test(c.textContent));
+ if(rest&&!Object.keys((ST().plan||{}).days||{}).length)rest.insertAdjacentHTML('beforeend','<button class="btn block pri" style="margin-top:10px" data-a="progs">Pick a program</button>')}})();
+(function(){const o=AFTER.renderMore;AFTER.renderMore=(...a)=>{o&&o(...a);const bt=document.querySelector('#v-more [data-a=splitpick]');
+ if(bt&&!document.querySelector('#v-more [data-a=progs]'))bt.insertAdjacentHTML('beforebegin','<button class="btn pri block" style="margin-top:8px" data-a="progs">Browse free programs</button>')}})();
+
+/* ================= what's new (shown once after each update) ================= */
+const NOTES=[
+ {v:'1.11.0',d:'December 13, 2026',items:[
+  'A free program library with 33 plans. Gym splits, strength, muscle building, home and dumbbell plans, calisthenics, short sessions, healthy aging and running plus lifting. Open it from the book button on Train or in Settings › Training.',
+  'Each program says who it suits, how to progress, and which studies back it up.',
+  'About 40 new exercises with how-to steps, including bodyweight, kettlebell and band moves.',
+  'A new app tour that explains each screen in more detail. Replay it any time in Settings › Help and learning.',
+  'Scrollbars are hidden for a cleaner look. Scrolling works the same.',
+  'Update notes like these now show once after each update.']}];
+const SEENK='recomp.seenv';
+function notesHTML(list){return list.map(n=>`<div class="card"><div class="hd"><h3>Version ${esc(n.v)}</h3><span class="mute small">${esc(n.d)}</span></div><ul class="notes">${n.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
+function whatsNew(all){const list=all?NOTES:NOTES.filter(n=>n.v===VERSION);if(!list.length)return;
+ sheet(all?'Update notes':'What\'s new',`<p class="mute small" style="margin-top:0">${all?'Every change, newest first.':'Here is what changed since you last opened the app.'}</p>${notesHTML(list)}<button class="btn pri block" data-a="close">${all?'Close':'Got it'}</button>`)}
+function checkNotes(){const seen=localStorage.getItem(SEENK);if(seen===VERSION)return;
+ if(!S.profile){localStorage.setItem(SEENK,VERSION);return}
+ if(typeof tourI!=='undefined'&&tourI>=0)return;
+ if($('sheet')&&$('sheet').classList.contains('on'))return setTimeout(checkNotes,4000);
+ localStorage.setItem(SEENK,VERSION);if(NOTES.some(n=>n.v===VERSION))whatsNew(false)}
+setTimeout(()=>{try{checkNotes()}catch(e){}},1600);
+function XK(b){return{notes:()=>whatsNew(true)}}
+(function(){const o=AFTER.renderMore;AFTER.renderMore=(...a)=>{o&&o(...a);const t=document.querySelector('#v-more [data-a=tourstart]');
+ if(t&&!document.querySelector('#v-more [data-a=notes]'))t.insertAdjacentHTML('afterend',`<button class="btn block" style="margin-bottom:8px" data-a="notes">${ic('spark')} Update notes</button>`)}})();

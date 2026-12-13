@@ -120,7 +120,7 @@ const TEMPLATES = {
 };
 // Order shown on the setup screen
 const TPL_ORDER=[2,3,'ppl3','ulf',4,5,'bro',6,'arnold'];
-const tplName=k=>k==='custom'?'My own split':(TEMPLATES[k]?TEMPLATES[k].name:'Custom');
+const tplName=k=>k==='custom'?'My own split':String(k).startsWith('prog:')&&typeof PROGRAMS!=='undefined'?((PROGRAMS.find(p=>'prog:'+p.id===k)||{}).name||'Program'):(TEMPLATES[k]?TEMPLATES[k].name:'Custom');
 
 // Foods: [name, amount, unit, kcal, protein, carbs, fat]
 const FOODS=[

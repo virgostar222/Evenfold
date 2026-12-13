@@ -16,7 +16,8 @@
 
 ## What it does
 
-- **Guided setup:** builds a plan from 2 to 6 days for the gym or dumbbells. Pick a preset split or build your own, then get calorie and protein targets. A short tour comes after setup and can be skipped.
+- **Guided setup:** builds a plan from 2 to 6 days for the gym or dumbbells. Pick a preset split or build your own, then get calorie and protein targets. A tour that explains each screen comes after setup and can be skipped or replayed. Update notes show once after each update.
+- **Free programs:** 33 plans, all free. Gym splits, strength and powerlifting, muscle building, glutes, dumbbell and kettlebell home plans, bodyweight and calisthenics (including first pull-up and push-up plans), short sessions, joint-friendly and active-aging plans, and running plus lifting. Each says who it suits, how to progress, and which studies back it.
 - **Train:** how-to cues and muscle maps for every exercise, next-session targets, personal record (PR) detection, warm-ups, a plate calculator, supersets and a rest timer.
 - **Cardio:** import runs from your watch or app as GPX files, with route, splits and records. You can also log manually, or track with the screen on.
 - **Food:** search, recents, saved meals, barcode scan, water and fasting. No-scale logging works with cups, spoons, S/M/L sizes and hand portions. Optional AI logging uses your own Anthropic API key.
