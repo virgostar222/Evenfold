@@ -55,7 +55,7 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  console.log('Training');
  await test('tick a set, scroll wheel, effort question',async()=>{await pg.goto(BASE+'#train');await W(300);await click('[data-a=wday][data-d=mon]');
   const done=await pg.$('.set.done .ck');if(done){await done.click();await W(200)}await click('.set:not(.done) input[data-k=w]');await W(300);ok(await pg.$('#whW'),'wheel did not open');await click('[data-a=whdone]');await W(300);ok(await pg.$('.rirq'),'no effort question');await click('.rirq .chip');ok(await ev(()=>cur.ex.some(e=>e.sets.some(s=>s.rir!=null))),'effort not saved')});
- await test('exercise how-to has an illustration',async()=>{await click('[data-a=exinfo]');ok(await pg.$('.sheet svg.art, #sheet svg.art'),'no illustration');await click('[data-a=close]')});
+ await test('exercise how-to has an illustration',async()=>{await click('[data-a=exinfo]');ok(await pg.$('#sheet svg.mmap'),'no muscle map');await click('[data-a=close]')});
  await test('every exercise has an illustration',async()=>{const miss=await ev(()=>Object.keys(EX).filter(k=>!artFor(k)));ok(!miss.length,'missing: '+miss.join(','))});
  await test('templates save and load',async()=>{await click('[data-a=tpl]');await click('[data-a=tplsave]');await click('[data-a=pnok]');ok(await ev(()=>(ST().tpls||[]).length===1),'not saved');await click('[data-a=close]')});
  await test('interval timer runs and stops',async()=>{await click('[data-a=iv]');await click('[data-a=ivgo][data-i="0"]');await W(500);ok(await pg.$('#ivO'),'no timer');await click('[data-a=ivskip]');await click('[data-a=ivstop]');ok(!(await pg.$('#ivO')),'did not stop')});

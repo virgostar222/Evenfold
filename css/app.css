@@ -324,14 +324,6 @@ h1{font-weight:700}
 .jph figure{margin:0;position:relative}
 .jph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
 .jph .icon-btn{position:absolute;top:4px;right:4px;width:26px;height:26px}
-.art{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
-.art .lb{stroke:var(--ink);stroke-width:4.2;stroke-linecap:round}
-.art .hd{fill:var(--ink)}
-.art .gnd{stroke:var(--card3);stroke-width:1.5}
-.art .eq{fill:none;stroke:var(--mute2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.art .cab{stroke:var(--mute2);stroke-width:1.2;stroke-dasharray:2 2}
-.art .pl{fill:var(--red)}
-.art .pd{fill:var(--mute2)}
 .artbox{background:var(--card2);border-radius:16px;padding:10px;margin-bottom:12px}
 :root[data-accent=mono] .art .pl{fill:var(--mute)}
 .hdact{display:flex;gap:8px;align-items:center;flex:none}
@@ -432,3 +424,9 @@ body:has(.timer.on) .view.on{padding-bottom:96px}
 .welcome-art .ringwrap.split{height:150px}
 details.wpast summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}details.wpast summary::-webkit-details-marker{display:none}
 details.wpast summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);flex:none;transition:transform .2s}details.wpast[open] summary::after{transform:rotate(45deg)}
+/* muscle map */
+.mmwrap{max-width:320px;margin:0 auto}.mmap{width:100%;height:auto;display:block}
+.mmap .mn{fill:var(--card3,#2c2c30)}.mmap .mp{fill:var(--red)}.mmap .ms{fill:var(--red);opacity:.42}
+.mmap text{fill:var(--mute);font:600 7px var(--display,sans-serif);letter-spacing:.04em}
+.mmleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:6px;font-size:13px;color:var(--mute)}
+.mmleg span{display:inline-flex;align-items:center;gap:6px}.mmleg i{width:10px;height:10px;border-radius:3px;background:var(--red)}.mmleg i.ms{opacity:.42}

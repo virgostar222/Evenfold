@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.7.1';
+const VERSION='1.7.2';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -64,8 +64,8 @@ const ICP={
  lift:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
  up:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
  down:'<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>',
- run:'<circle cx="14" cy="4.5" r="1.8"/><path d="M8 21l3-6 3 2v5M6 12l3-3 4 1 3 3 3 1M11 15l-1-5"/>',
- walk:'<circle cx="12.5" cy="4.5" r="1.8"/><path d="M10 21l2-6 2 2 1 4M8 12l2-4h3l2 4 2 1M12 15l-1-6"/>',
+ run:'<path d="M2 19h17.5a2.5 2.5 0 0 0 0-5c-3 0-5.5-1.2-7.5-3.2L9.5 8 6.5 10 3.5 7.5 2 9z"/><path d="M9.5 8l-1.8 2.5M12 10.8l-1.8 2M2 15.5h5"/>',
+ walk:'<path d="M7.5 3.5c1.6 0 2.4 1.9 2.4 4.1 0 1.9-.8 3.4-2.4 3.4S5.1 9.5 5.1 7.6c0-2.2.8-4.1 2.4-4.1z"/><path d="M6 14h3v1.3a1.5 1.5 0 0 1-3 0z"/><path d="M16.5 7.5c1.6 0 2.4 1.9 2.4 4.1 0 1.9-.8 3.4-2.4 3.4s-2.4-1.5-2.4-3.4c0-2.2.8-4.1 2.4-4.1z"/><path d="M15 18h3v1.3a1.5 1.5 0 0 1-3 0z"/>',
  ride:'<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9l3 8M13 5h3"/>',
  hike:'<path d="M3 20l6-10 4 6 3-4 5 8z"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
