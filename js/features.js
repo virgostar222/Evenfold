@@ -652,7 +652,7 @@ const TOUR=[
  {v:'today',q:'.wcard',t:'Weigh in',x:'Weigh in the morning, after the bathroom, before food. Daily weight swings 1 to 2 kg with water and salt, so the app uses your 7-day average and adjusts your calories once a week, not every day.'},
  {v:'today',q:'.hdact a[href="#more"]',t:'Settings',x:'Units, targets, colours, rest timers, reminders and backups. Your data stays on this phone, so make a backup now and then.'},
  {v:'train',q:'.tabbar a[data-v=train]',t:'Train',x:'Today\'s workout from your plan. Tap the day pills to see other days of the week.'},
- {v:'train',q:'#v-train [data-a=progs]',t:'Free programs',x:'Browse 33 free programs: gym splits, strength, muscle building, home and dumbbell plans, calisthenics, short sessions and healthy aging. Each one says who it suits, how to progress and the research behind it.'},
+ {v:'train',q:'#v-train [data-a=progs]',t:'Free programs',x:'Browse 77 free programs: gym splits, strength, muscle building, home and dumbbell plans, calisthenics, short sessions and healthy aging. Each one says who it suits, how to progress and the research behind it.'},
  {v:'train',q:'[data-a=exinfo]',t:'How to do each exercise',x:'Tap an exercise name for step-by-step cues, the muscles it works and the most common mistake. The three dots let you swap it if a machine is taken.'},
  {v:'train',q:'.set',t:'Log a set',x:'The grey numbers are your target: the weight and reps the app suggests from last time. Enter what you did and tick the set. The rest timer starts on its own.'},
  {v:'train',q:'.note',t:'How hard to push',x:'Most sets should end with 1 to 3 good reps left in the tank. That is enough to grow without wearing you down. Tap the ? to learn more.'},
@@ -841,6 +841,11 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.16.0',d:'December 13, 2026',items:[
+  'The program library grows from 33 to 77 free plans. New ones include a linear 3×5 strength plan, four-week wave strength, tiered heavy, medium and light training, a 10×10 volume block, classic bodybuilding, arm, shoulder, back and chest focus plans, and a plan for keeping muscle while dieting.',
+  'More home and bodyweight plans: dumbbells only, kettlebell swing and press, bands only, a quiet no-jumping workout, first dips, handstand basics, single-leg strength and a park workout.',
+  'New health plans for bone strength, low back care, desk workers, balance for adults 65 and over, and sore knees, plus plans for a first 5K, field sports, combat sports, hiking and climbing.',
+  'Each plan is based on a well-known training style, written in our own words, with sources. No trademarked names are used.']},
  {v:'1.15.1',d:'December 13, 2026',items:[
   'New program covers: a soft gradient for each type of program, with its own drawing, like plates, rings, a clock or a route.',
   'Program cards no longer have a dark edge around the cover, and their corners are smooth.',

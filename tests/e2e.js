@@ -137,6 +137,9 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   await pg.goto(BASE+'#progress');await W(400);ok(await ev(()=>!!document.querySelector('#v-progress .scrub')||!document.querySelector('#gChart circle')),'no scrub layer')});
  await test('PR shows a banner',async()=>{await ev(()=>{const e=cur&&cur.ex[0];if(e)prBanner(e,{w:'100',r:'5'})});ok(await ev(()=>!cur||document.getElementById('prb')?.classList.contains('on')),'no banner')});
 
+ await test('program library has 75+ plans, all with real exercises and sources',async()=>{const r=await ev(()=>{const bad=[];PROGRAMS.forEach(p=>{(p.src||[]).forEach(s=>{if(!SRC[s])bad.push(p.id+':'+s)});Object.values(p.days||{}).forEach(d=>d.ex.forEach(e=>{if(!EX[e[0]])bad.push(p.id+':'+e[0])}))});return {n:PROGRAMS.length,bad,ids:new Set(PROGRAMS.map(p=>p.id)).size}});
+  ok(r.n>=75,'only '+r.n);ok(r.ids===r.n,'duplicate ids');ok(!r.bad.length,'bad refs '+r.bad.join(','));await ev(()=>{progDetail('bone3')});ok(await ev(()=>/bone/i.test(document.getElementById('sheetBody').textContent)),'detail');await ev(()=>closeSheet())});
+
  console.log('Camera');
  await test('barcode scanner turns the camera off when closed',async()=>{await pg.goto(BASE+'#food');await W(300);
   await ev(()=>{window.BarcodeDetector=class{detect(){return Promise.resolve([])}};barcodeSheet()});await W(1500);
