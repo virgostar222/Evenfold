@@ -6,6 +6,7 @@
 /* ---------- hooks: run extra code after the app's own render functions ---------- */
 const AFTER={};
 function installFeatures(){
+ if(typeof obFinish==='function'&&!obFinish._t){const of=obFinish;window.obFinish=function(...a){const r=of.apply(this,a);if(!localStorage.getItem(TOURK))setTimeout(startTour,700);return r};window.obFinish._t=1}
  ['renderToday','renderTrain','renderCardio','renderFood','renderProgress','renderMore'].forEach(n=>{
   const o=window[n];if(!o||o.__w)return;const f=function(...a){const r=o.apply(this,a);try{AFTER[n]&&AFTER[n](...a)}catch(e){console.error(e);window.logErr&&logErr(e)}return r};f.__w=1;window[n]=f});
  const nt=window.nextTarget;if(nt&&!nt.__w){const f=function(name,range,beforeId){return adjustByEffort(nt(name,range,beforeId),name,range,beforeId)};f.__w=1;window.nextTarget=f}
@@ -339,7 +340,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -648,3 +649,40 @@ function XE(b){const k=b.dataset.d,i=+b.dataset.i;return{
  sbpick:()=>{const e=EX[b.dataset.id];SB.days[SB.pick].ex.push(sbDef(e));toast('Added '+e.n)},
  sbcus:()=>{const n=$('sbCus').value.trim();if(!n)return;SB.days[SB.pick].ex.push({id:null,n,s:3,r:'8–12'});renderSplit()},
  sbback:renderSplit,sbsave:sbSave}}
+
+/* ================= guided tour ================= */
+const TOURK='recomp.tour';
+const TOUR=[
+ {v:'today',t:'Welcome to Recomp',x:'Here is a quick look around. It takes about a minute. You can skip it at any time and replay it later from Settings.'},
+ {v:'today',q:'.tabbar a[data-v=today]',t:'Today',x:'Your day at a glance: today\'s workout, calories and protein left, water, and your weigh-in.'},
+ {v:'today',q:'.wcard',t:'Weigh in',x:'Weigh yourself in the morning and log it here. The app uses your 7-day average, not single days, to adjust your calories each week.'},
+ {v:'today',q:'.hdact .avatar',t:'Profile and journal',x:'Write posts, add photos and keep notes on how training is going. Good for looking back on later.'},
+ {v:'today',q:'.hdact a[href="#more"]',t:'Settings',x:'Change units, your split, colours, rest timers, measurements and more. Your backups are here too.'},
+ {v:'train',q:'.tabbar a[data-v=train]',t:'Train',x:'Your workout for the day, with a target weight and reps for every set based on what you did last time.'},
+ {v:'train',q:'[data-a=exinfo]',t:'How to do it',x:'Tap an exercise name to see how to do it, with an illustration and the common mistakes to avoid.'},
+ {v:'train',q:'.set',t:'Log your sets',x:'Tap the weight or reps to set them, then tick the set. The rest timer starts on its own.'},
+ {v:'cardio',q:'.tabbar a[data-v=cardio]',t:'Cardio',x:'Track runs, walks and rides with GPS, use the interval timer, or follow a couch to 5K plan.'},
+ {v:'food',q:'.tabbar a[data-v=food]',t:'Food',x:'Log meals, scan barcodes, plan your week and build a grocery list. Hit your protein first, then your calories.'},
+ {v:'progress',q:'.tabbar a[data-v=progress]',t:'Progress',x:'Weight trend, strength, sets per muscle, photos, measurements and a weekly report card.'},
+ {v:'today',t:'You are all set',x:'Small ? buttons around the app explain any term you do not know. You can replay this tour in Settings under Help.'}];
+let tourI=-1;
+function startTour(){tourI=0;closeSheet();tourShow()}
+function tourEnd(){tourI=-1;localStorage.setItem(TOURK,'done');const o=$('tourO');o&&o.remove()}
+function tourShow(){const st=TOUR[tourI];if(!st)return tourEnd();
+ if(view!==st.v){location.hash='#'+st.v;route()}
+ setTimeout(()=>{let o=$('tourO');if(!o){o=document.createElement('div');o.id='tourO';o.setAttribute('role','dialog');o.setAttribute('aria-live','polite');document.body.appendChild(o)}
+  const el=st.q?[...document.querySelectorAll(st.q)].find(e=>e.offsetParent!==null||e.closest('.tabbar')):null;
+  if(el&&!el.closest('.tabbar'))el.scrollIntoView({block:'center'});
+  setTimeout(()=>{const r=el?el.getBoundingClientRect():null,pad=6,W=innerWidth,H=innerHeight,bw=Math.min(340,W-32);
+   const spot=r?`<div class="tspot" style="top:${r.top-pad}px;left:${r.left-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px"></div>`:'<div class="tspot tnone"></div>';
+   let top,left=r?clamp(r.left+r.width/2-bw/2,16,W-bw-16):(W-bw)/2,below=r&&r.bottom+200<H;
+   const box=`<div class="tbox" id="tBox" style="width:${bw}px;left:${left}px;${r?(below?`top:${r.bottom+pad+12}px`:`bottom:${H-r.top+pad+12}px`):'top:50%;transform:translateY(-50%)'}">
+    <div class="thd"><span class="tiny mute">${tourI+1} of ${TOUR.length}</span><button class="icon-btn" data-a="tourskip" aria-label="Close tour">${ic('x')}</button></div>
+    <h3>${esc(st.t)}</h3><p>${esc(st.x)}</p>
+    <div class="row"><button class="btn sm quiet" data-a="tourskip">Skip tour</button><span class="grow"></span>${tourI?'<button class="btn sm" data-a="tourback">Back</button>':''}<button class="btn sm pri" data-a="tournext">${tourI===TOUR.length-1?'Done':'Next'}</button></div></div>`;
+   o.innerHTML='<div class="tblock"></div>'+spot+box;$('tBox').querySelector('[data-a=tournext]').focus({preventScroll:true})},el&&!el.closest('.tabbar')?120:0)},view!==st.v?250:0)}
+function XF(b){return{tournext:()=>{tourI++;tourShow()},tourback:()=>{tourI=Math.max(0,tourI-1);tourShow()},tourskip:tourEnd,tourstart:startTour}}
+document.addEventListener('keydown',e=>{if(tourI>=0&&e.key==='Escape')tourEnd()});
+addEventListener('resize',()=>{if(tourI>=0)tourShow()});
+(function(){const o=AFTER.renderMore;AFTER.renderMore=(...a)=>{o&&o(...a);const h=[...document.querySelectorAll('#v-more .card')].find(c=>c.querySelector('h3')?.textContent==='Help');
+ if(h){const bt=h.querySelector('[data-a=report2]');bt&&bt.insertAdjacentHTML('beforebegin',`<button class="btn block" style="margin-bottom:8px" data-a="tourstart">${ic('play')} Replay the app tour</button>`)}}})();

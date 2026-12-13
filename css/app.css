@@ -388,3 +388,14 @@ body.boldt{font-weight:500}body.boldt .mute,body.boldt .small{font-weight:500}
 .sblist li{gap:6px}.sbn{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--mute)}.sbn input{width:52px;min-height:36px;padding:4px;text-align:center}.sbn input[data-sbr]{width:64px}
 .sbvol{display:flex;flex-wrap:wrap;gap:6px}.sbvol .chip b{margin-left:4px}
 ul.tips{margin:10px 0 0;padding-left:18px}ul.tips li{margin:6px 0;color:var(--mute);font-size:14px}
+
+/* guided tour */
+#tourO{position:fixed;inset:0;z-index:90}
+#tourO .tblock{position:absolute;inset:0}
+#tourO .tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.62);pointer-events:none;transition:all .25s ease}
+#tourO .tspot.tnone{top:50%;left:50%;width:0;height:0}
+#tourO .tbox{position:fixed;background:var(--card);color:var(--ink);border-radius:18px;padding:14px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.45);border:1px solid var(--line,rgba(255,255,255,.08));animation:tin .22s ease}
+#tourO .tbox h3{margin:2px 0 6px}#tourO .tbox p{margin:0 0 12px;color:var(--mute);font-size:15px;line-height:1.45}
+#tourO .thd{display:flex;align-items:center;justify-content:space-between;margin:-4px -6px 0 0}#tourO .thd .icon-btn{width:32px;height:32px}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
+:root.rm #tourO .tbox{animation:none}:root.rm #tourO .tspot{transition:none}

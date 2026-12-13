@@ -12,8 +12,8 @@ const click=async s=>{await pg.waitForSelector(s,{timeout:5000});await pg.$eval(
 const ev=(f,...a)=>pg.evaluate(f,...a);
 function ok(c,msg){if(!c)throw new Error(msg)}
 async function test(name,fn){const before=errs.length;try{await fn();if(errs.length>before)throw new Error('page errors: '+errs.slice(before).join(' / '));results.push([true,name]);console.log('  ok   '+name)}catch(e){results.push([false,name,e.message]);console.log('  FAIL '+name+'\n       '+e.message)}}
-async function fresh(){await pg.goto(BASE,{waitUntil:'networkidle0'});await ev(()=>{localStorage.clear();sessionStorage.setItem('recomp.sp','1')});await pg.reload({waitUntil:'networkidle0'})}
-async function onboard(o={}){await fresh();await click('[data-a=obnext]');
+async function fresh(tour){await pg.goto(BASE,{waitUntil:'networkidle0'});await ev(t=>{localStorage.clear();sessionStorage.setItem('recomp.sp','1');if(!t)localStorage.setItem('recomp.tour','done')},!!tour);await pg.reload({waitUntil:'networkidle0'})}
+async function onboard(o={}){await fresh(o.tour);await click('[data-a=obnext]');
  if(o.kg)await click('[data-a=obset][data-v=kg]');if(o.f)await click('[data-a=obset][data-v=f]');
  await pg.type('#obName',o.name||'Sam');await pg.type('#obAge',String(o.age||27));await pg.type('#obW',String(o.w||225));
  if(o.kg)await pg.type('#obCm',String(o.cm||165));else{await pg.type('#obFt','5');await pg.type('#obIn','10.5')}
@@ -87,6 +87,13 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('custom exercise shows up in the workout',async()=>{await pg.goto(BASE+'#train');await W(300);await click('[data-a=wday][data-d=sat]');await W(200);ok(await ev(()=>cur.ex.some(e=>e.n==='Sled push')),'not in session')});
  await test('change split from settings',async()=>{await pg.goto(BASE+'#more');await W(300);await click('[data-a=splitpick]');await click('[data-a=sbpreset][data-k=bro]');await click('[data-a=sbpreset][data-k=bro]');ok(await ev(()=>ST().plan.tpl==='bro'&&Object.keys(ST().plan.days).length===5),'not switched');
   await click('[data-a=splitpick]');await click('[data-a=sbmine]');await click('[data-a=sbrm][data-d=mon][data-i="0"]');await click('[data-a=sbsave]');ok(await ev(()=>ST().plan.tpl==='custom'&&ST().plan.days.mon.ex.length===4),'edit not saved')});
+
+ console.log('Tour');
+ await test('tour starts after setup and walks every step',async()=>{await onboard({tour:1});await W(1200);ok(await pg.$('#tBox'),'tour did not start');
+  const n=await ev(()=>TOUR.length);for(let i=0;i<n;i++){await W(450);ok(await pg.$('#tBox'),'box missing at step '+(i+1));await click('[data-a=tournext]')}
+  await W(300);ok(!(await pg.$('#tourO')),'overlay still open');ok(await ev(()=>localStorage.getItem('recomp.tour')==='done'),'not marked done')});
+ await test('tour can be skipped and replayed from settings',async()=>{await pg.goto(BASE+'#more');await W(300);await click('[data-a=tourstart]');await W(400);ok(await pg.$('#tBox'),'no replay');
+  await click('[data-a=tournext]');await W(450);await click('#tBox [data-a=tourskip]');await W(200);ok(!(await pg.$('#tourO')),'skip failed')});
 
  await b.close();server.close();
  const fails=results.filter(r=>!r[0]);console.log(`\n${results.length-fails.length} passed, ${fails.length} failed`);process.exit(fails.length?1:0)

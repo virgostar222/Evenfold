@@ -1,6 +1,6 @@
 {
   "name": "recomp",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Recomp: training, cardio and food log (static PWA, no build step)",
   "scripts": {
