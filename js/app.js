@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.10.1';
+const VERSION='1.10.2';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -283,7 +283,7 @@ function renderOnboarding(){
   body=`<h1>${p.name?esc(p.name)+', here':'Here'}'s your plan</h1><p class="mute">Estimates to start. The app learns from your weigh-ins and adjusts every week.</p>
   <div class="card" style="margin-top:16px"><div class="mute small">DAILY TARGET</div><div class="big">${fmt(m.k)} <span style="font-size:18px">kcal</span></div>
   <div class="grid3" style="margin-top:10px"><div><b>${T.p} g</b><div class="mute small">protein</div></div><div><b>${c} g</b><div class="mute small">carbs</div></div><div><b>${f} g</b><div class="mute small">fat</div></div></div>
-  <p class="mute small" style="margin-top:10px">Maintenance about ${fmt(T.maint)} kcal ${I('tdee')}. Body fat ${T.bfEst?'estimated at':''} ${T.bf}%.${T.ramp?` Weeks 1–2 start at ${fmt(T.ramp)} kcal so the change is easier.`:''}</p></div>
+  <p class="mute small" style="margin-top:10px">Maintenance about ${fmt(T.maint)} kcal ${I('tdee')}. ${T.bfEst?`Body fat: a rough guess of ${T.bf}% from height and weight ${I('bfest')} <button class=\"linkbtn\" data-a=\"obback\">Enter your own</button>.`:`Body fat ${T.bf}%.`}${T.ramp?` Weeks 1–2 start at ${fmt(T.ramp)} kcal so the change is easier.`:''}</p></div>
   <div class="card"><div class="mute small">TRAINING · ${esc(tplName(p.days).toUpperCase())}</div>
   <ul class="list">${ORDER.map(k=>plan.days[k]?`<li><span class="nm"><b>${DAYNAME[k]}</b> · ${esc(plan.days[k].name)}</span><span class="sub">${plan.days[k].ex.length} exercises</span></li>`:'').join('')}</ul>
   <p class="mute small">Want different days? You can move or edit workouts later in Settings.</p></div>
@@ -894,7 +894,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  close:closeSheet,gloss:()=>gloss(b.dataset.k),reload:()=>location.reload(),
  obset:()=>{obCollect();ob.p[b.dataset.f]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;if(b.dataset.f==='unit'&&ob.p.weight){ob.p.weight=r1(b.dataset.v==='kg'?ob.p.weight/2.2046:ob.p.weight*2.2046)}renderOnboarding()},
  obback:()=>{obCollect();ob.step--;renderOnboarding();scrollTo(0,0)},
- obnext:()=>{obCollect();const p=ob.p;if(ob.step===1&&(!p.age||!p.weight||!p.heightCm||p.age<13||p.age>100)){$('obErr').textContent='Please fill in age, weight and height.';$('obErr').style.color='var(--red2)';return}
+ obnext:()=>{obCollect();const p=ob.p;if(ob.step===1&&(!p.age||!p.weight||!p.heightCm||p.age<13||p.age>100)){$('obErr').textContent='Fill in the highlighted boxes to continue.';$('obErr').style.color='var(--red2)';$('obErr').classList.add('oberr');['obAge','obW','obFt','obIn','obCm'].forEach(id=>{const el=$(id);if(!el)return;const v=num(el.value);const bad=id==='obIn'?false:id==='obAge'?(!v||v<13||v>100):!v;el.classList.remove('bad');if(bad){void el.offsetWidth;el.classList.add('bad');el.addEventListener('input',()=>el.classList.remove('bad'),{once:true})}});const f=document.querySelector('#ob .bad');f&&f.focus();return}
   if(ob.step===4&&p.days==='custom'&&!(p.custom&&Object.values(p.custom.days||{}).some(d=>d.ex.length))){openSplit('ob');return}
   if(ob.step===6){obFinish();return}ob.step++;renderOnboarding();scrollTo(0,0)},
  obimport:()=>sheet('Restore a backup',`<label class="btn block pri">Choose backup file<input type="file" accept=".json,application/json,text/plain" id="obFile" hidden></label><p class="mute small" style="margin-top:12px">Or paste backup text (Training log backups work too):</p><textarea id="impTxt"></textarea><button class="btn block" style="margin-top:6px" data-a="imppaste">Restore</button>`,()=>{$('obFile').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text())}}),

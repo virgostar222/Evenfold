@@ -487,3 +487,11 @@ details[open]>:not(summary){animation:sheetIn .3s var(--ease-out)}
 input,select,textarea{transition:box-shadow .2s,background-color .2s}
 .view.enter .kpi,.view.enter .list>li{animation:cardIn .4s var(--ease-out) both;animation-delay:calc(var(--i,0) * 38ms + 60ms)}
 @media(prefers-reduced-motion:reduce){.ob .body>*,.ob .prog i.grow::after,.choice.pop{animation:none!important}}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+input.bad,select.bad{box-shadow:0 0 0 2px var(--red);animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+.oberr{font-weight:600}
+.mrow>svg.ic:last-child{transition:transform .25s var(--ease-out)}
+.mrow:active>svg.ic:last-child{transform:translateX(4px)}
+.mrow .li-ic{transition:transform .2s var(--ease-pop)}.mrow:active .li-ic{transform:scale(.9)}
+@media(prefers-reduced-motion:reduce){input.bad{animation:none}}

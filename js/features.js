@@ -696,10 +696,10 @@ function XG(b){return{ptab:()=>{ptab=b.dataset.t;renderProgress()}}}
 
 /* ================= hand portions ================= */
 const HAND_IC={
- palm:'<svg viewBox="0 0 32 32" class="hic"><path d="M9 28V12a2 2 0 0 1 4 0v-6a2 2 0 0 1 4 0v-1a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v13c0 5-3 8-8 8h-1c-3 0-5-1-6-3l-4-6a2 2 0 0 1 3-2l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
- cup:'<svg viewBox="0 0 32 32" class="hic"><path d="M4 14h24c0 7-5 12-12 12S4 21 4 14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 14c0-2 2-4 6-4s6 2 6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
- thumb:'<svg viewBox="0 0 32 32" class="hic"><path d="M13 29V9a3 3 0 0 1 6 0v20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
- fist:'<svg viewBox="0 0 32 32" class="hic"><rect x="6" y="8" width="20" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8v6M16 8v6M21 8v6M6 18h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
+ palm:'<svg viewBox="0 0 32 32" class="hic" fill="currentColor"><rect x="8" y="14" width="16.5" height="14.5" rx="5.5"/><rect x="8" y="5.5" width="3.8" height="13" rx="1.9"/><rect x="12.6" y="3" width="3.8" height="14" rx="1.9"/><rect x="17.2" y="4" width="3.8" height="13" rx="1.9"/><rect x="21.6" y="7" width="3.4" height="11" rx="1.7"/><rect x="2" y="16" width="10" height="3.6" rx="1.8" transform="rotate(-38 7 17.8)"/></svg>',
+ cup:'<svg viewBox="0 0 32 32" class="hic"><path d="M4 14h24c0 7-5 12-12 12S4 21 4 14z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 11c1.2-1.6 3.2-2.5 6-2.5s4.8.9 6 2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ thumb:'<svg viewBox="0 0 32 32" class="hic" fill="currentColor" fill-rule="evenodd"><path d="M16 3a4 4 0 0 1 4 4v20a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V7a4 4 0 0 1 4-4zm-1.6 4.2a1.6 1.6 0 0 1 3.2 0v2.6a1 1 0 0 1-1 1h-1.2a1 1 0 0 1-1-1z"/></svg>',
+ fist:'<svg viewBox="0 0 32 32" class="hic" fill="currentColor" fill-rule="evenodd"><path d="M12 7h8a7 7 0 0 1 7 7v6a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7v-6a7 7 0 0 1 7-7zm-.9 2.5v5.5h1.8V9.5zm4 0v5.5h1.8V9.5zm4 0v5.5h1.8V9.5zM8 17.2v1.8h6v-1.8z"/></svg>'};
 function handPer(){const sx=S.profile&&S.profile.sex,f=sx==='f',x=sx==='x',h=(a,b)=>x?(a+b)/2:f?a:b;return{
  palm:{n:'Palm of protein',lbl:'palms',what:'protein',k:h(130,145),p:h(22,24),c:2,f:h(4,4.5)},
  cup:{n:'Cupped hand of carbs',lbl:'cupped hands',what:'carbs',k:h(110,120),p:3,c:h(22,25),f:1},
