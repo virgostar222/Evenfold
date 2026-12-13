@@ -35,7 +35,7 @@ function coachLine(){const t=today(),h=new Date().getHours(),d=dayRec(t),T=tgt(t
   return best?`${p.name} today. Last time: ${best[0]} ${best[1].w} × ${best[1].r}. One more rep or a little more weight beats it.`:`${p.name} today. Start light and stop each set with 2 or 3 reps left.`}
  if(done&&protLeft>20)return `Training half done. ${protLeft} g of protein to go to fill the food half.`;
  if(done&&kLeft>150)return `Training done. About ${kLeft} kcal left for today.`;
- if(!p&&!done)return steps>=8000?'Rest day, and your steps are in. Recovery is when muscle grows.':'Rest day. A walk counts toward your training half.';
+ if(!p&&!done)return steps>=8000?`Steps are in. ${protLeft?protLeft+' g of protein left today.':'Protein is in too.'}`:`Aim for ${fmt(8000-steps)} more steps and ${protLeft} g of protein today.`;
  if(h>=21)return 'Winding down. 7 to 8 hours of sleep helps recovery and hunger.';
  return protLeft>0?`${protLeft} g of protein left today.`:'Both halves are close. Nice work today.'}
 
@@ -109,7 +109,7 @@ function installMoments(){if(installMoments.done)return;installMoments.done=1;
  // chart scrub
  const ch=window.chart;if(ch){window.chart=function(svg,pts,opt){ch(svg,pts,opt);try{const unit=svg&&svg.id==='gChart'?U():svg&&/Lift|ex/.test(svg.id)?U():'';attachScrub(svg,pts,{...opt,unit})}catch(e){}}}
  // recap entry on Progress, and on Today in the first days of a month
- const oP=AFTER.renderProgress;AFTER.renderProgress=(...a)=>{oP&&oP(...a);const t=document.querySelector('#v-progress .top [data-a=share]');if(t&&!document.querySelector('#v-progress [data-a=recap]'))t.insertAdjacentHTML('beforebegin',`<button class="hpill" data-a="recap" style="margin:0 6px 0 auto">${ic('spark')}<span>Recap</span></button>`)};
+ const oP=AFTER.renderProgress;AFTER.renderProgress=(...a)=>{oP&&oP(...a);const t=document.querySelector('#v-progress .top [data-a=share]');if(t&&!document.querySelector('#v-progress [data-a=recap]'))t.insertAdjacentHTML('beforebegin',`<button class="icon-btn" data-a="recap" aria-label="Monthly recap" style="margin-left:auto">${ic('spark')}</button>`)};
  const oT2=AFTER.renderToday;AFTER.renderToday=(...a)=>{oT2&&oT2(...a);if(new Date().getDate()>3)return;const ym=recapMonth(),M=monthStats(ym);if(!M.workouts&&!M.runs)return;const v=$('v-today'),cl=v&&v.querySelector('.coachline');
   if(cl&&!v.querySelector('.rcready'))cl.insertAdjacentHTML('afterend',`<button class="card rcready" data-a="recap"><span class="li-ic">${ic('spark')}</span><span><b>Your ${monthName(ym).split(' ')[0]} recap is ready</b><span class="sub mute">${M.workouts} workouts, ${fmt(M.vol)} ${U()} lifted</span></span>${ic('chev')}</button>`)};
  // setup preview, and hold the tour until it closes

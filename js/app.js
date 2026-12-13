@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.14.0';
+const VERSION='1.14.1';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -468,7 +468,7 @@ function renderTrain(keep){
    <input type="number" inputmode="numeric" data-k="r" ${ST().numIn==='keys'?'':'readonly'} value="${esc(s.r)}" placeholder="${esc(phR)}" aria-label="Reps">
    <button class="ck" data-a="done" data-i="${i}" data-j="${j}" aria-label="Mark set done">${ic('check',{w:2.6})}</button></div>`}).join('')}</div>
   <div class="exa"><button class="btn sm quiet" data-a="addset" data-i="${i}">+ Add set</button>${e.sets.length>1?`<button class="btn sm quiet" data-a="rmset" data-i="${i}">− Remove set</button>`:''}</div></div>`}).join('');
- $('v-train').innerHTML=`<div class="top"><div><div class="eyebrow">${w<1?'Before your plan starts':'Week '+w+(ph.block==='B'?' · Block B':'')}</div><h1>${esc(cur.name||(p?p.name:'Rest day'))}</h1></div>
+ $('v-train').innerHTML=`<div class="top"><div><div class="eyebrow">${w<1?'Practice week':'Week '+w+(ph.block==='B'?' · Block B':'')}</div><h1>${esc(cur.name||(p?p.name:'Rest day'))}</h1></div>
  <label class="icon-btn" style="position:relative" aria-label="Pick date">${ic('cal')}<input type="date" id="wDate" value="${wDate}" style="position:absolute;inset:0;opacity:0"></label></div>
  <div class="pills">${pills}</div>${live}
  ${p||cur.ex.length?`<div class="note">${esc(ph.txt)}${p&&p.fin?' '+esc(p.fin)+'.':''} ${I('rir')}</div>`:`<div class="card"><p style="margin:0"><b>Rest day.</b> <span class="mute">Recovery is when muscle grows. Walk, stretch, sleep. Want to train anyway? Add exercises below.</span></p></div>`}

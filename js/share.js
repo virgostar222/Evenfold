@@ -80,5 +80,5 @@ document.addEventListener('keydown',e=>{if(SHR&&e.key==='Escape')shClose()});
 /* route the old share buttons to the studio, and add one to Progress */
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a=sharesess],[data-a=sharerun]');if(!b)return;ev.stopImmediatePropagation();ev.preventDefault();shareOpen(b.dataset.a==='sharerun'?'run':'sess',b.dataset.id)},true);
 function installShare(){const o=AFTER.renderProgress;AFTER.renderProgress=(...a)=>{o&&o(...a);const t=document.querySelector('#v-progress .top');
- if(t&&!t.querySelector('[data-a=share]'))t.insertAdjacentHTML('beforeend',`<button class="hpill" data-a="share" data-k="prog" style="margin-left:0;margin-right:0">${ic('share')}<span>Share</span></button>`)}}
+ if(t&&!t.querySelector('[data-a=share]'))t.insertAdjacentHTML('beforeend',`<button class="icon-btn" data-a="share" data-k="prog" aria-label="Share my progress" style="margin-left:6px">${ic('share')}</button>`)}}
 installShare();

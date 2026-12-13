@@ -833,6 +833,9 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.14.1',d:'December 13, 2026',items:[
+  'Tidier headers: Progress keeps its title on one line, and Train says "Practice week" before your plan starts.',
+  'On rest days, the line under the greeting now shows the steps and protein you have left.']},
  {v:'1.14.0',d:'December 13, 2026',items:[
   'Soft new sounds for finishing a set, setting a record, filling both halves of the ring and finishing a workout. Each one has its own switch in Settings › Sounds and reminders.',
   'Today now talks to you. A short line under the greeting changes with the time of day, your plan and what you have done, and the top of the screen shifts colour from morning to night.',
