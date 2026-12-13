@@ -14,8 +14,8 @@ function progCover(p,big){const h=hashStr(p.id),r=(n,m)=>((h>>n)%m),cx=205+r(1,7
  return `<svg class="pcover" viewBox="0 0 320 ${big?160:140}" role="img" aria-label="${esc(p.name)} cover">
  <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="cvg1"/><stop offset="1" class="cvg2"/></linearGradient></defs>
  <rect width="320" height="${big?160:140}" fill="url(#${id})"/>
- <g transform="rotate(${rot} ${cx} ${cy})"><path d="M${cx} ${cy-R}a${R} ${R} 0 0 0 0 ${R*2}" class="cvline" fill="none"/><path d="M${cx} ${cy-R}a${R} ${R} 0 0 1 0 ${R*2}z" class="cvfill"/></g>
- <circle cx="${cx}" cy="${cy}" r="${R+22}" class="cvring" fill="none"/>
+ <g transform="translate(${cx-R*1.14} ${cy-R}) scale(${R/50})" class="cvmark"><path d="M50 7 A43 43 0 0 0 50 93" fill="none" class="cvline" stroke="currentColor" stroke-width="14" stroke-linecap="round"/><path d="M64 0 A50 50 0 0 1 64 100 Z" class="cvfill"/></g>
+ <circle cx="${cx}" cy="${cy}" r="${R*1.45}" class="cvring" fill="none"/>
  <g transform="translate(18 18)" class="cvic">${ic(COVER_IC[p.cat]||'lift').replace('<svg ','<svg width="26" height="26" ')}</g>
  <g class="cvlv">${[1,2,3].map(i=>`<circle cx="${102+i*11}" cy="${big?139:119}" r="4" class="${i<=lv?'cvon':'cvoff'}"/>`).join('')}</g>
  ${bars}</svg>`}
@@ -73,7 +73,7 @@ function fxDone(){const e=cur.ex[FX.i],j=fxNextSet(e);if(j<0)return;const w=$('f
 function fxNum(id,d,st){const el=$(id);const v=Math.max(0,num(el.value)+d*st);el.value=+v.toFixed(2)}
 
 /* ---------- finish celebration ---------- */
-function celebrateHTML(){return `<div class="celeb" aria-hidden="true"><svg viewBox="0 0 120 120"><g class="clL"><path d="M60 14a46 46 0 0 0 0 92" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></g><g class="clR"><path d="M60 14a46 46 0 0 1 0 92z" fill="currentColor"/></g></svg>${Array.from({length:10},(_,i)=>`<i style="--a:${i*36}deg;--d:${i%2?46:62}px"></i>`).join('')}</div>`}
+function celebrateHTML(){return `<div class="celeb" aria-hidden="true"><svg viewBox="0 0 114 100"><g class="clL"><path d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/></g><g class="clR"><path d="M64 0 A50 50 0 0 1 64 100 Z" fill="currentColor"/></g></svg>${Array.from({length:10},(_,i)=>`<i style="--a:${i*36}deg;--d:${i%2?46:62}px"></i>`).join('')}</div>`}
 
 /* ---------- food: suggestions by time of day and repeat a meal ---------- */
 function mealSuggest(meal){const cnt={},since=addDays(today(),-30);
@@ -135,3 +135,8 @@ function installPolish(){if(installPolish.done)return;installPolish.done=1;const
  const gl=window.gloss;if(gl){window.gloss=function(k){gl(k);evStamp()}}
  const ss=window.sessSummary;if(ss){window.sessSummary=function(id,fresh){ss(id,fresh);if(fresh){const sh=document.querySelector('#sheetBody .sh');sh&&sh.insertAdjacentHTML('afterend',celebrateHTML())}}}}
 function evStamp(){const s=document.querySelector('#sheetBody .srcs');if(s&&!document.querySelector('#sheetBody .evchk'))s.insertAdjacentHTML('afterend',`<p class="evchk">${ic('check',{w:2.6})} Evidence last checked ${parse(EVIDENCE_CHECKED).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}</p>`)}
+
+/* glass tab bar: the highlight slides to the open tab */
+function tabGlass(){const t=$('tabbar');if(!t)return;const inn=t.querySelector('.in');if(!inn.querySelector('.tglass'))inn.insertAdjacentHTML('afterbegin','<span class="tglass" aria-hidden="true"></span>');
+ const i=[...t.querySelectorAll('a')].findIndex(a=>a.classList.contains('on'));t.style.setProperty('--ti',Math.max(0,i));t.classList.toggle('noind',i<0)}
+addEventListener('hashchange',()=>setTimeout(tabGlass,0));addEventListener('load',()=>setTimeout(tabGlass,0));document.addEventListener('DOMContentLoaded',()=>setTimeout(tabGlass,0));

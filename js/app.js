@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.12.0';
+const VERSION='1.13.0';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -873,7 +873,7 @@ function csvExport(){const rows=[['type','date','name','set','weight','reps','kc
 async function shareCard(kind,id){const acc=(ST().accent||'')[0]==='#'?ST().accent:(ST().accent&&ACCENTS[ST().accent]||ACCENTS.mono)[0];const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const g=cv.getContext('2d');
  g.fillStyle='#0a0a0b';g.fillRect(0,0,1080,1350);const grd=g.createRadialGradient(900,150,50,900,150,700);grd.addColorStop(0,acc+'59');grd.addColorStop(1,acc+'00');g.fillStyle=grd;g.fillRect(0,0,1080,1350);
  const F=(w,s)=>`${w} ${s}px -apple-system, "SF Pro Display", Inter, system-ui, sans-serif`;
- g.fillStyle=acc;g.font=F(800,40);g.fillText('RECOMP',80,120);g.fillStyle='#8e8e93';g.font=F(600,36);
+ g.fillStyle=acc;g.font=F(800,40);g.fillText('EVENFOLD',80,120);g.fillStyle='#8e8e93';g.font=F(600,36);
  let title,date,stats,extra=[];
  if(kind==='run'){const r=S.runs[id];title=actName(r.type);date=r.date;stats=[[r1(num(r.km))+' km','Distance'],[mmss(r.sec),'Time'],[mmss(r.sec/num(r.km))+' /km','Pace']];
   if(r.pts&&r.pts.length>1){const pts=r.pts,la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),k=Math.cos(la[0]*Math.PI/180);const x0=Math.min(...lo)*k,x1=Math.max(...lo)*k,y0=Math.min(...la),y1=Math.max(...la);

@@ -324,7 +324,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -833,6 +833,12 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.13.0',d:'December 13, 2026',items:[
+  'New share cards. Tap Share after a workout, on a run, or at the top of Progress to get a card with a moving, grainy gradient background.',
+  'Pick a colour and a Story or Post size, then share it, save the image, copy the text, or send it to another app.',
+  'Tap the card to hide the controls if you would rather take a screenshot.',
+  'The tab bar is now a floating glass bar, with a highlight that slides to the tab you open.',
+  'The finish celebration and program covers now use the exact Evenfold logo.']},
  {v:'1.12.0',d:'December 13, 2026',items:[
   'Focus mode for workouts. Tap Start workout on Train to see one exercise at a time, with big buttons to set weight and reps, the rest timer up front, and a swipe to move between exercises.',
   'Finishing a workout now has a small celebration before your summary.',

@@ -128,6 +128,10 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('program covers, privacy and evidence date render',async()=>{await ev(()=>progSheet());ok(await ev(()=>document.querySelectorAll('.pcover').length>=30),'no covers');await ev(()=>{closeSheet();gloss('progs')});ok(await pg.$('.evchk'),'no evidence date');await ev(()=>closeSheet());
   await pg.goto(BASE+'#more');await W(300);await ev(()=>moreOpen('data'));ok(await ev(()=>!document.querySelector('.privacy').hidden),'privacy hidden')});
 
+ await test('share studio opens, switches colour and size, and builds an image',async()=>{await pg.goto(BASE+'#progress');await W(300);await click('#v-progress [data-a=share]');ok(await pg.$('#shr .shcard'),'no card');
+  await click('[data-a=shpal][data-k=ocean]');ok(await ev(()=>SHR.pal==='ocean'),'pal');await click('[data-a=shfmt][data-k=post]');ok(await pg.$('.shcard.post'),'post');
+  const sz=await ev(async()=>{const f=await shImage();return f.size});ok(sz>20000,'image too small '+sz);await click('[data-a=shclose]');await W(300);ok(!(await pg.$('#shr')),'not closed')});
+
  console.log('Tour');
  await test('tour starts after setup and walks every step',async()=>{await onboard({tour:1});await W(1200);ok(await pg.$('#tBox'),'tour did not start');
   const n=await ev(()=>TOUR.length);for(let i=0;i<n;i++){await W(450);ok(await pg.$('#tBox'),'box missing at step '+(i+1));await click('[data-a=tournext]')}
