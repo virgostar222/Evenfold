@@ -20,7 +20,7 @@
 @font-face{font-family:'Outfit';src:url(fonts/outfit-latin.woff2) format('woff2');font-weight:400 800;font-display:swap}
 #splash{position:fixed;inset:0;z-index:9999;background:#0a0a0b;color:#f5f5f7;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:spFade .32s 2.2s cubic-bezier(.4,0,.2,1) forwards}
 :root[data-theme=light] #splash{background:#f2f2f7;color:#111114}
-#splash .sp-w{display:flex;align-items:baseline;font:700 64px/1 Outfit,-apple-system,system-ui,sans-serif;letter-spacing:-.035em;transform:translateX(var(--dx,0));animation:spSlide 2.6s cubic-bezier(.65,0,.35,1) forwards}
+#splash .sp-w{display:flex;align-items:baseline;font:700 44px/1 Outfit,-apple-system,system-ui,sans-serif;letter-spacing:-.035em;transform:translateX(var(--dx,0));animation:spSlide 2.6s cubic-bezier(.65,0,.35,1) forwards}
 #splash .sp-l,#splash .sp-r{display:inline-block;opacity:0}
 #splash .sp-l{animation:spRevL 2.6s cubic-bezier(.65,0,.35,1) forwards}
 #splash .sp-r{animation:spRevR 2.6s cubic-bezier(.65,0,.35,1) forwards}
@@ -43,7 +43,7 @@ body.sp-in .app{animation:appIn .5s 2.15s cubic-bezier(.22,1,.36,1) both}
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="sp-w"><span class="sp-l">Rec</span><span class="sp-o"><svg viewBox="0 0 114 100"><path class="sp-arc" d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/><path class="sp-half" d="M64 0 A50 50 0 0 1 64 100 Z" fill="currentColor"/></svg></span><span class="sp-r">mp</span></div></div>
-<script>(function(){var s=document.getElementById('splash');try{if(sessionStorage.getItem('recomp.sp')||matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();return}sessionStorage.setItem('recomp.sp','1')}catch(e){}
+<script>(function(){var s=document.getElementById('splash');try{if(sessionStorage.getItem('recomp.sp')||localStorage.getItem('recomp.nosplash')||matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();return}sessionStorage.setItem('recomp.sp','1')}catch(e){}
 document.body.classList.add('sp-in');
 function fit(){var w=s.querySelector('.sp-w'),o=s.querySelector('.sp-o');var a=w.getBoundingClientRect(),b=o.getBoundingClientRect();var cur=parseFloat(getComputedStyle(w).getPropertyValue('--dx'))||0;var m=new DOMMatrix(getComputedStyle(w).transform);var off=m.m41;w.style.setProperty('--dx',((a.left-off+a.width/2)-(b.left-off+b.width/2))+'px')}
 fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
