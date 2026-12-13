@@ -1,6 +1,6 @@
 {
- "name": "Recomp: training, cardio and food log",
- "short_name": "Recomp",
+ "name": "Evenfold: training, cardio and food log",
+ "short_name": "Evenfold",
  "description": "A beginner-friendly workout, cardio and food tracker that works offline.",
  "start_url": "./#today",
  "scope": "./",

@@ -1,4 +1,4 @@
-/* Recomp feature pack: number wheels, set difficulty, exercise illustrations, journal, badges,
+/* Evenfold feature pack: number wheels, set difficulty, exercise illustrations, journal, badges,
    templates, interval timer, run plans, barcode scan, meal planner, fasting, weekly report.
    Loaded before app.js; everything here runs only when called. No personal data. */
 'use strict';
@@ -524,8 +524,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=D
  // back in the app: if a rest ended while away, say so
  try{if(typeof tEnd!=='undefined'&&tEnd&&Date.now()>tEnd&&tEnd>hiddenAt&&$('timer').classList.contains('on')){const ago=Math.round((Date.now()-tEnd)/1000);toast(`Rest ended ${ago<60?ago+' s':Math.round(ago/60)+' min'} ago. Next set!`,3500);buzz([200,100,200])}}catch(e){}});
 async function enableNotify(on){if(!on){ST().notify=false;save();return true}
- if(!('Notification' in window)){toast(navigator.standalone===false||!matchMedia('(display-mode: standalone)').matches?'Add Recomp to your Home Screen first, then turn this on.':'Notifications are not supported here.',4000);return false}
- const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(p!=='granted'){toast('Notifications are blocked. Allow them in your phone settings for Recomp.',4000);return false}
+ if(!('Notification' in window)){toast(navigator.standalone===false||!matchMedia('(display-mode: standalone)').matches?'Add Evenfold to your Home Screen first, then turn this on.':'Notifications are not supported here.',4000);return false}
+ const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(p!=='granted'){toast('Notifications are blocked. Allow them in your phone settings for Evenfold.',4000);return false}
  ST().notify=true;save();notify('Notifications are on','You will get a ping when your rest is over.','test');return true}
 
 /* ---------- error log and "Report a problem" (stays on device; nothing is sent anywhere) ---------- */
@@ -537,7 +537,7 @@ function logErr(e,where){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]'
 window.addEventListener('error',e=>{if(e.filename&&!/\/(js\/|index|sw)/.test(e.filename)&&!e.error)return;logErr(e.error||e)});
 window.addEventListener('unhandledrejection',e=>logErr(e.reason||e));
 function reportText(note){const L=JSON.parse(localStorage.getItem(ERRK)||'[]');
- return `Recomp problem report\nVersion: ${VERSION}\nDevice: ${navigator.userAgent}\nInstalled: ${matchMedia('(display-mode: standalone)').matches||navigator.standalone?'yes':'no'}\nScreen: ${innerWidth}x${innerHeight}\n\nWhat happened:\n${note||'(not filled in)'}\n\nRecent errors (${L.length}):\n${L.slice(-15).map(x=>`${new Date(x.t).toISOString()} [v${x.v} ${x.w}] ${x.m}${x.n>1?' ×'+x.n:''}\n   ${x.s}`).join('\n')||'none'}\n\n(No workouts, food, weights, photos or names are included.)`}
+ return `Evenfold problem report\nVersion: ${VERSION}\nDevice: ${navigator.userAgent}\nInstalled: ${matchMedia('(display-mode: standalone)').matches||navigator.standalone?'yes':'no'}\nScreen: ${innerWidth}x${innerHeight}\n\nWhat happened:\n${note||'(not filled in)'}\n\nRecent errors (${L.length}):\n${L.slice(-15).map(x=>`${new Date(x.t).toISOString()} [v${x.v} ${x.w}] ${x.m}${x.n>1?' ×'+x.n:''}\n   ${x.s}`).join('\n')||'none'}\n\n(No workouts, food, weights, photos or names are included.)`}
 function reportSheet2(){const L=JSON.parse(localStorage.getItem(ERRK)||'[]');
  sheet('Report a problem',`<p class="mute small" style="margin-top:0">The app keeps a private log of errors on this phone. ${L.length?`It has caught <b>${L.length}</b> recently.`:'It has not caught any errors.'} Your report includes the app version, your device type and that log. It never includes your workouts, food, weight, photos or name.</p>
  <textarea id="rpNote" rows="4" placeholder="What were you doing, and what went wrong?"></textarea>
@@ -549,7 +549,7 @@ AFTER.renderMore2=()=>{};
  if(bk)bk.insertAdjacentHTML('afterend',`<div class="card"><div class="hd"><h3>Help</h3></div><button class="btn block" data-a="report2">${ic('bug')} Report a problem</button><p class="mute tiny" style="margin:8px 0 0">Every tip and number in the app links to its source. Look for "Source" or "Sources" under tips and in Learn.</p></div>`)}})();
 function XD(b){return{report2:reportSheet2,
  rpcopy:async()=>{try{await navigator.clipboard.writeText(reportText($('rpNote').value.trim()));toast('Report copied')}catch(e){toast('Could not copy on this device')}},
- rpshare:async()=>{const t=reportText($('rpNote').value.trim());try{if(navigator.share)await navigator.share({title:'Recomp problem report',text:t});else{await navigator.clipboard.writeText(t);toast('Report copied')}}catch(e){}},
+ rpshare:async()=>{const t=reportText($('rpNote').value.trim());try{if(navigator.share)await navigator.share({title:'Evenfold problem report',text:t});else{await navigator.clipboard.writeText(t);toast('Report copied')}}catch(e){}},
  rpclear:()=>{localStorage.removeItem(ERRK);closeSheet();toast('Error log cleared')}}}
 
 /* ================= split builder ================= */
@@ -636,7 +636,7 @@ function XE(b){const k=b.dataset.d,i=+b.dataset.i;return{
 /* ================= guided tour ================= */
 const TOURK='recomp.tour';
 const TOUR=[
- {v:'today',t:'Welcome to Recomp',x:'Here is a quick look around. It takes about a minute. You can skip it at any time and replay it later from Settings.'},
+ {v:'today',t:'Welcome to Evenfold',x:'Here is a quick look around. It takes about a minute. You can skip it at any time and replay it later from Settings.'},
  {v:'today',q:'.tabbar a[data-v=today]',t:'Today',x:'Your day at a glance: today\'s workout, calories and protein left, water, and your weigh-in.'},
  {v:'today',q:'.wcard',t:'Weigh in',x:'Weigh yourself in the morning and log it here. The app uses your 7-day average, not single days, to adjust your calories each week.'},
  {v:'today',q:'.hdact .avatar',t:'Profile and journal',x:'Write posts, add photos and keep notes on how training is going. Good for looking back on later.'},

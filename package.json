@@ -1,8 +1,8 @@
 {
-  "name": "recomp",
-  "version": "1.7.2",
+  "name": "evenfold",
+  "version": "1.8.0",
   "private": true,
-  "description": "Recomp: training, cardio and food log (static PWA, no build step)",
+  "description": "Evenfold: training, cardio and food log (static PWA, no build step)",
   "scripts": {
     "test": "node tests/e2e.js"
   },
