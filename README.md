@@ -12,6 +12,8 @@
   <a href="https://github.com/virgostar222/Evenfold/actions/workflows/test.yml"><img src="https://github.com/virgostar222/Evenfold/actions/workflows/test.yml/badge.svg" alt="Tests" align="center"></a>
 </p>
 
+<p align="center"><a href="docs/showcase.mp4"><img src="docs/showcase.gif" alt="Evenfold app tour: programs, focus mode, share cards, food and progress" width="720"></a><br><sub>Watch the full 80-second video: <a href="docs/showcase.mp4">docs/showcase.mp4</a></sub></p>
+
 <p align="center"><img src="docs/screens.png" alt="Today, Progress, Habits, Train and Settings screens" width="900"></p>
 
 ## What it does
