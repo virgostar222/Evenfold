@@ -155,7 +155,7 @@ const GLOSS={
  range:['Rep ranges','"3 × 8–12" means 3 working sets of 8 to 12 reps. Pick a weight you can lift at least 8 times. When you can do 12 on every set, add weight next time and start back at 8. This is called double progression.'],
  next:['Next target','The app looks at your last sessions for this exercise and suggests weight × reps. It adds weight when you hit the top of the rep range on every set, adds a rep when you did not, and lowers the load if you have stalled or are going backwards.'],
  warm:['Warm-up sets','Before your first heavy lift, do 2 or 3 lighter sets: about 50% for 8 reps, 70% for 5, and 85% for 3. They do not count toward your working sets.'],
- rest:['Rest times','Tap ✓ after a set and the rest timer starts: longer for big compound lifts, shorter for isolation moves. You can change the times in Settings.'],
+ rest:['Rest times','Tap the check after a set and the rest timer starts: longer for big compound lifts, shorter for isolation moves. You can change the times in Settings.'],
  deload:['Deload week','A planned easier week: half the sets at the same weights. It lets your joints and nervous system recover so you come back stronger.'],
  e1rm:['Estimated 1-rep max','A guess at the most you could lift once, calculated from any set: weight × (1 + reps ÷ 30). It lets you compare a heavy set of 5 with a lighter set of 10, so you can see real strength progress.'],
  tdee:['Maintenance calories','The calories you burn in a day, including your job, steps and training. Eat below it to lose fat, above it to gain muscle faster. It is an estimate, so the app adjusts your target from your real weigh-ins.'],
