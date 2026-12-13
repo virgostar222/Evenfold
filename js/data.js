@@ -99,6 +99,13 @@ const DAYS = {
  loA:{name:'Lower A',focus:'Quads',ex:[['squat','goblet',3,'6–10'],['sldl','rdl_db',3,'8–10'],['leg_ext','split_squat',2,'10–15'],['seated_curl','glute_bridge',2,'10–15'],['calf_stand','db_calf',3,'10–15'],['cable_crunch','dead_bug',2,'10–15']]},
  upB:{name:'Upper B',focus:'Shoulders and arms',ex:[['incline_smith','incline_db',3,'8–10'],['tbar','db_row',3,'8–12'],['pec_deck','db_fly',2,'12–15'],['straight_pd','db_pullover',2,'12–15'],['face_pull','db_rear',2,'12–15'],['incline_curl','incline_curl',2,'10–15'],['tri_oh','db_oh_tri',2,'10–15']]},
  loB:{name:'Lower B',focus:'Glutes and hamstrings',ex:[['hip_thrust','db_hip_thrust',3,'8–12'],['leg_press','db_lunge',3,'10–15'],['bss','bss',2,'8–12'],['lying_curl','rdl_db',2,'10–15'],['calf_seated','db_calf',3,'10–15'],['hanging_lr','plank',2,'10–15']]},
+ chestD:{name:'Chest',focus:'Chest',ex:[['bench','db_bench',3,'5–8'],['incline_db','incline_db',3,'8–12'],['cable_fly_lh','db_fly',2,'12–15'],['pec_deck','db_fly',2,'12–15'],['dips','pushup',2,'6–12']]},
+ backD:{name:'Back',focus:'Back',ex:[['pullup','pullup',3,'6–10'],['tbar','db_row',3,'6–10'],['cs_row','db_row',2,'8–12'],['straight_pd','db_pullover',2,'12–15'],['kelso','db_shrug',2,'10–15']]},
+ shD:{name:'Shoulders',focus:'Shoulders',ex:[['machine_sp','db_sp',3,'6–10'],['db_lat','db_lat',3,'12–20'],['cable_lat','db_lat',2,'12–20'],['rev_pec','db_rear',2,'12–20'],['face_pull','db_rear',2,'12–15'],['cable_crunch','dead_bug',2,'10–15']]},
+ armsD:{name:'Arms',focus:'Biceps and triceps',ex:[['ez_preacher','db_curl',3,'8–12'],['tri_oh','db_oh_tri',3,'10–15'],['incline_curl','incline_curl',2,'10–15'],['pushdown','db_oh_tri',2,'10–15'],['cable_hammer','db_hammer',2,'10–15'],['jm','db_skull',2,'8–12']]},
+ legsD:{name:'Legs',focus:'Quads, hamstrings, glutes',ex:[['squat','goblet',3,'6–10'],['sldl','rdl_db',3,'8–10'],['leg_press','db_lunge',2,'10–15'],['seated_curl','glute_bridge',2,'10–15'],['calf_stand','db_calf',3,'10–15'],['hanging_lr','dead_bug',2,'10–15']]},
+ chBk:{name:'Chest and back',focus:'Chest and back',ex:[['bench','db_bench',3,'6–10'],['pullup','pullup',3,'6–10'],['incline_db','incline_db',2,'8–12'],['cs_row','db_row',3,'8–12'],['cable_fly_lh','db_fly',2,'12–15'],['straight_pd','db_pullover',2,'12–15']]},
+ shArm:{name:'Shoulders and arms',focus:'Delts, biceps, triceps',ex:[['db_sp','db_sp',3,'8–12'],['db_lat','db_lat',3,'12–20'],['rev_pec','db_rear',2,'12–20'],['ez_preacher','db_curl',2,'8–12'],['tri_oh','db_oh_tri',2,'10–15'],['incline_curl','incline_curl',2,'10–15'],['pushdown','db_oh_tri',2,'10–15']]},
 };
 const TEMPLATES = {
  2:{name:'2-day full body',why:'Two full-body sessions. Great if you are busy or brand new.',days:{mon:'fbA',thu:'fbB'}},
@@ -106,7 +113,14 @@ const TEMPLATES = {
  4:{name:'4-day upper/lower',why:'Upper body, lower body, twice each. A step up once full body feels easy.',days:{mon:'upA',tue:'loA',thu:'upB',fri:'loB'}},
  5:{name:'5-day upper/lower + push/pull/legs',why:'More volume for people with a year or more of training.',days:{mon:'upA',tue:'loA',wed:'pushB',fri:'pullB',sat:'legsB'}},
  6:{name:'6-day push/pull/legs',why:'Push, pull, legs, twice a week. For people who love being in the gym.',days:{mon:'pushA',tue:'pullA',wed:'legsA',thu:'pushB',fri:'pullB',sat:'legsB'}},
+ ppl3:{name:'3-day push/pull/legs',why:'Each muscle group once a week with more sets per session. Good if you like longer workouts.',days:{mon:'pushA',wed:'pullA',fri:'legsA'}},
+ ulf:{name:'3-day upper/lower/full',why:'One upper day, one lower day and one full-body day. Hits everything about twice a week.',days:{mon:'upA',wed:'loA',fri:'fbC'}},
+ bro:{name:'5-day body part split',why:'Chest, back, shoulders, legs and arms each get their own day. Each muscle is trained once a week, so sessions are longer.',days:{mon:'chestD',tue:'backD',wed:'legsD',thu:'shD',fri:'armsD'}},
+ arnold:{name:'6-day chest-back / shoulders-arms / legs',why:'Chest with back, shoulders with arms, then legs, twice a week. A classic high-volume split for experienced lifters.',days:{mon:'chBk',tue:'shArm',wed:'legsA',thu:'chBk',fri:'shArm',sat:'legsB'}},
 };
+// Order shown on the setup screen
+const TPL_ORDER=[2,3,'ppl3','ulf',4,5,'bro',6,'arnold'];
+const tplName=k=>k==='custom'?'My own split':(TEMPLATES[k]?TEMPLATES[k].name:'Custom');
 
 // Foods: [name, amount, unit, kcal, protein, carbs, fat]
 const FOODS=[
@@ -133,22 +147,47 @@ const FOODS=[
 ].map(a=>({n:a[0],a:a[1],u:a[2],k:a[3],p:a[4],c:a[5],f:a[6]}));
 
 const TIPS=[
- 'Protein first: build each meal around a palm-to-two-palms of protein, then add veggies and carbs.',
- 'You do not need to train to failure. Stopping with 1 to 3 good reps left builds muscle almost as well and is easier to recover from.',
- 'Weigh yourself every morning after the bathroom, then watch the 7-day average. Single days bounce around with water and salt.',
- 'Write it down. Logging every set is how you know when to add weight. That is progressive overload.',
- 'Sleep is a training tool. 7 to 9 hours makes fat loss easier and lifts stronger.',
- 'Walking counts. 8,000 to 10,000 steps a day burns more than most people get from cardio sessions.',
- 'Sore muscles are normal in the first two weeks. They are not a sign of a better workout.',
- 'Machine taken? Use the swap button on an exercise. Hitting the same muscle matters more than the exact machine.',
- 'Rest 2 to 3 minutes on big lifts. Short rest feels hard but usually means fewer reps and less progress.',
- 'A bad day in the gym is still a day in the gym. Consistency over months beats any perfect week.',
- 'Drink water through the day. Thirst can feel like hunger.',
- 'If the scale stalls but your waist is shrinking and lifts are going up, the plan is working.',
- 'Warm up with lighter sets of your first exercise instead of long cardio. It is faster and better.',
- 'Fill half your plate with vegetables. They add volume with very few calories.',
- 'Plan the hard days: eat a bigger meal with carbs 1 to 3 hours before training.',
+ ['Build each meal around a palm to two palms of protein, then add vegetables and carbs.',['issnprot','morton']],
+ ['You do not need to train to failure. Stopping with 1 to 3 good reps left builds about as much muscle and is easier to recover from.',['refalo']],
+ ['Weigh yourself every morning after the bathroom and watch the 7-day average. Single days move up and down with water and salt.',[]],
+ ['Log every set. It is how you know when to add weight or reps, which is called progressive overload.',['acsm']],
+ ['Aim for at least 7 hours of sleep. Short sleep makes you hungrier and weaker in the gym.',['watson']],
+ ['Walk more. People who take more steps a day live longer, and the benefit levels off around 8,000 to 10,000 steps for adults under 60.',['paluch']],
+ ['Feeling sore in the first two weeks is normal. Soreness does not mean the workout was better.',[]],
+ ['Machine taken? Use the swap button on the exercise. Training the same muscle matters more than using the exact machine.',[]],
+ ['Rest 2 to 3 minutes between sets of big lifts. Short rests usually cost you reps.',['schoenfeld16']],
+ ['A bad day in the gym still counts. Months of showing up beat one perfect week.',[]],
+ ['Drink water through the day, and a bit more on training days.',[]],
+ ['If the scale stalls but your waist is shrinking and your lifts are going up, the plan is working.',[]],
+ ['Warm up with a few lighter sets of your first exercise. It takes less time than long cardio and prepares the exact muscles you are about to use.',['acsm']],
+ ['Fill half your plate with vegetables and fruit. They add volume for few calories.',['myplate']],
+ ['On training days, eat a meal with carbs and protein 1 to 3 hours before you lift.',['issnprot']],
 ];
+const SRC={
+ mifflin:['Mifflin et al. 1990, Am J Clin Nutr: the Mifflin-St Jeor equation','https://pubmed.ncbi.nlm.nih.gov/2305711/'],
+ deurenberg:['Deurenberg et al. 1991, Br J Nutr: body fat estimated from BMI, age and sex','https://pubmed.ncbi.nlm.nih.gov/2043597/'],
+ hall:['Hall 2008, Int J Obes: why "3,500 kcal per pound" is only an estimate','https://pubmed.ncbi.nlm.nih.gov/17848938/'],
+ issnprot:['Jäger et al. 2017, ISSN position stand: protein and exercise','https://pubmed.ncbi.nlm.nih.gov/28642676/'],
+ morton:['Morton et al. 2018, Br J Sports Med: protein and muscle gain meta-analysis','https://pubmed.ncbi.nlm.nih.gov/28698222/'],
+ helms:['Helms et al. 2014, JISSN: nutrition while dieting for lean athletes','https://pubmed.ncbi.nlm.nih.gov/24864135/'],
+ garthe:['Garthe et al. 2011, IJSNEM: slower weight loss kept more muscle and strength','https://www.pubmed.gov/21896944/'],
+ refalo:['Refalo et al. 2023, Sports Med: training close to failure and muscle growth','https://pubmed.ncbi.nlm.nih.gov/36334240/'],
+ schoenfeld17:['Schoenfeld et al. 2017, J Sports Sci: weekly sets and muscle growth','https://www.pubmed.gov/27433992/'],
+ schoenfeld16:['Schoenfeld et al. 2016, J Strength Cond Res: longer rest between sets','https://pubmed.ncbi.nlm.nih.gov/26605807/'],
+ freq:['Schoenfeld et al. 2016, Sports Med: training frequency and muscle growth','https://pubmed.ncbi.nlm.nih.gov/27102172/'],
+ freq19:['Schoenfeld et al. 2019, J Sports Sci: how many times a week to train a muscle','https://pubmed.ncbi.nlm.nih.gov/30558493/'],
+ acsm:['American College of Sports Medicine 2009: progression in resistance training','https://pubmed.ncbi.nlm.nih.gov/19204579/'],
+ watson:['AASM and SRS 2015 consensus: adults need 7 or more hours of sleep','https://pubmed.ncbi.nlm.nih.gov/25979105/'],
+ paluch:['Paluch et al. 2022, Lancet Public Health: daily steps and mortality','https://pubmed.ncbi.nlm.nih.gov/35247352/'],
+ lowe:['Lowe et al. 2020, JAMA Intern Med: time-restricted eating trial','https://pubmed.ncbi.nlm.nih.gov/32986097/'],
+ compendium:['Herrmann et al. 2024: Adult Compendium of Physical Activities (MET values)','https://pubmed.ncbi.nlm.nih.gov/38242596/'],
+ myplate:['USDA MyPlate','https://www.myplate.gov/'],
+ off:['Open Food Facts: open food product database','https://world.openfoodfacts.org/'],
+};
+const GLOSS_SRC={rir:['refalo'],range:['acsm'],next:['acsm'],warm:['acsm'],rest:['schoenfeld16'],tdee:['mifflin','deurenberg','hall'],protein:['morton','helms','issnprot'],volume:['schoenfeld17'],recomp:['helms']};
+const LEARN_SRC={2:['acsm'],3:['garthe','helms'],4:['issnprot'],6:['watson','paluch']};
+function srcHTML(ids){ids=(ids||[]).filter(k=>SRC[k]);return ids.length?`<div class="srcs"><b>Sources</b>${ids.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join('')}</div>`:''}
+
 
 const GLOSS={
  rir:['Reps in reserve (RIR)','How many more good reps you could have done when you stopped. RIR 2 means you stopped with 2 reps left in the tank. Beginners usually guess too high, so push a little harder than feels natural while keeping good form.'],
@@ -173,6 +212,6 @@ const LEARN=[
  ['Losing fat without losing muscle',`<p>Eat a moderate calorie deficit, hit your protein every day, and keep lifting heavy. Aim to lose about 0.5 to 1% of your body weight per week.</p><p>The app checks your 7-day average weight, waist and lifts every Monday and nudges your calories up or down.</p>`],
  ['Calories and macros, simply',`<p><b>Protein</b> (4 kcal/g) builds and keeps muscle. <b>Carbs</b> (4 kcal/g) fuel hard training. <b>Fat</b> (9 kcal/g) supports hormones and keeps food tasty.</p><p>Hit calories and protein first. Carbs and fat can trade places day to day.</p><p>Use a food scale for a week or two. It teaches your eye what 100 g of chicken or rice looks like.</p>`],
  ['Gym etiquette',`<p>Re-rack your weights, wipe down benches, and ask "how many sets left?" if you want to share a machine. Everyone started as a beginner, and most regulars are happy to help.</p>`],
- ['Sleep, steps and stress',`<p>Sleep 7 to 9 hours: poor sleep raises hunger and lowers strength. Walk 8,000 to 10,000 steps a day. A short walk after meals helps digestion and adds up fast.</p>`],
+ ['Sleep, steps and stress',`<p>Get at least 7 hours of sleep. Short sleep raises hunger and lowers strength. Walk more during the day: more daily steps are linked to a longer life, with the benefit leveling off around 8,000 to 10,000 steps for adults under 60. A short walk after meals adds up.</p>`],
  ['When to see a professional',`<p>Stop an exercise if you feel sharp pain, numbness or dizziness. Talk to a doctor before starting if you have a heart condition, high blood pressure, are pregnant, or have an injury. This app gives general guidance, not medical advice.</p>`],
 ];

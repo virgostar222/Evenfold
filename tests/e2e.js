@@ -1,0 +1,93 @@
+/* Recomp end-to-end tests. Run: npm test (needs Node 18+).
+   Starts a small static server, drives the app in headless Chrome, and fails on any assertion or page error. */
+'use strict';
+const http=require('http'),fs=require('fs'),path=require('path');
+let pptr;try{pptr=require('puppeteer')}catch(e){pptr=require('puppeteer-core')}
+const ROOT=path.join(__dirname,'..'),PORT=+process.env.PORT||8799,BASE=`http://localhost:${PORT}/`;
+const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.gif':'image/gif'};
+const server=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f.endsWith('/'))f+='index.html';const p=path.join(ROOT,f);if(!p.startsWith(ROOT)||!fs.existsSync(p)){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':TYPES[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(r)});
+const results=[];let pg,b,errs=[];
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+const click=async s=>{await pg.waitForSelector(s,{timeout:5000});await pg.$eval(s,e=>e.click());await W(150)};
+const ev=(f,...a)=>pg.evaluate(f,...a);
+function ok(c,msg){if(!c)throw new Error(msg)}
+async function test(name,fn){const before=errs.length;try{await fn();if(errs.length>before)throw new Error('page errors: '+errs.slice(before).join(' / '));results.push([true,name]);console.log('  ok   '+name)}catch(e){results.push([false,name,e.message]);console.log('  FAIL '+name+'\n       '+e.message)}}
+async function fresh(){await pg.goto(BASE,{waitUntil:'networkidle0'});await ev(()=>{localStorage.clear();sessionStorage.setItem('recomp.sp','1')});await pg.reload({waitUntil:'networkidle0'})}
+async function onboard(o={}){await fresh();await click('[data-a=obnext]');
+ if(o.kg)await click('[data-a=obset][data-v=kg]');if(o.f)await click('[data-a=obset][data-v=f]');
+ await pg.type('#obName',o.name||'Sam');await pg.type('#obAge',String(o.age||27));await pg.type('#obW',String(o.w||225));
+ if(o.kg)await pg.type('#obCm',String(o.cm||165));else{await pg.type('#obFt','5');await pg.type('#obIn','10.5')}
+ await click('[data-a=obnext]');await click(`[data-a=obset][data-v=${o.goal||'recomp'}]`);await click('[data-a=obnext]');
+ if(await pg.$('[data-a=obset][data-v=back]'))await click('[data-a=obset][data-v=back]');await click('[data-a=obnext]');
+ if(o.custom){await click('[data-a=splitob]');await W(150);await click('[data-a=sbname][data-d=mon][data-n="Chest and back"]');await click('[data-a=sbfill][data-d=mon]');
+  await click('[data-a=sbname][data-d=wed][data-n="Arms"]');await click('[data-a=sbfill][data-d=wed]');await click('[data-a=sbday][data-d=fri]');await click('[data-a=sbday][data-d=sat]');
+  await click('[data-a=sbname][data-d=sat][data-n="Legs"]');await click('[data-a=sbadd][data-d=sat]');await pg.type('#sbCus','Sled push');await click('[data-a=sbcus]');await click('[data-a=sbfill][data-d=sat]');
+  await click('[data-a=sbsave]');await W(150)}else await click(`[data-a=obset][data-f=days][data-v="${o.days||6}"]`);if(o.db)await click('[data-a=obset][data-v=db]');await click('[data-a=obnext]');await click('[data-a=obnext]');
+ await pg.$eval('#obStart',e=>e.value='2026-11-30');await click('[data-a=obnext]');await W(200)}
+async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const d=addDays(t,-i);S.weighs[d]={id:d,w:+(225-(30-i)*0.12).toFixed(1),u:1,...(i%7===0?{waist:40-(30-i)*0.03}:{})};
+ S.days[d]={id:d,items:[{n:'Chicken breast, cooked',q:'200 g',m:'Lunch',k:330,p:62,c:0,f:7},{n:'Quick',q:'',m:'Dinner',k:1500,p:110,c:100,f:50}],steps:7000,sleep:7,water:5};
+ const dk=DAYKEYS[parse(d).getDay()];if(planDay(dk)&&i%8!==0){wDate=d;wDay=dk;const s=buildSession();s.ex.forEach((e,k)=>e.sets.forEach(x=>{x.w=String(60+k*10+Math.floor((30-i)/7)*5);x.r=String(8+((30-i)%3));x.d=1}));s.fin=1;S.sessions[s.id]=s}}
+ const r=addDays(t,-3);S.runs[r+'_x']={id:r+'_x',date:r,type:'run',km:5.2,sec:1900,splits:[360,370,365,372,368],pts:Array.from({length:40},(_,i)=>[53.54+i*1e-4,-113.5,Date.now()-1900e3+i*45e3])};save();wDate=today();wDay=DAYKEYS[new Date().getDay()]});
+ await pg.reload({waitUntil:'networkidle0'})}
+
+(async()=>{
+ await new Promise(r=>server.listen(PORT,r));
+ b=await pptr.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox']});
+ pg=await b.newPage();await pg.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+ await b.defaultBrowserContext().overridePermissions(BASE.slice(0,-1),['geolocation']);
+ pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|ERR_|esm\.sh|openfoodfacts/.test(m.text()))errs.push(m.text())});
+
+ console.log('Static checks');
+ await test('no emoji in app source',async()=>{const re=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;for(const f of ['index.html','js/app.js','js/features.js','js/data.js'])ok(!re.test(fs.readFileSync(path.join(ROOT,f),'utf8')),'emoji found in '+f)});
+ await test('service worker caches files that exist',async()=>{const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');const L=JSON.parse(sw.match(/const SHELL=(\[[^\]]*\])/)[1].replace(/'/g,'"'));L.filter(x=>x!=='./').forEach(f=>ok(fs.existsSync(path.join(ROOT,f)),'missing '+f))});
+
+ console.log('Onboarding and maths');
+ await test('onboarding (lb, male, recomp, 6 days) gives sane targets',async()=>{await onboard();const T=await ev(()=>({t:tgt(addDays(ST().start,21)),days:Object.keys(ST().plan.days).length}));ok(T.t.k>1800&&T.t.k<3200,'calories '+T.t.k);ok(T.t.p>=140&&T.t.p<=230,'protein '+T.t.p);ok(T.days===6,'plan days '+T.days)});
+ await test('formulas: Epley 1RM and Mifflin-St Jeor',async()=>{const r=await ev(()=>({e:e1rm(100,10)}));ok(Math.abs(r.e-133.33)<0.5,'e1rm '+r.e);
+  const m=await ev(()=>{const P={unit:'kg',weight:80,heightCm:180,age:30,sex:'m',goal:'maintain',activity:'sit',bf:15};return calcTargets(P)});ok(m.maint>1900&&m.maint<2900,'maintenance '+m.maint)});
+ await test('onboarding (kg, female, lose, dumbbells, 3 days)',async()=>{await onboard({kg:1,f:1,age:34,w:70,cm:165,goal:'lose',days:3,db:1});const r=await ev(()=>({u:U(),k:tgt(addDays(ST().start,21)).k,eq:Object.values(ST().plan.days).flatMap(d=>d.ex.map(e=>EX[e.id].eq))}));ok(r.u==='kg','unit');ok(r.k>=1200&&r.k<2200,'calories '+r.k);ok(!r.eq.includes('gym'),'gym exercise in dumbbell plan')});
+
+ console.log('Every screen');
+ await onboard();await seed();
+ for(const v of ['today','train','cardio','food','progress','more','profile'])await test('renders '+v,async()=>{await pg.goto(BASE+'#'+v);await W(350);const n=await ev(v=>document.getElementById('v-'+v).innerText.length,v);ok(n>50,'empty view')});
+ await test('light mode and a custom colour render',async()=>{await ev(()=>{S.settings.theme='light';S.settings.accent='#3d8bff';save();applyTheme()});await pg.goto(BASE+'#today');await W(300);const r=await ev(()=>[document.documentElement.dataset.theme,getComputedStyle(document.documentElement).getPropertyValue('--red').trim()]);ok(r[0]==='light','theme '+r[0]);ok(r[1].startsWith('#'),'accent '+r[1]);await ev(()=>{S.settings.theme='dark';S.settings.accent='mono';save();applyTheme()})});
+
+ console.log('Training');
+ await test('tick a set, scroll wheel, effort question',async()=>{await pg.goto(BASE+'#train');await W(300);await click('[data-a=wday][data-d=mon]');
+  const done=await pg.$('.set.done .ck');if(done){await done.click();await W(200)}await click('.set:not(.done) input[data-k=w]');await W(300);ok(await pg.$('#whW'),'wheel did not open');await click('[data-a=whdone]');await W(300);ok(await pg.$('.rirq'),'no effort question');await click('.rirq .chip');ok(await ev(()=>cur.ex.some(e=>e.sets.some(s=>s.rir!=null))),'effort not saved')});
+ await test('exercise how-to has an illustration',async()=>{await click('[data-a=exinfo]');ok(await pg.$('.sheet svg.art, #sheet svg.art'),'no illustration');await click('[data-a=close]')});
+ await test('every exercise has an illustration',async()=>{const miss=await ev(()=>Object.keys(EX).filter(k=>!artFor(k)));ok(!miss.length,'missing: '+miss.join(','))});
+ await test('templates save and load',async()=>{await click('[data-a=tpl]');await click('[data-a=tplsave]');await click('[data-a=pnok]');ok(await ev(()=>(ST().tpls||[]).length===1),'not saved');await click('[data-a=close]')});
+ await test('interval timer runs and stops',async()=>{await click('[data-a=iv]');await click('[data-a=ivgo][data-i="0"]');await W(500);ok(await pg.$('#ivO'),'no timer');await click('[data-a=ivskip]');await click('[data-a=ivstop]');ok(!(await pg.$('#ivO')),'did not stop')});
+
+ console.log('Cardio');
+ await test('run plan starts',async()=>{await pg.goto(BASE+'#cardio');await W(300);await click('[data-a=rpstart][data-t=c5k]');ok(await ev(()=>!!ST().runplan),'no plan');await click('[data-a=rpdone]');ok(await ev(()=>Object.keys(ST().runplan.done).length===1),'not marked')});
+ await test('GPS tracking records distance',async()=>{let lat=53.54;await pg.setGeolocation({latitude:lat,longitude:-113.5,accuracy:5});await click('[data-a=gpsstart]');for(let i=0;i<40;i++){lat+=0.00002;await pg.setGeolocation({latitude:lat,longitude:-113.5,accuracy:5});await W(300)}await click('[data-a=gpsstop]');await W(300);const km=await ev(()=>Math.max(...Object.values(S.runs).filter(r=>!r.id.endsWith('_x')).map(r=>r.km)));ok(km>0.04,'km '+km);await click('[data-a=close]').catch(()=>{})});
+
+ console.log('Food');
+ await test('food search and log',async()=>{await pg.goto(BASE+'#food');await W(300);await click('[data-a=addfood]');await pg.type('#fq','chick');await W(200);await click('[data-a=pickfood]');await click('[data-a=logfood]');ok(await ev(()=>dayRec(today()).items.length>0),'not logged')});
+ await test('meal planner and grocery list',async()=>{await click('[data-a=mealplan]');await click('[data-a=mpadd]');await pg.type('#mpQ','rice');await W(200);await click('[data-a=mppick]');await click('[data-a=grocery]');ok((await ev(()=>document.getElementById('sheetBody').innerText)).toLowerCase().includes('rice'),'not in list');await click('[data-a=close]')});
+ await test('fasting timer',async()=>{await click('[data-a=faststart]');ok(await ev(()=>!!ST().fast),'not started');await click('[data-a=fastend]');ok(await ev(()=>Object.keys(S.fasts).length===1),'not saved')});
+ await test('barcode sheet opens (lookup needs network)',async()=>{await click('[data-a=scan]');ok(await pg.$('#bcCode'),'no input');await click('[data-a=close]')});
+
+ console.log('Progress, journal, settings');
+ await test('weekly report card',async()=>{await pg.goto(BASE+'#progress');await W(300);await click('[data-a=report]');ok(/[ABCDF]/.test(await ev(()=>document.querySelector('.rc-grade').textContent)),'no grade');await click('[data-a=close]')});
+ await test('journal post',async()=>{await pg.goto(BASE+'#profile');await W(300);await click('[data-a=newpost]');await pg.type('#jTxt','Test post');await click('[data-a=savepost]');await W(300);ok((await ev(()=>document.getElementById('jFeed').innerText)).includes('Test post'),'post missing')});
+ await test('badges compute',async()=>{const n=await ev(()=>badgeList().filter(b=>b.got).length);ok(n>=3,'earned '+n)});
+ await test('settings: add a measurement',async()=>{await pg.goto(BASE+'#more');await W(300);await pg.type('#measNew','Calves');await click('[data-a=measadd]');ok(await ev(()=>MEASL().some(m=>m[1]==='Calves')),'not added')});
+ await test('settings: lb to kg converts data',async()=>{const w0=await ev(()=>weighList().pop().w);await click('[data-a=setunit][data-t=kg]');await click('[data-a=setunit][data-t=kg]');const r=await ev(()=>({u:U(),w:weighList().pop().w}));ok(r.u==='kg','unit');ok(Math.abs(r.w-w0/2.2046)<0.5,'weight '+r.w)});
+ await test('sources: every cited id exists',async()=>{const bad=await ev(()=>[...TIPS.flatMap(t=>t[1]),...Object.values(GLOSS_SRC).flat(),...Object.values(LEARN_SRC).flat()].filter(k=>!SRC[k]));ok(!bad.length,'unknown: '+bad.join(','))});
+ await test('backup export and restore round-trip',async()=>{const r=await ev(()=>{const before=Object.keys(S.sessions).length;const {aiKey,...st}=S.settings;const txt=JSON.stringify({...S,settings:st});importText(txt);return [before,Object.keys(S.sessions).length]});ok(r[0]===r[1],'sessions '+r)});
+ await test('legacy Training log backup import',async()=>{await fresh();await ev(()=>importText(JSON.stringify({settings:{k:2500,p:190,c:150,f:125,goal:181,start:'2026-12-14',custom:[],auto:true},sessions:{},days:{},weighs:{'2026-12-12':{id:'2026-12-12',w:225}},runs:{},v:1})));await W(300);const t=await ev(()=>tgt(today()));ok(t.k===2500&&t.p===190,JSON.stringify(t))});
+
+ console.log('Splits');
+ await test('every preset split builds with valid exercises',async()=>{const bad=await ev(()=>TPL_ORDER.flatMap(k=>['gym','db'].flatMap(eq=>{const p=buildPlan(k,eq);return Object.values(p.days).flatMap(d=>d.ex.filter(e=>!EX[e.id]||(eq==='db'&&EX[e.id].eq==='gym'&&e.id!=='pullup')).map(e=>k+':'+eq+':'+e.id)).concat(Object.keys(p.days).length?[]:[k+' empty'])})));ok(!bad.length,bad.join(','))});
+ await test('build my own split in setup',async()=>{await onboard({custom:1});const r=await ev(()=>{const D=ST().plan.days;return{tpl:ST().plan.tpl,days:Object.keys(D).join(','),mon:D.mon&&D.mon.name,n:D.mon&&D.mon.ex.length,cus:D.sat&&D.sat.ex.some(e=>!e.id&&e.n==='Sled push')}});
+  ok(r.tpl==='custom','tpl '+r.tpl);ok(r.days==='mon,wed,sat','days '+r.days);ok(r.mon==='Chest and back'&&r.n>=4,'mon '+r.mon+' '+r.n);ok(r.cus,'custom exercise missing')});
+ await test('custom exercise shows up in the workout',async()=>{await pg.goto(BASE+'#train');await W(300);await click('[data-a=wday][data-d=sat]');await W(200);ok(await ev(()=>cur.ex.some(e=>e.n==='Sled push')),'not in session')});
+ await test('change split from settings',async()=>{await pg.goto(BASE+'#more');await W(300);await click('[data-a=splitpick]');await click('[data-a=sbpreset][data-k=bro]');await click('[data-a=sbpreset][data-k=bro]');ok(await ev(()=>ST().plan.tpl==='bro'&&Object.keys(ST().plan.days).length===5),'not switched');
+  await click('[data-a=splitpick]');await click('[data-a=sbmine]');await click('[data-a=sbrm][data-d=mon][data-i="0"]');await click('[data-a=sbsave]');ok(await ev(()=>ST().plan.tpl==='custom'&&ST().plan.days.mon.ex.length===4),'edit not saved')});
+
+ await b.close();server.close();
+ const fails=results.filter(r=>!r[0]);console.log(`\n${results.length-fails.length} passed, ${fails.length} failed`);process.exit(fails.length?1:0)
+})().catch(e=>{console.error(e);process.exit(1)});

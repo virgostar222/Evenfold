@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.3.0';
+const VERSION='1.4.0';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -95,6 +95,7 @@ const ICP={
  copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
  barcode:'<path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/>',
  cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2.5l2.2 11h10.6l2-8H6.4"/>',
+ bug:'<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8v12M7 13H3M21 13h-4M8 9L5 6M16 9l3-3M8 18l-3 2M16 18l3 2M9.5 6a2.5 2.5 0 0 1 5 0"/>',
  chev:'<path d="M9 5l7 7-7 7"/>',
  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>'
 };
@@ -174,7 +175,8 @@ function autoPlan(upto){
 function tgt(date){const st=ST();if(st.auto===false)return{k:st.k,p:st.p,c:st.c,f:st.f};const w=weekOf(date);if(w<1)return macrosFor(st.ramp||st.base||st.k);const L=autoPlan(w);return macrosFor(L[L.length-1].k)}
 
 /* ================= plan ================= */
-function buildPlan(days,equip){
+function buildPlan(days,equip,custom){
+ if(days==='custom'&&custom&&custom.days)return{tpl:'custom',equip,days:JSON.parse(JSON.stringify(custom.days))};
  const t=TEMPLATES[days]||TEMPLATES[3],plan={tpl:days,equip,days:{}};
  for(const [dk,key] of Object.entries(t.days)){const D=DAYS[key];
   plan.days[dk]={name:D.name,focus:D.focus,fin:D.fin||'',ex:D.ex.map(([g,d,s,r])=>{const id=equip==='db'?d:g;return id?{id,s,r}:null}).filter(Boolean)}}
@@ -215,7 +217,7 @@ addEventListener('hashchange',route);
 function sheet(title,html,onopen){$('sheetBody').innerHTML=`<div class="grab"></div><div class="sh"><h2>${esc(title)}</h2><button class="icon-btn" data-a="close" aria-label="Close">${ic('x')}</button></div>`+html;
  $('sheet').classList.add('on');$('scrim').classList.add('on');document.body.style.overflow='hidden';onopen&&onopen()}
 function closeSheet(){$('sheet').classList.remove('on');$('scrim').classList.remove('on');document.body.style.overflow=''}
-function gloss(k){const g=GLOSS[k];if(g)sheet(g[0],`<p class="art">${g[1]}</p>`)}
+function gloss(k){const g=GLOSS[k];if(g)sheet(g[0],`<p class="art">${g[1]}</p>${srcHTML(GLOSS_SRC[k])}`)}
 const I=k=>`<button class="info" data-a="gloss" data-k="${k}" aria-label="What is this?">?</button>`;
 
 /* ================= onboarding ================= */
@@ -226,7 +228,7 @@ function renderOnboarding(){
  const prog=`<div class="prog">${Array.from({length:N},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
  const ch=(field,val,title,sub)=>`<button class="choice ${p[field]==val?'on':''}" data-a="obset" data-f="${field}" data-v="${val}"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</button>`;
  let body='',next='Continue',back=s>0;
- if(s===0){body=`<div class="brand big">${WORDMARK}</div><h1>Two halves. One goal.</h1><p class="lead">Lose fat on one side, build muscle on the other. Training and food work together, so you change what your body is made of, not just what the scale says.</p><p class="mute">A coach in your pocket for lifting, cardio and food. <b style="color:var(--ink)">Simple enough for your first workout. Powerful enough for your hundredth PR.</b> Beginners get tips at every step; experienced lifters get progression, effort tracking, programs and deep stats.</p>
+ if(s===0){body=`<div class="brand big">${WORDMARK}</div><h1>Two halves. One goal.</h1><p class="lead">Burn fat and build muscle at the same time. Your training and your food each do half the work.</p><p class="mute">Lifting, cardio and food in one app. If you are new, it walks you through every step. If you have been lifting for years, you get progression targets, effort tracking, custom programs and detailed stats.</p>
   <ul class="hero-list"><li><i>${ic('lift')}</i><div><b>A plan made for you</b><div class="mute small">Pick your days and equipment. Every exercise comes with how-to tips.</div></div></li>
   <li><i>${ic('up')}</i><div><b>Know what to lift next</b><div class="mute small">The app sets weight and rep targets from your last sessions.</div></div></li>
   <li><i>${ic('run')}</i><div><b>Track runs and walks</b><div class="mute small">GPS distance, pace, splits and personal records.</div></div></li>
@@ -249,7 +251,8 @@ function renderOnboarding(){
   ${ch('exp','new','Brand new','Less than 6 months, or never had a plan.')}${ch('exp','back','Coming back after a break','You used to train, but it has been a few months.')}${ch('exp','some','Some experience','6 months to 2 years of fairly steady training.')}${ch('exp','exp','Experienced','2+ years, comfortable with the big lifts.')}</div>`;
  if(s===4){const rec=p.exp==='new'?3:p.exp==='back'?3:p.exp==='some'?4:5;
   body=`<h1>Your training week</h1><p class="mute">Pick what you can keep up on a busy week. We recommend <b>${rec} days</b> for you.</p><div style="margin-top:16px">
-  ${[2,3,4,5,6].map(d=>ch('days',d,TEMPLATES[d].name+(d===rec?' · recommended':''),TEMPLATES[d].why)).join('')}
+  ${TPL_ORDER.map(d=>ch('days',d,TEMPLATES[d].name+(d===rec?' · recommended':''),TEMPLATES[d].why)).join('')}
+  <button class="choice ${p.days==='custom'?'on':''}" data-a="splitob"><b>Build my own split</b><span>${p.days==='custom'&&p.custom?esc(splitSummary(p.custom)):'Pick your days, name them and choose the exercises.'}</span></button>
   <div class="f" style="font-size:13px;color:var(--mute);font-weight:600;margin:8px 0 6px">Where do you train?</div>
   <div class="seg"><button class="${p.equip==='gym'?'on':''}" data-a="obset" data-f="equip" data-v="gym">Full gym</button><button class="${p.equip==='db'?'on':''}" data-a="obset" data-f="equip" data-v="db">Home, dumbbells</button></div></div>`}
  if(s===5)body=`<h1>Daily life</h1><p class="mute">Outside the gym, how active are you?</p><div style="margin-top:16px">
@@ -257,13 +260,13 @@ function renderOnboarding(){
   <div class="f" style="font-size:13px;color:var(--mute);font-weight:600;margin:8px 0 6px">How do you like to eat?</div>
   <div class="seg"><button class="${p.diet==='low'?'on':''}" data-a="obset" data-f="diet" data-v="low">Lower carb</button><button class="${p.diet==='bal'?'on':''}" data-a="obset" data-f="diet" data-v="bal">Balanced</button><button class="${p.diet==='high'?'on':''}" data-a="obset" data-f="diet" data-v="high">Higher carb</button></div>
   <label class="f" style="margin-top:12px">Body fat % (optional)<span class="h">Leave blank if you are not sure. We will estimate it.</span><input id="obBf" type="number" inputmode="decimal" value="${esc(p.bf||'')}"></label></div>`;
- if(s===6){const T=calcTargets(p),m={k:T.k,p:T.p},plan=buildPlan(p.days,p.equip);const f=Math.round(T.k*T.fatPct/9),c=Math.round((T.k-T.p*4-f*9)/4);
+ if(s===6){const T=calcTargets(p),m={k:T.k,p:T.p},plan=buildPlan(p.days,p.equip,p.custom);const f=Math.round(T.k*T.fatPct/9),c=Math.round((T.k-T.p*4-f*9)/4);
   const nm=nextMonday();
   body=`<h1>${p.name?esc(p.name)+', here':'Here'}'s your plan</h1><p class="mute">Estimates to start. The app learns from your weigh-ins and adjusts every week.</p>
   <div class="card" style="margin-top:16px"><div class="mute small">DAILY TARGET</div><div class="big">${fmt(m.k)} <span style="font-size:18px">kcal</span></div>
   <div class="grid3" style="margin-top:10px"><div><b>${T.p} g</b><div class="mute small">protein</div></div><div><b>${c} g</b><div class="mute small">carbs</div></div><div><b>${f} g</b><div class="mute small">fat</div></div></div>
   <p class="mute small" style="margin-top:10px">Maintenance about ${fmt(T.maint)} kcal ${I('tdee')}. Body fat ${T.bfEst?'estimated at':''} ${T.bf}%.${T.ramp?` Weeks 1–2 start at ${fmt(T.ramp)} kcal so the change is easier.`:''}</p></div>
-  <div class="card"><div class="mute small">TRAINING · ${esc(TEMPLATES[p.days].name.toUpperCase())}</div>
+  <div class="card"><div class="mute small">TRAINING · ${esc(tplName(p.days).toUpperCase())}</div>
   <ul class="list">${ORDER.map(k=>plan.days[k]?`<li><span class="nm"><b>${DAYNAME[k]}</b> · ${esc(plan.days[k].name)}</span><span class="sub">${plan.days[k].ex.length} exercises</span></li>`:'').join('')}</ul>
   <p class="mute small">Want different days? You can move or edit workouts later in Settings.</p></div>
   <label class="f">Start date<input type="date" id="obStart" value="${nm}"></label>
@@ -280,7 +283,7 @@ function obCollect(){const p=ob.p,v=id=>$(id)?$(id).value:'';
 function obFinish(){const p=ob.p,T=calcTargets(p);
  S.profile={...p};
  S.settings={...S.settings,auto:true,base:T.k,ramp:T.ramp,floor:T.floor,max:T.max,maint:T.maint,p:T.p,fatPct:T.fatPct,k:T.k,
-  goal:p.goalW||'',start:$('obStart').value||nextMonday(),plan:buildPlan(p.days,p.equip),rest:{c:150,i:75},water:8,sound:true,custom:[],meals:[],favs:[]};
+  goal:p.goalW||'',start:$('obStart').value||nextMonday(),plan:buildPlan(p.days,p.equip,p.custom),rest:{c:150,i:75},water:8,sound:true,custom:[],meals:[],favs:[]};
  if(p.weight){const d=today();S.weighs[d]={id:d,w:p.weight,u:Date.now()}}
  save();location.hash='#today';route();toast('Your plan is ready')}
 
@@ -318,7 +321,7 @@ function renderToday(){
  </div>
  <div class="card" style="margin-top:12px"><div class="hd"><h3>This week</h3><span class="tag ${st?'red':''}">${ic('bolt')} ${st} week streak</span></div><div class="wk">${wk}</div></div>
  ${adv?`<div class="card"><div class="hd"><h3>Coach check-in</h3><a class="btn ghost sm" href="#progress">Details ›</a></div><p style="margin:0"><b>${fmt(macrosFor(adv.k).k)} kcal this week.</b> <span class="mute">${esc(adv.why)}</span></p></div>`:''}
- <div class="tip"><b class="lbl">Tip of the day</b>${esc(tip)}</div>
+ <div class="tip"><b class="lbl">Tip of the day</b>${esc(tip[0])}${tip[1].length?` <button class="srcbtn" data-a="tipsrc">Source</button>`:''}</div>
  ${challengesHTML()}
  <div class="card"><div class="hd"><h3>Recent activity</h3></div>${feedHTML(6)}</div>`;
 }
@@ -384,7 +387,7 @@ function readiness(){ // per muscle, 0-100
 function buildSession(){
  const id=sid();if(S.sessions[id])return JSON.parse(JSON.stringify(S.sessions[id]));
  const w=weekOf(wDate),ph=phase(w),p=planDay(wDay)||{name:'Extra workout',ex:[]};
- return{id,date:wDate,day:wDay,name:p.name,week:w,note:'',ex:p.ex.map(pe=>{let e=EX[pe.id];if(!e)return null;
+ return{id,date:wDate,day:wDay,name:p.name,week:w,note:'',ex:p.ex.map(pe=>{let e=EX[pe.id];if(!e){if(!pe.n)return null;const cn=ph.sets(pe.s||3);return{n:pe.n,id:null,t:pe.r||'8–12',c:0,alt:'',custom:1,sets:Array.from({length:cn},()=>({w:'',r:'',d:0}))}}
   if(ph.block==='B'&&e.b&&EX[e.b]&&(S.profile.equip!=='db'||EX[e.b].eq!=='gym'))e=EX[e.b];
   let n=ph.sets(pe.s);const nt=nextTarget(e.n,pe.r,id);
   if(nt&&nt.dSets&&w>=3&&!ph.deload&&!ph.ramp)n=clamp(n+nt.dSets,2,pe.s+1);
@@ -561,8 +564,7 @@ function renderCardio(){
  <div class="grid2"><label class="f">Date<input type="date" id="rDate" value="${today()}"></label><label class="f">Type<select id="rType">${['run','walk','ride','hike'].map(t=>`<option value="${t}">${actName(t)}</option>`).join('')}</select></label>
  <label class="f">Distance km<input type="number" inputmode="decimal" id="rKm"></label><label class="f">Time (mm:ss or h:mm:ss)<input id="rTime" placeholder="32:30"></label></div>
  <button class="btn block" style="margin-top:10px" data-a="addrun">Save activity</button></div>
- <div class="card"><div class="hd"><h3>Activities</h3></div>${runs.length?'<ul class="list">'+runs.slice(0,30).map(r=>`<li><span class="li-ic">${actIcon(r.type)}</span><span class="nm"><b>${esc(actName(r.type))}</b> <span class="sub">${nice(r.date)}</span><div class="sub">${r1(num(r.km))} km · ${mmss(r.sec)} · ${mmss(r.sec/num(r.km))}/km</div></span><button class="btn sm" data-a="sumrun" data-id="${esc(r.id)}">View</button></li>`).join('')+'</ul>':'<div class="empty">No activities yet. Start with a 20-minute walk.</div>'}</div>
- <div class="tip"><b class="lbl">Couch to 5K, simply</b>Start with run 1 min, walk 2 min, repeated 8 times, 3 days a week. Each week run a little longer and walk a little less. In about 8 weeks you can run 5 km without stopping.</div>`}
+ <div class="card"><div class="hd"><h3>Activities</h3></div>${runs.length?'<ul class="list">'+runs.slice(0,30).map(r=>`<li><span class="li-ic">${actIcon(r.type)}</span><span class="nm"><b>${esc(actName(r.type))}</b> <span class="sub">${nice(r.date)}</span><div class="sub">${r1(num(r.km))} km · ${mmss(r.sec)} · ${mmss(r.sec/num(r.km))}/km</div></span><button class="btn sm" data-a="sumrun" data-id="${esc(r.id)}">View</button></li>`).join('')+'</ul>':'<div class="empty">No activities yet. Start with a 20-minute walk.</div>'}</div>`}
 function cardioPRs(){const rs=Object.values(S.runs).filter(r=>(r.type||'run')==='run'&&num(r.km)>0);
  const best=d=>{const c=rs.filter(r=>num(r.km)>=d).map(r=>r.best&&r.best[d]?r.best[d]:r.sec/num(r.km)*d);return c.length?mmss(Math.min(...c)):'–'};
  const longest=Object.values(S.runs).reduce((m,r)=>Math.max(m,num(r.km)),0);
@@ -767,8 +769,9 @@ function renderMore(){const st=ST(),P=S.profile,T=tgt(today()),u=U();
  <label class="row" style="margin-top:20px"><input type="checkbox" id="sSound" ${st.sound!==false?'checked':''}> Timer sound</label></div>
  <p class="mute tiny">With automatic targets on, the calorie number sets your base and carbs and fat are calculated for you.</p>
  <button class="btn pri block" style="margin-top:10px" data-a="savesettings">Save</button></div>
- <div class="card"><div class="hd"><h3>Your plan</h3><span class="mute small">${esc(TEMPLATES[(st.plan||{}).tpl]?.name||'Custom')}</span></div>
+ <div class="card"><div class="hd"><h3>Your plan</h3><span class="mute small">${esc(tplName((st.plan||{}).tpl))}</span></div>
  <ul class="list">${ORDER.map(k=>{const d=planDay(k);return `<li><span class="nm"><b>${DAYNAME[k]}</b> · ${d?esc(d.name):'<span class="mute">Rest</span>'}</span>${d?`<button class="btn sm" data-a="editday" data-d="${k}">Edit</button>`:''}</li>`}).join('')}</ul>
+ <button class="btn block" style="margin-top:8px" data-a="splitpick">Change split or build your own</button>
  <button class="btn block" style="margin-top:8px" data-a="moveday">Move a workout to another day</button>
  <button class="btn block" style="margin-top:8px" data-a="redo">Redo setup (new plan and targets)</button></div>
  <div class="card"><div class="hd"><h3>AI food logging (optional)</h3></div><p class="mute small" style="margin-top:0">Describe a meal, photograph your plate, or scan a nutrition label. Uses your own Anthropic API key from console.anthropic.com, about 1–2 cents per photo. The key stays on this phone and is not included in backups.</p>
@@ -782,7 +785,7 @@ function renderMore(){const st=ST(),P=S.profile,T=tgt(today()),u=U();
  $('impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;importText(await f.text());e.target.value=''}}
 function editDay(k){const d=planDay(k);
  sheet('Edit '+d.name,`<label class="f">Name<input id="edN" value="${esc(d.name)}"></label><label class="f" style="margin-top:8px">Focus<input id="edF" value="${esc(d.focus||'')}"></label>
- <ul class="list" style="margin-top:10px">${d.ex.map((e,i)=>`<li><span class="nm">${esc(EX[e.id]?.n||e.id)}</span><input style="width:52px;min-height:36px;padding:4px;text-align:center" type="number" data-ed="s" data-i="${i}" value="${e.s}" aria-label="Sets"><input style="width:74px;min-height:36px;padding:4px;text-align:center" data-ed="r" data-i="${i}" value="${esc(e.r)}" aria-label="Reps"><button class="btn sm quiet" data-a="edrm" data-d="${k}" data-i="${i}" aria-label="Remove">${ic('x')}</button></li>`).join('')}</ul>
+ <ul class="list" style="margin-top:10px">${d.ex.map((e,i)=>`<li><span class="nm">${esc(EX[e.id]?.n||e.n||e.id)}</span><input style="width:52px;min-height:36px;padding:4px;text-align:center" type="number" data-ed="s" data-i="${i}" value="${e.s}" aria-label="Sets"><input style="width:74px;min-height:36px;padding:4px;text-align:center" data-ed="r" data-i="${i}" value="${esc(e.r)}" aria-label="Reps"><button class="btn sm quiet" data-a="edrm" data-d="${k}" data-i="${i}" aria-label="Remove">${ic('x')}</button></li>`).join('')}</ul>
  <div class="row" style="margin-top:8px"><select id="edAdd" class="grow" style="width:auto">${Object.values(EX).filter(x=>S.profile.equip!=='db'||x.eq!=='gym').sort((a,b)=>a.m<b.m?-1:1).map(x=>`<option value="${x.id}">${esc(x.m)}: ${esc(x.n)}</option>`).join('')}</select><button class="btn" data-a="edadd" data-d="${k}">Add</button></div>
  <button class="btn pri block" style="margin-top:12px" data-a="edsave" data-d="${k}">Save</button><p class="mute tiny">Changes apply to workouts you have not started yet.</p>`)}
 function edCollect(k){const d=planDay(k);d.name=$('edN').value.trim()||d.name;d.focus=$('edF').value.trim();document.querySelectorAll('[data-ed]').forEach(inp=>{const e=d.ex[+inp.dataset.i];if(!e)return;if(inp.dataset.ed==='s')e.s=clamp(num(inp.value)||1,1,10);else e.r=inp.value.trim()})}
@@ -839,6 +842,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  obset:()=>{obCollect();ob.p[b.dataset.f]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;if(b.dataset.f==='unit'&&ob.p.weight){ob.p.weight=r1(b.dataset.v==='kg'?ob.p.weight/2.2046:ob.p.weight*2.2046)}renderOnboarding()},
  obback:()=>{obCollect();ob.step--;renderOnboarding();scrollTo(0,0)},
  obnext:()=>{obCollect();const p=ob.p;if(ob.step===1&&(!p.age||!p.weight||!p.heightCm||p.age<13||p.age>100)){$('obErr').textContent='Please fill in age, weight and height.';$('obErr').style.color='var(--red2)';return}
+  if(ob.step===4&&p.days==='custom'&&!(p.custom&&Object.values(p.custom.days||{}).some(d=>d.ex.length))){openSplit('ob');return}
   if(ob.step===6){obFinish();return}ob.step++;renderOnboarding();scrollTo(0,0)},
  obimport:()=>sheet('Restore a backup',`<label class="btn block pri">Choose backup file<input type="file" accept=".json,application/json,text/plain" id="obFile" hidden></label><p class="mute small" style="margin-top:12px">Or paste backup text (Training log backups work too):</p><textarea id="impTxt"></textarea><button class="btn block" style="margin-top:6px" data-a="imppaste">Restore</button>`,()=>{$('obFile').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text())}}),
  gotoday:()=>{wDate=today();wDay=DAYKEYS[new Date().getDay()]},
@@ -897,7 +901,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  settheme:()=>{ST().theme=b.dataset.t;save();applyTheme();renderMore()},
  setaccent:()=>{ST().accent=b.dataset.t;save();applyTheme();renderMore()},
  saveai:()=>{ST().aiKey=$('sAi').value.trim();save();aiClient=null;toast(ST().aiKey?'Key saved':'Key removed')},
- learn:()=>sheet(LEARN[i][0],`<div class="art">${LEARN[i][1]}</div>`),
+ learn:()=>sheet(LEARN[i][0],`<div class="art">${LEARN[i][1]}</div>${srcHTML(LEARN_SRC[i])}`),
+ tipsrc:()=>{const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];sheet('Tip of the day',`<p class="art">${esc(tip[0])}</p>${srcHTML(tip[1])}`)},
  savesettings:()=>{const st=ST(),auto=$('sAuto').checked,k=num($('sK').value);
   if(auto){if(k&&k!==tgt(today()).k){st.base=k;st.ramp=null}}else{st.k=k||st.k;st.c=num($('sC').value);st.f=num($('sF').value)}
   st.auto=auto;st.p=num($('sP').value)||st.p;st.goal=num($('sGoal').value)||'';st.start=$('sStart').value||st.start;st.water=num($('sWater').value)||8;st.rest={c:num($('sRc').value)||150,i:num($('sRi').value)||75};st.sound=$('sSound').checked;save();toast('Saved');renderMore()},

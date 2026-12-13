@@ -339,7 +339,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -427,7 +427,7 @@ function runPlanCard(){const rp=ST().runplan;if(!rp)return `<div class="card"><d
  const desc=s=>{const r=s.filter(x=>x[0]==='run'),t=s.reduce((a,x)=>a+x[1],0);return r.length>1?`${r.length} × ${mmss(r[0][1])} run${s.find(x=>x[0]==='walk')?', '+mmss(s.find(x=>x[0]==='walk')[1])+' walks':''}`:`${mmss(r[0][1])} run`};
  return `<div class="card"><div class="hd"><h3>${esc(P.name)}</h3><span class="mute small">${n}/${total}</span></div><div class="bar"><i style="width:${n/total*100}%"></i></div>
  ${next?`<p style="margin:12px 0 4px"><b>Week ${next[0]+1}, run ${next[1]+1}</b></p><p class="mute small" style="margin:0 0 10px">5 min walk, ${desc(P.weeks[next[0]])}, 5 min walk. About ${Math.round(rpSession(P.weeks[next[0]]).reduce((a,x)=>a+x[1],0)/60)} min.</p>
- <button class="btn pri block" data-a="rpgo" data-w="${next[0]}" data-d="${next[1]}">${ic('play')} Start with voice coach</button>`:'<p>Plan complete. Amazing work.</p>'}
+ <button class="btn pri block" data-a="rpgo" data-w="${next[0]}" data-d="${next[1]}">${ic('play')} Start with voice coach</button>`:'<p>Plan complete. You finished every session.</p>'}
  <div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn sm quiet" data-a="rpdone" ${next?`data-w="${next[0]}" data-d="${next[1]}"`:'disabled'}>Mark done without timer</button><button class="btn sm quiet" data-a="rpquit">End plan</button></div>
  <p class="mute tiny" style="margin:8px 0 0">Repeat a week if it felt too hard. Tip: start GPS tracking too to log distance.</p></div>`}
 
@@ -478,7 +478,7 @@ function weekReport(mon){const sun=addDays(mon,6),prevMon=addDays(mon,-7),inW=(d
  if(pHit<4)tips.push(`Protein target hit on ${pHit} days. Add one high-protein snack a day (Greek yogurt, a shake, eggs).`);
  if(logged.length<5)tips.push(`Food logged on ${logged.length} days. Even rough logs keep your weekly targets accurate.`);
  if(cal<.6&&avgK)tips.push(`Average ${fmt(avgK)} kcal vs your ${fmt(T.k)} target. Aim to land within about 10%.`);
- if(!tips.length)tips.push('A strong week. Keep the same routine and nudge one lift up.');
+ if(!tips.length)tips.push('Good week. Keep the same routine and try to add a rep or a little weight on one lift.');
  return{mon,sun,sess,planned,vol,pvol,logged,avgK,T,pHit,dW,km,g:{overall:grade(overall),train:grade(train),food:grade(food),cal:grade(cal),weight:dW==null?'–':grade(wScore)},tips}}
 function reportHTML(R){const u=U();return `<div class="rc-top"><div class="rc-grade">${R.g.overall}</div><div><b>Week of ${esc(nice(R.mon))}</b><div class="mute small">Your overall grade</div></div></div>
  <div class="rc-grid">${[['Training',R.g.train,`${R.sess.length}/${R.planned} workouts · ${fmt(R.vol)} ${u}${R.pvol?` (${R.vol>=R.pvol?'+':''}${Math.round((R.vol-R.pvol)/R.pvol*100)}%)`:''}`],['Food logging',R.g.food,`${R.logged.length}/7 days · protein hit ${R.pHit} days`],['Calories',R.g.cal,R.avgK?`${fmt(R.avgK)} avg vs ${fmt(R.T.k)}`:'No food logged'],['Weight trend',R.g.weight,R.dW==null?'Weigh in more often':`${R.dW>0?'+':''}${r1(R.dW)} ${u} (7-day average)`]].map(([n,g,s])=>`<div class="rc-row"><span class="rc-g">${g}</span><span><b>${n}</b><div class="mute small">${s}</div></span></div>`).join('')}</div>
@@ -503,7 +503,7 @@ function XC(b){const i=+b.dataset.i;return{
  tplload:()=>{const t=(ST().tpls||[])[i];if(!t)return;if(cur.ex.some(e=>e.sets.some(s=>s.d))&&!b.dataset.c){b.dataset.c=1;b.textContent='Replace?';return}
   cur.name=t.name;cur.ex=t.ex.map(e=>({n:e.n,t:e.t,c:e.c,alt:e.alt,sets:Array.from({length:e.s||3},()=>({w:'',r:'',d:0}))}));persist();closeSheet();renderTrain(1);toast('Loaded '+esc(t.name))},
  tpldel:()=>{ST().tpls.splice(i,1);save();tplSheet()},
- progsave:()=>promptName('Name this program',TEMPLATES[(ST().plan||{}).tpl]?.name||'My program',n=>{const P=ST().programs||(ST().programs=[]);P.push({name:n,plan:JSON.parse(JSON.stringify(ST().plan))});save();toast('Program saved');tplSheet()}),
+ progsave:()=>promptName('Name this program',tplName((ST().plan||{}).tpl),n=>{const P=ST().programs||(ST().programs=[]);P.push({name:n,plan:JSON.parse(JSON.stringify(ST().plan))});save();toast('Program saved');tplSheet()}),
  progload:()=>{const p=(ST().programs||[])[i];if(!p)return;if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap to confirm';return}ST().plan=JSON.parse(JSON.stringify(p.plan));save();closeSheet();renderTrain();toast('Now using '+esc(p.name))},
  progdel:()=>{ST().programs.splice(i,1);save();tplSheet()},
  pnok:()=>{const v=$('pnIn').value.trim();if(!v)return;const cb=promptName.cb;promptName.cb=null;cb&&cb(v)},
@@ -525,7 +525,7 @@ function XC(b){const i=+b.dataset.i;return{
  groclear:()=>{ST().groceryGot={};save();groceryList()},
  fastgoal:()=>{ST().fastGoal=+b.dataset.v;save();renderFood()},faststart:()=>{ST().fast={start:Date.now(),goal:ST().fastGoal||16};save();renderFood();toast('Fast started')},
  fastend:()=>{const f=ST().fast;if(!f)return;const id=uid();S.fasts[id]={id,start:f.start,end:Date.now(),goal:f.goal};delete ST().fast;save();renderFood();toast('Fast ended: '+r1((Date.now()-f.start)/36e5)+' hours');checkBadges()},
- fastinfo:()=>sheet('About fasting',`<p class="art">Intermittent fasting means eating within a set window, like 8 hours, and not eating for the rest of the day. Studies comparing it with ordinary calorie cutting find similar weight loss when calories are matched. It helps some people because it simplifies eating, not because the hours themselves burn fat.</p><p class="art"><b>Skip fasting</b> if you are pregnant or breastfeeding, have diabetes or take blood sugar medication, have a history of disordered eating, or are under 18, unless your doctor says it is fine.</p><p class="mute small">Sources: Mayo Clinic; NIH National Institute on Aging; Lowe et al., JAMA Internal Medicine 2020.</p>`),
+ fastinfo:()=>sheet('About fasting',`<p class="art">Intermittent fasting means eating within a set window, like 8 hours, and not eating for the rest of the day. In trials that compare it with eating at any time, weight loss is about the same once calories are similar. Some people like it because it makes eating simpler. The hours themselves do not burn extra fat.</p><p class="art"><b>Skip fasting</b> if you are pregnant or breastfeeding, have diabetes or take blood sugar medication, have a history of disordered eating, or are under 18, unless your doctor says it is fine.</p>${srcHTML(['lowe'])}`),
  report:()=>reportSheet(1),rcweek:()=>reportSheet(i)}}
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.gro!=null){const g=ST().groceryGot||(ST().groceryGot={});g[t.dataset.gro]=t.checked;save();t.closest('label').querySelector('.nm').classList.toggle('mute',t.checked)}});
 
@@ -543,3 +543,108 @@ async function enableNotify(on){if(!on){ST().notify=false;save();return true}
  if(!('Notification' in window)){toast(navigator.standalone===false||!matchMedia('(display-mode: standalone)').matches?'Add Recomp to your Home Screen first, then turn this on.':'Notifications are not supported here.',4000);return false}
  const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(p!=='granted'){toast('Notifications are blocked. Allow them in your phone settings for Recomp.',4000);return false}
  ST().notify=true;save();notify('Notifications are on','You will get a ping when your rest is over.','test');return true}
+
+/* ---------- error log and "Report a problem" (stays on device; nothing is sent anywhere) ---------- */
+const ERRK='recomp.errors';
+function logErr(e,where){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');const msg=String(e&&(e.message||e.reason&&e.reason.message||e.reason)||e).slice(0,300);
+ const st=String(e&&(e.stack||e.error&&e.error.stack||e.reason&&e.reason.stack)||'').split('\n').slice(0,4).join(' | ').replace(/https?:\/\/[^\s)]+\//g,'').slice(0,400);
+ if(L.length&&L[L.length-1].m===msg){L[L.length-1].n=(L[L.length-1].n||1)+1;L[L.length-1].t=Date.now()}else L.push({t:Date.now(),m:msg,s:st,v:typeof VERSION!=='undefined'?VERSION:'',w:where||(typeof view!=='undefined'?view:'')});
+ localStorage.setItem(ERRK,JSON.stringify(L.slice(-40)))}catch(x){}}
+window.addEventListener('error',e=>{if(e.filename&&!/\/(js\/|index|sw)/.test(e.filename)&&!e.error)return;logErr(e.error||e)});
+window.addEventListener('unhandledrejection',e=>logErr(e.reason||e));
+function reportText(note){const L=JSON.parse(localStorage.getItem(ERRK)||'[]');
+ return `Recomp problem report\nVersion: ${VERSION}\nDevice: ${navigator.userAgent}\nInstalled: ${matchMedia('(display-mode: standalone)').matches||navigator.standalone?'yes':'no'}\nScreen: ${innerWidth}x${innerHeight}\n\nWhat happened:\n${note||'(not filled in)'}\n\nRecent errors (${L.length}):\n${L.slice(-15).map(x=>`${new Date(x.t).toISOString()} [v${x.v} ${x.w}] ${x.m}${x.n>1?' ×'+x.n:''}\n   ${x.s}`).join('\n')||'none'}\n\n(No workouts, food, weights, photos or names are included.)`}
+function reportSheet2(){const L=JSON.parse(localStorage.getItem(ERRK)||'[]');
+ sheet('Report a problem',`<p class="mute small" style="margin-top:0">The app keeps a private log of errors on this phone. ${L.length?`It has caught <b>${L.length}</b> recently.`:'It has not caught any errors.'} Your report includes the app version, your device type and that log. It never includes your workouts, food, weight, photos or name.</p>
+ <textarea id="rpNote" rows="4" placeholder="What were you doing, and what went wrong?"></textarea>
+ <div class="grid2" style="margin-top:10px"><button class="btn" data-a="rpcopy">Copy report</button><button class="btn pri" data-a="rpshare">Share report</button></div>
+ <details style="margin-top:12px"><summary class="mute small">See exactly what is shared</summary><pre class="rpre" id="rpPre"></pre></details>
+ ${L.length?'<button class="btn sm quiet block" style="margin-top:8px" data-a="rpclear">Clear the error log</button>':''}`,()=>{const up=()=>$('rpPre').textContent=reportText($('rpNote').value.trim());$('rpNote').oninput=up;up()})}
+AFTER.renderMore2=()=>{};
+(function(){const o=AFTER.renderMore;AFTER.renderMore=(...a)=>{o&&o(...a);const bk=[...document.querySelectorAll('#v-more .card')].find(c=>c.querySelector('h3')?.textContent==='Backup and data');
+ if(bk)bk.insertAdjacentHTML('afterend',`<div class="card"><div class="hd"><h3>Help</h3></div><button class="btn block" data-a="report2">${ic('bug')} Report a problem</button><p class="mute tiny" style="margin:8px 0 0">Every tip and number in the app links to its source. Look for "Source" or "Sources" under tips and in Learn.</p></div>`)}})();
+function XD(b){return{report2:reportSheet2,
+ rpcopy:async()=>{try{await navigator.clipboard.writeText(reportText($('rpNote').value.trim()));toast('Report copied')}catch(e){toast('Could not copy on this device')}},
+ rpshare:async()=>{const t=reportText($('rpNote').value.trim());try{if(navigator.share)await navigator.share({title:'Recomp problem report',text:t});else{await navigator.clipboard.writeText(t);toast('Report copied')}}catch(e){}},
+ rpclear:()=>{localStorage.removeItem(ERRK);closeSheet();toast('Error log cleared')}}}
+
+/* ================= split builder ================= */
+let SB=null;
+const SB_FULL={mon:'Monday',tue:'Tuesday',wed:'Wednesday',thu:'Thursday',fri:'Friday',sat:'Saturday',sun:'Sunday'};
+const SB_NAMES=['Push','Pull','Legs','Upper','Lower','Full body','Chest','Back','Shoulders','Arms','Chest and back','Glutes and hamstrings'];
+const SB_KEYS=[[/full/i,['Quads','Chest','Back','Hamstrings','Shoulders','Abs']],[/upper/i,['Chest','Back','Shoulders','Back','Biceps','Triceps']],[/lower|leg/i,['Quads','Hamstrings','Glutes','Quads','Calves','Abs']],
+ [/push/i,['Chest','Chest','Shoulders','Shoulders','Triceps','Triceps']],[/pull/i,['Back','Back','Back','Shoulders','Biceps','Biceps']],[/chest/i,['Chest','Chest','Chest']],[/back/i,['Back','Back','Back']],
+ [/shoulder|delt/i,['Shoulders','Shoulders','Shoulders']],[/arm/i,['Biceps','Triceps','Biceps','Triceps']],[/bicep/i,['Biceps','Biceps']],[/tricep/i,['Triceps','Triceps']],[/glute/i,['Glutes','Glutes']],[/ham/i,['Hamstrings','Hamstrings']],
+ [/quad/i,['Quads','Quads']],[/calf|calves/i,['Calves']],[/abs|core/i,['Abs','Abs']]];
+const sbEquip=()=>SB&&SB.target==='ob'?ob.p.equip:(S.profile&&S.profile.equip)||'gym';
+const sbOK=e=>sbEquip()!=='db'||e.eq!=='gym';
+const sbDef=e=>({id:e.id,s:3,r:e.t==='C'?'6–10':'10–15'});
+function splitSummary(c){const d=ORDER.filter(k=>c.days&&c.days[k]);return d.length+' days: '+d.map(k=>c.days[k].name).join(', ')}
+function openSplit(target){
+ const src=target==='ob'?(ob.p.custom&&ob.p.custom.days):(ST().plan&&ST().plan.days);
+ SB={target,days:src?JSON.parse(JSON.stringify(src)):{}};
+ if(!Object.keys(SB.days).length)['mon','wed','fri'].forEach((k,i)=>SB.days[k]={name:'Day '+(i+1),focus:'',ex:[]});
+ renderSplit()}
+function sbCollect(){if(!SB)return;document.querySelectorAll('[data-sbn]').forEach(i=>{const d=SB.days[i.dataset.sbn];if(d)d.name=i.value.trim()||d.name});
+ document.querySelectorAll('[data-sbs],[data-sbr]').forEach(i=>{const d=SB.days[i.dataset.d],e=d&&d.ex[+i.dataset.i];if(!e)return;if(i.dataset.sbs!=null)e.s=clamp(Math.round(num(i.value))||1,1,10);else e.r=i.value.trim()||e.r})}
+function sbVolume(){const v={};for(const d of Object.values(SB.days))for(const e of d.ex){const m=EX[e.id]?EX[e.id].m:muscleOf(e.n||'');v[m]=(v[m]||0)+(+e.s||0)}return v}
+function renderSplit(){const D=SB.days,on=ORDER.filter(k=>D[k]),v=sbVolume();
+ const exName=e=>EX[e.id]?EX[e.id].n:e.n;
+ const vol=['Chest','Back','Shoulders','Biceps','Triceps','Quads','Hamstrings','Glutes','Calves','Abs'].map(m=>{const n=v[m]||0;return `<span class="chip ${n>=10&&n<=20?'on':''}" title="${n} sets">${m} <b>${n}</b></span>`}).join('');
+ sheet('Build my own split',`<p class="mute small" style="margin-top:0">Choose your training days, name each one, then add exercises. You can change all of it later in Settings.</p>
+ <div class="f" style="font-size:13px;color:var(--mute);font-weight:600;margin:6px 0">Training days</div>
+ <div class="sbdays">${ORDER.map(k=>`<button class="chip ${D[k]?'on':''}" data-a="sbday" data-d="${k}">${DAYNAME[k].slice(0,3)}</button>`).join('')}</div>
+ <p class="mute tiny">${on.length} training day${on.length===1?'':'s'}.${on.length>=7?' Try to keep at least one full rest day a week.':on.length<2?' Two or more days a week works better for most people.':''}</p>
+ ${on.map(k=>{const d=D[k];return `<div class="card sbcard"><div class="hd"><h3>${SB_FULL[k]}</h3><span class="mute small">${d.ex.length} exercise${d.ex.length===1?'':'s'}</span></div>
+  <input data-sbn="${k}" value="${esc(d.name)}" aria-label="Name for ${DAYNAME[k]}" placeholder="Name this day">
+  <div class="sbnames">${SB_NAMES.map(n=>`<button class="chip sm" data-a="sbname" data-d="${k}" data-n="${esc(n)}">${n}</button>`).join('')}</div>
+  ${d.ex.length?`<ul class="list sblist">${d.ex.map((e,i)=>`<li><span class="nm">${esc(exName(e))}${!EX[e.id]?' <span class="mute tiny">custom</span>':''}</span>
+   <label class="sbn"><input type="number" inputmode="numeric" data-sbs data-d="${k}" data-i="${i}" value="${e.s}" aria-label="Sets"><span>sets</span></label>
+   <label class="sbn"><input data-sbr data-d="${k}" data-i="${i}" value="${esc(e.r)}" aria-label="Reps"><span>reps</span></label>
+   <button class="btn sm quiet" data-a="sbup" data-d="${k}" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}><span style="display:inline-flex;transform:rotate(-90deg)">${ic('chev')}</span></button>
+   <button class="btn sm quiet" data-a="sbrm" data-d="${k}" data-i="${i}" aria-label="Remove">${ic('x')}</button></li>`).join('')}</ul>`:'<p class="mute small">No exercises yet. Add your own, or tap Suggest to fill this day based on its name.</p>'}
+  <div class="grid2" style="margin-top:8px"><button class="btn" data-a="sbadd" data-d="${k}">Add exercise</button><button class="btn" data-a="sbfill" data-d="${k}">Suggest</button></div></div>`}).join('')}
+ <div class="card"><div class="hd"><h3>Sets per muscle each week</h3></div><div class="sbvol">${vol}</div>
+  <p class="mute small">About 10 to 20 hard sets per muscle a week is a good target for growth. Highlighted muscles are in that range. If you are new, fewer sets still work well.</p>${srcHTML(['schoenfeld17'])}</div>
+ <details class="card"><summary><b>Tips for building a split</b></summary><ul class="tips">
+  <li>Put the big lifts (squats, presses, rows, deadlift variations) first in the session while you are fresh.</li>
+  <li>4 to 7 exercises per session is plenty. More than that and the last ones usually get sloppy.</li>
+  <li>Hitting each muscle twice a week makes it easier to get enough weekly sets than once a week.</li>
+  <li>Give a muscle about 48 hours before training it hard again.</li>
+  <li>Use 6 to 10 reps for big lifts and 10 to 15 for smaller ones. Stop each set with 1 to 3 good reps left.</li></ul>${srcHTML(['freq','freq19','acsm','refalo'])}</details>
+ <button class="btn pri block" style="margin-top:4px" data-a="sbsave">Save split</button>`)}
+function sbPicker(k,q,m){SB.pick=k;const L=Object.values(EX).filter(sbOK).filter(e=>(!m||e.m===m)&&(!q||e.n.toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>a.m===b.m?(a.t===b.t?0:a.t==='C'?-1:1):a.m<b.m?-1:1);
+ const MS=['Chest','Back','Shoulders','Biceps','Triceps','Quads','Hamstrings','Glutes','Calves','Abs'];
+ sheet('Add to '+(SB.days[k].name||DAYNAME[k]),`<input id="sbQ" placeholder="Search exercises" value="${esc(q||'')}" autocomplete="off">
+ <div class="sbnames" style="margin-top:8px"><button class="chip sm ${!m?'on':''}" data-a="sbpm" data-m="">All</button>${MS.map(x=>`<button class="chip sm ${m===x?'on':''}" data-a="sbpm" data-m="${x}">${x}</button>`).join('')}</div>
+ <ul class="list" style="margin-top:8px">${L.map(e=>`<li><span class="nm">${esc(e.n)}<div class="sub">${esc(e.m)} · ${e.t==='C'?'big lift':'isolation'}</div></span><button class="btn sm" data-a="sbpick" data-id="${e.id}">Add</button></li>`).join('')||'<li class="mute">No match.</li>'}</ul>
+ <div class="card" style="margin-top:10px"><div class="hd"><h3>Not in the list?</h3></div><div class="row"><input id="sbCus" class="grow" style="width:auto" placeholder="Exercise name"><button class="btn" data-a="sbcus">Add</button></div></div>
+ <button class="btn block" style="margin-top:8px" data-a="sbback">Back to my split</button>`,()=>{const i=$('sbQ');let t;i.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{sbPicker(k,i.value,SB.pm);const j=$('sbQ');j.focus();j.setSelectionRange(j.value.length,j.value.length)},250)}});SB.pm=m}
+function sbFill(k){const d=SB.days[k],nm=d.name||'';let ms=[];for(const [re,m] of SB_KEYS)if(re.test(nm)){ms=m;break}
+ if(!ms.length){toast('Name the day first, for example "Push" or "Chest and back"');return}
+ if(/chest/i.test(nm)&&/back/i.test(nm))ms=['Chest','Back','Chest','Back','Chest','Back'];
+ const used=new Set(d.ex.map(e=>e.id)),cnt={};
+ for(const m of ms){if(d.ex.length>=7)break;const opts=Object.values(EX).filter(e=>e.m===m&&sbOK(e)&&!used.has(e.id)).sort((a,b)=>(a.t==='C'?0:1)-(b.t==='C'?0:1));
+  const pick=(cnt[m]?opts.find(e=>e.t!=='C'):null)||opts[0];cnt[m]=(cnt[m]||0)+1;if(pick){d.ex.push(sbDef(pick));used.add(pick.id)}}
+ renderSplit()}
+function sbSave(){sbCollect();const D={};for(const k of ORDER)if(SB.days[k]&&SB.days[k].ex.length)D[k]={name:SB.days[k].name||DAYNAME[k],focus:SB.days[k].focus||'',fin:SB.days[k].fin||'',ex:SB.days[k].ex};
+ if(!Object.keys(D).length){toast('Add at least one exercise to a day');return}
+ if(SB.target==='ob'){ob.p.days='custom';ob.p.custom={days:D};SB=null;closeSheet();renderOnboarding();return}
+ ST().plan={tpl:'custom',equip:(ST().plan||{}).equip||S.profile.equip,days:D};save();SB=null;closeSheet();renderMore();toast('Split saved')}
+function splitPickSheet(){const curT=(ST().plan||{}).tpl;
+ sheet('Change split',`<p class="mute small" style="margin-top:0">Pick a ready-made split or build your own. Your logged workouts stay as they are.</p>
+ ${TPL_ORDER.map(k=>`<button class="choice ${curT==k?'on':''}" data-a="sbpreset" data-k="${k}"><b>${esc(TEMPLATES[k].name)}</b><span>${esc(TEMPLATES[k].why)}</span></button>`).join('')}
+ <button class="choice ${curT==='custom'?'on':''}" data-a="sbmine"><b>Build my own split</b><span>${curT==='custom'?'Edit your current split.':'Start from your current plan and change anything.'}</span></button>`)}
+function XE(b){const k=b.dataset.d,i=+b.dataset.i;return{
+ splitob:()=>{obCollect&&obCollect();openSplit('ob')},splitpick:splitPickSheet,sbmine:()=>openSplit('plan'),
+ sbpreset:()=>{const t=isNaN(+b.dataset.k)?b.dataset.k:+b.dataset.k;if(!b.dataset.c){b.dataset.c=1;b.querySelector('b').textContent='Tap again to switch to '+TEMPLATES[t].name;return}
+  ST().plan=buildPlan(t,(ST().plan||{}).equip||S.profile.equip);save();closeSheet();renderMore();toast('Split changed')},
+ sbday:()=>{sbCollect();if(SB.days[k])delete SB.days[k];else SB.days[k]={name:'',focus:'',ex:[]};renderSplit()},
+ sbname:()=>{sbCollect();SB.days[k].name=b.dataset.n;renderSplit()},
+ sbrm:()=>{sbCollect();SB.days[k].ex.splice(i,1);renderSplit()},
+ sbup:()=>{sbCollect();const a=SB.days[k].ex;if(i>0)[a[i-1],a[i]]=[a[i],a[i-1]];renderSplit()},
+ sbadd:()=>{sbCollect();sbPicker(k,'','')},sbfill:()=>{sbCollect();sbFill(k)},
+ sbpm:()=>sbPicker(SB.pick,$('sbQ').value,b.dataset.m),
+ sbpick:()=>{const e=EX[b.dataset.id];SB.days[SB.pick].ex.push(sbDef(e));toast('Added '+e.n)},
+ sbcus:()=>{const n=$('sbCus').value.trim();if(!n)return;SB.days[SB.pick].ex.push({id:null,n,s:3,r:'8–12'});renderSplit()},
+ sbback:renderSplit,sbsave:sbSave}}
