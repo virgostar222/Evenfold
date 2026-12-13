@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.8.0';
+const VERSION='1.9.0';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -207,7 +207,10 @@ let view='today';
 function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:(S.settings&&S.settings.home&&VIEWS.includes(S.settings.home)?S.settings.home:'today');
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
  document.querySelectorAll('.tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
- render();scrollTo(0,0)}
+ render();scrollTo(0,0);motionEnter()}
+/* entrance motion: only when a screen opens, so re-renders stay calm */
+function motionEnter(){const v=$('v-'+view);if(!v)return;v.classList.remove('enter');void v.offsetWidth;
+ v.querySelectorAll('.card').forEach((c,i)=>c.style.setProperty('--i',Math.min(i,7)));v.classList.add('enter');clearTimeout(motionEnter.t);motionEnter.t=setTimeout(()=>v.classList.remove('enter'),900)}
 function render(){$('tabbar').style.display=S.profile?'':'none';if(!S.profile){renderOnboarding();return}
  $('ob').style.display='none';$('main').style.display='';
  ({today:renderToday,train:renderTrain,cardio:renderCardio,food:renderFood,progress:renderProgress,more:renderMore,profile:()=>renderProfile()})[view]()}
@@ -326,8 +329,8 @@ function splitRing(l,r,center,sub){const R=54,g=7,pt=a=>[(66+R*Math.cos(a*Math.P
  const lp=`M${ax} ${ay} A${R} ${R} 0 0 0 ${bx} ${by}`,rp=`M${cx} ${cy} A${R} ${R} 0 0 1 ${dx} ${dy}`;
  return `<div class="ringwrap split"><svg viewBox="0 0 132 132" role="img" aria-label="Training ${Math.round(l*100)} percent, food ${Math.round(r*100)} percent">
   <path d="${lp}" fill="none" stroke="var(--card2)" stroke-width="12"/><path d="${rp}" fill="none" stroke="var(--card2)" stroke-width="12"/>
-  <path d="${lp}" fill="none" stroke="var(--red)" stroke-width="12" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-clamp(l,0,1))}"/>
-  <path d="${rp}" fill="none" stroke="var(--red)" stroke-width="12" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-clamp(r,0,1))}"/></svg>
+  <path class="rg" style="--L:${L}" d="${lp}" fill="none" stroke="var(--red)" stroke-width="12" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-clamp(l,0,1))}"/>
+  <path class="rg" style="--L:${L}" d="${rp}" fill="none" stroke="var(--red)" stroke-width="12" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-clamp(r,0,1))}"/></svg>
   <div class="c"><b>${center}</b><span>${sub}</span></div></div>`}
 function heroHTML({t,pd,w,ph,sess,sets,T,tt}){
  const planned=pd?pd.ex.reduce((a,e)=>a+ph.sets(e.s),0):0,steps=num(dayRec(t).steps),run=Object.values(S.runs).some(r=>r.date===t);
@@ -356,7 +359,7 @@ function nextUpHTML(t,T,tt,pd,sess){const L=w1Items();
  if(!msg)return'';
  return `<div class="card nextup"><div class="row between"><div><div class="mute small">NEXT UP</div><b>${msg}</b></div>${lbl&&href?`<a class="btn sm" href="${href}">${lbl}</a>`:''}</div></div>`}
 function ring(v,goal,label,center){const R=56,C=2*Math.PI*R,pct=goal?clamp(v/goal,0,1):0,over=v>goal*1.05;
- return `<div class="ringwrap"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--card2)" stroke-width="12"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="${over?'var(--warn)':'var(--red)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><div class="c"><b>${fmt(Math.abs(center))}</b><span>${center<0?'kcal over':label}</span></div></div>`}
+ return `<div class="ringwrap"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--card2)" stroke-width="12"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="${over?'var(--warn)':'var(--red)'}" stroke-width="12" stroke-linecap="round" class="rg" style="--L:${C}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><div class="c"><b>${fmt(Math.abs(center))}</b><span>${center<0?'kcal over':label}</span></div></div>`}
 function macroBars(t,T,d){const ct=T.c;return [['Protein',t.p,T.p,'ok'],['Carbs',t.c,ct,''],['Fat',t.f,T.f,'']].map(([n,v,g,c])=>`<div class="mac"><div class="row between"><b>${n}</b><span class="mute">${fmt(v)} / ${fmt(g)} g</span></div><div class="bar"><i class="${v>g*1.1?'over':c}" style="width:${Math.min(100,g?v/g*100:0)}%"></i></div></div>`).join('')}
 function streakWeeks(){ // consecutive weeks (ending this or last week) with >= planned training days or >=2 sessions
  const need=Math.max(2,Math.min(Object.keys((ST().plan||{}).days||{}).length,3));let n=0,m=monOf(today());

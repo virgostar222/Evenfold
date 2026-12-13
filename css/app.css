@@ -430,3 +430,37 @@ details.wpast summary::after{content:'';width:8px;height:8px;border-right:2px so
 .mmap text{fill:var(--mute);font:600 7px var(--display,sans-serif);letter-spacing:.04em}
 .mmleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:6px;font-size:13px;color:var(--mute)}
 .mmleg span{display:inline-flex;align-items:center;gap:6px}.mmleg i{width:10px;height:10px;border-radius:3px;background:var(--red)}.mmleg i.ms{opacity:.42}
+/* ===== motion (v1.9): transform + opacity only, so it runs at 120 Hz on ProMotion screens ===== */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-sheet:cubic-bezier(.32,.72,0,1);--ease-pop:cubic-bezier(.34,1.56,.64,1)}
+.view.on{animation:viewIn .32s var(--ease-out)}
+@keyframes viewIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+.view.enter .card{animation:cardIn .48s var(--ease-out) both;animation-delay:calc(var(--i,0) * 38ms)}
+@keyframes cardIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.985)}to{opacity:1;transform:none}}
+.view.enter .rg{animation:ringIn 1s var(--ease-out) .12s both}
+@keyframes ringIn{from{stroke-dashoffset:var(--L)}}
+.view.enter .bar i{transform-origin:left center;animation:barIn .8s var(--ease-out) .15s both}
+@keyframes barIn{from{transform:scaleX(0)}}
+.sheet{transition:transform .42s var(--ease-sheet);will-change:transform}
+.scrim{transition:opacity .32s ease}
+.sheet.on #sheetBody>*{animation:sheetIn .4s var(--ease-out) both}
+.sheet.on #sheetBody>*:nth-child(n+3){animation-delay:.05s}
+@keyframes sheetIn{from{opacity:0;transform:translate3d(0,10px,0)}}
+.toast{transition:transform .38s var(--ease-sheet),opacity .25s,visibility 0s .38s}.toast.on{transition:transform .38s var(--ease-sheet),opacity .25s}
+.tabbar a svg{transition:transform .2s var(--ease-out)}
+.tabbar a.on svg{animation:tabPop .42s var(--ease-pop)}
+@keyframes tabPop{0%{transform:scale(.82)}100%{transform:scale(1)}}
+.tabbar a:active svg{transform:scale(.88)}
+.btn:active,.icon-btn:active,.chip:active{transform:scale(.96)}
+a.card,.card[data-a],.list a,.list button,.hlink{transition:transform .16s var(--ease-out)}
+a.card:active,.card[data-a]:active,.list a:active,.list button:active,.hlink:active{transform:scale(.985)}
+.set .ck{transition:transform .15s var(--ease-out),background-color .2s}
+.set .ck:active{transform:scale(.88)}
+.set .ck.pop{animation:ckPop .45s var(--ease-pop)}
+@keyframes ckPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.set.flash{animation:setFlash .6s ease-out}
+@keyframes setFlash{from{box-shadow:inset 0 0 0 2px var(--red)}to{box-shadow:inset 0 0 0 2px transparent}}
+input.sw::after{transition:transform .28s var(--ease-pop)}
+.welcome-art .logo-mark{animation:markIn .9s var(--ease-out) .2s both}
+@keyframes markIn{from{opacity:0;transform:scale(.9) rotate(-8deg)}}
+details[open]>:not(summary){animation:sheetIn .3s var(--ease-out)}
+@media(prefers-reduced-motion:reduce){.view.enter .card,.view.enter .rg,.view.enter .bar i,.sheet.on #sheetBody>*{animation:none!important}}

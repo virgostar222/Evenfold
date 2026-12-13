@@ -758,3 +758,17 @@ function moreOpen(k){moreSec=k;renderMore();scrollTo(0,0)}
  if(!moreSec){top.insertAdjacentHTML('afterend',`<div class="card mmenu"><ul class="list">${MORE_GROUPS.map(([k,n,sub,,icn])=>`<li><button class="mrow" data-a="msec" data-k="${k}"><span class="li-ic">${ic(icn)}</span><span class="nm"><b>${n}</b><div class="sub">${sub}</div></span>${ic('chev')}</button></li>`).join('')}</ul></div>`)}
  else{const g=MORE_GROUPS.find(x=>x[0]===moreSec);let at=top;g[3].forEach(h=>{const c=cards.find(c=>c.querySelector('h3')?.textContent.trim()===h);if(c){at.after(c);at=c}});top.querySelector('h1').textContent=g[1];top.insertAdjacentHTML('afterbegin',`<button class="icon-btn mback" data-a="msec" data-k="" aria-label="Back to settings"><span style="display:inline-flex;transform:rotate(180deg)">${ic('chev')}</span></button>`);foot&&(foot.hidden=true)}}})();
 function XI(b){return{msec:()=>moreOpen(b.dataset.k||null)}}
+
+/* ================= motion =================
+   Everything moves with transform and opacity only, so the phone's compositor
+   runs it at the screen's own refresh rate (60, 90, 120 Hz) without JS timers. */
+// set-done pop: the list re-renders on tap, so mark the fresh button afterwards
+document.addEventListener('click',ev=>{const b=ev.target.closest('#v-train [data-a="done"]');if(!b)return;const i=b.dataset.i,j=b.dataset.j;
+ setTimeout(()=>{const n=document.querySelector(`#v-train .ck[data-i="${i}"][data-j="${j}"]`);const row=n&&n.closest('.set');if(row&&row.classList.contains('done')){n.classList.add('pop');row.classList.add('flash')}},0)});
+// swipe a sheet down to close it
+(function sw(){const sh=document.getElementById('sheet'),sc=document.getElementById('scrim');if(!sh){return addEventListener('DOMContentLoaded',sw)}let y0=0,y=0,t0=0,drag=false;
+ sh.addEventListener('touchstart',e=>{if(!sh.classList.contains('on'))return;const top=e.target.closest('.grab,.sh');if(!top&&sh.scrollTop>0)return;
+  drag=true;y0=e.touches[0].clientY;y=0;t0=performance.now()},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(!drag)return;y=Math.max(0,e.touches[0].clientY-y0);if(y>0&&sh.scrollTop<=0){sh.style.transition='none';sc.style.transition='none';sh.style.transform=`translateY(${y}px)`;sc.style.opacity=String(Math.max(0,1-y/420))}},{passive:true});
+ sh.addEventListener('touchend',()=>{if(!drag)return;drag=false;const v=y/Math.max(1,performance.now()-t0);sh.style.transition='';sc.style.transition='';
+  if(y>120||(y>30&&v>.6)){sh.style.transform='';sc.style.opacity='';closeSheet()}else{sh.style.transform='';sc.style.opacity=''}});})();
