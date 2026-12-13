@@ -95,6 +95,9 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('hand portion logging and measures',async()=>{await pg.goto(BASE+'#food');await W(300);await click('[data-a=hand][data-k=palm]');ok(await ev(()=>(dayRec(today()).items||[]).some(x=>x.n==='Palm of protein')),'palm not logged');
   await click('[data-a=addfood]');await pg.type('#fq','white rice');await W(200);await click('[data-a=pickfood]');await click('[data-a=fmeas][data-g="158"]');ok(await ev(()=>$('fAmt').value==='158'),'cup not set');await click('[data-a=close]');
   await ev(()=>{ST().hands=true;save();renderFood()});ok(await ev(()=>/hand portions/.test(document.querySelector('#v-food .hands h3').textContent)),'hands mode off');await ev(()=>{ST().hands=false;save()})});
+ await test('hands tab in add food sheet',async()=>{await click('[data-a=addfood]');await click('[data-a=ftab][data-t=hands]');await click('[data-a=handf][data-k=fist]');ok(await ev(()=>(dayRec(today()).items||[]).some(x=>x.n==='Fist of vegetables')),'fist not logged')});
+ await test('set goal weight from progress',async()=>{await ev(()=>{ST().goal='';save()});await pg.goto(BASE+'#progress');await W(300);await click('[data-a=setgoal]');await pg.type('#sgW','181');await click('[data-a=sgsave]');ok(await ev(()=>num(ST().goal)===181&&!document.querySelector('.kgoal')),'goal not saved')});
+ await test('ring explainer opens',async()=>{await pg.goto(BASE+'#today');await W(300);await click('.hero [data-a=gloss][data-k=day]');ok(await ev(()=>/two halves/i.test(document.getElementById('sheetBody').textContent)),'no explainer');await click('[data-a=close]')});
  await test('every glossary source exists',async()=>{const bad=await ev(()=>Object.values(GLOSS_SRC).flat().filter(k=>!SRC[k]));ok(!bad.length,bad.join(','))});
 
  console.log('Tour');

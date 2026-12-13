@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.6.0';
+const VERSION='1.6.1';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -336,16 +336,15 @@ function heroHTML({t,pd,w,ph,sess,sets,T,tt}){
  const tr=pd?(sess&&sess.fin?1:planned?Math.min(1,sets/planned):0):(run?1:Math.min(1,steps/8000));
  const fd=T.k?(Math.min(1,tt.k/T.k)+Math.min(1,T.p?tt.p/T.p:0))/2:0,day=Math.round((tr+fd)/2*100);
  const trTxt=pd?(sess&&sess.fin?'Workout done':`${sets} of ${planned} sets`):(run?'Walk or run logged':`${fmt(steps)} of 8,000 steps`);
- const fdTxt=`${fmt(tt.p)} of ${fmt(T.p)} g protein · ${fmt(Math.max(0,Math.round(T.k-tt.k)))} kcal left`;
+ const fdTxt=`${fmt(tt.p)} of ${fmt(T.p)} g protein<br>${fmt(Math.max(0,Math.round(T.k-tt.k)))} kcal left`;
  const btn=pd?`<a class="btn pri block" href="#train" data-a="gotoday">${sess&&sess.fin?'View workout':sets?'Continue '+esc(pd.name):'Start '+esc(pd.name)}</a>`:`<a class="btn pri block" href="#cardio">Log a walk</a>`;
  return `<div class="card hero"><div class="mute small">${w<1?'PLAN STARTS '+esc(short(ST().start).toUpperCase()):'WEEK '+w+(ph.deload?' · DELOAD':'')}</div>
- <h2 style="margin:2px 0 12px">${pd?esc(pd.name):'Rest day'}</h2>
- <div class="herorow">${splitRing(tr,fd,day+'%','of today')}<div class="grow hleg">
+ <div class="row between"><h2 style="margin:2px 0 12px">${pd?esc(pd.name):'Rest day'}</h2>${I('day')}</div>
+ <div class="herorow">${splitRing(tr,fd,day+'%','day done')}<div class="grow hleg">
   <div><div class="row">${halfDot('l')}<b>Training</b></div><span class="mute small">${trTxt}</span></div>
-  <div><div class="row">${halfDot('r')}<b>Food</b></div><span class="mute small">${fdTxt}</span></div></div></div>
+  <a class="hlink" href="#food"><div class="row">${halfDot('r')}<b>Food</b>${ic('chev')}</div><span class="mute small">${fdTxt}</span></a></div></div>
  <p class="mute small" style="margin:12px 0">${pd?esc(pd.focus)+' · '+pd.ex.length+' exercises · about '+Math.round(planned*2.7+8)+' min':'Recovery is part of the plan. Walk, stretch and hit your protein.'}</p>
- ${btn}${day>=100?'<p class="small" style="text-align:center;margin:10px 0 0"><b>Both halves done today.</b></p>':''}</div>
- <div class="card"><div class="hd"><h3>Food today</h3><a class="btn ghost sm" href="#food">Log food ›</a></div>${macroBars(tt,T,t)}</div>`}
+ ${btn}${day>=100?'<p class="small" style="text-align:center;margin:10px 0 0"><b>Both halves done today.</b></p>':''}</div>`}
 function w1Items(){return[['Weigh in once',Object.keys(S.weighs).length>1,'#today'],['Log a meal',Object.values(S.days).some(d=>(d.items||[]).length),'#food'],['Finish a workout',Object.values(S.sessions).some(s=>s.fin||doneSets(s)>=3),'#train'],['Log a walk or run',Object.keys(S.runs).length>0,'#cardio']]}
 function nextUpHTML(t,T,tt,pd,sess){const L=w1Items();
  if(!ST().w1hide&&L.some(x=>!x[1]))return `<div class="card w1"><div class="hd"><h3>Your first week</h3><button class="btn sm quiet" data-a="w1hide">Hide</button></div>

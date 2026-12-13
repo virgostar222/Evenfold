@@ -6,6 +6,10 @@
 /* ---------- hooks: run extra code after the app's own render functions ---------- */
 const AFTER={};
 function installFeatures(){
+ if(typeof foodSheet==='function'&&!foodSheet._h){const fs0=foodSheet;window.foodSheet=function(m){fs0(m);const t=document.querySelector('#fTabs');t&&t.insertAdjacentHTML('beforeend','<button data-a="ftab" data-t="hands">Hands</button>')};window.foodSheet._h=1}
+ if(typeof foodResults==='function'&&!foodResults._h){const fr0=foodResults;window.foodResults=function(){if(fTab!=='hands')return fr0();document.querySelectorAll('#fTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='hands'));const H=handPer();
+  $('fRes').innerHTML=`<p class="mute small" style="margin:4px 0 10px">No scale? Tap a hand portion to add it to ${esc(fMeal)}. ${I('hands')}</p><div class="hgrid">${['palm','cup','thumb','fist'].map(k=>`<button class="hbtn" data-a="handf" data-k="${k}">${HAND_IC[k]}<b>+1</b><span>${esc(H[k].what)}</span></button>`).join('')}</div>
+  <ul class="list" style="margin-top:10px">${['palm','cup','thumb','fist'].map(k=>`<li><span class="nm"><b>${esc(H[k].n)}</b><div class="sub">About ${H[k].k} kcal · P ${H[k].p} · C ${H[k].c} · F ${H[k].f}</div></span></li>`).join('')}</ul>`};window.foodResults._h=1}
  if(typeof pickFood==='function'&&!pickFood._m){const op=pickFood;window.pickFood=function(f){op(f);const M=foodMeasures(f);const row=document.querySelector('#fPick [data-a=mult]');
   if(M&&row)row.parentElement.insertAdjacentHTML('beforebegin',`<div class="mute small" style="margin-top:10px">No scale? Pick a size</div><div class="sbnames">${M.map(([l,g])=>`<button class="chip sm" data-a="fmeas" data-g="${g}">${esc(l)}</button>`).join('')}</div>`)};window.pickFood._m=1}
  if(typeof obFinish==='function'&&!obFinish._t){const of=obFinish;window.obFinish=function(...a){const r=of.apply(this,a);if(!localStorage.getItem(TOURK))setTimeout(startTour,700);return r};window.obFinish._t=1}
@@ -703,6 +707,7 @@ const PTABS={body:['Weight','Weekly check-in','Estimated calorie burn','Measurem
   if(empty&&h!=='Progress photos'){c.dataset.empty=1;waiting.push([t,h])}}
  const nm={body:'Body',strength:'Strength',habits:'Habits'};
  const seg=`<div class="seg ptabs" role="tablist">${Object.keys(nm).map(k=>`<button role="tab" class="${ptab===k?'on':''}" data-a="ptab" data-t="${k}">${nm[k]}</button>`).join('')}</div>`;
+ const kp=v.querySelector('.kpis');if(kp&&!num(ST().goal)){const ks=kp.querySelectorAll('.kpi');[...ks].slice(2).forEach(x=>x.remove());kp.insertAdjacentHTML('beforeend',`<button class="kpi kgoal" data-a="setgoal"><b>${ic('star')} Set a goal weight</b><span>See how far you have to go and when you will get there.</span></button>`)}
  const anchor=v.querySelector('.rc-mini')||v.querySelector('.kpis');anchor.insertAdjacentHTML('afterend',seg);
  const short={'Sets per muscle this week':'Sets per muscle','Rep ranges, last 4 weeks':'Rep ranges','Sleep and steps, last 7 days':'Sleep and steps','Estimated calorie burn':'Calorie burn'};
  const w=waiting.filter(x=>x[0]===ptab);
@@ -733,5 +738,8 @@ function handCardHTML(){const T=tgt(fDate),H=handPer(),items=dayRec(fDate).items
 (function(){const o=AFTER.renderFood;AFTER.renderFood=(...a)=>{o&&o(...a);const v=$('v-food');if(!v)return;const top=v.querySelector('.card');if(!top)return;
  if(ST().hands){top.insertAdjacentHTML('beforebegin',handCardHTML())}else{const meals=v.querySelectorAll('.meal');const last=meals[meals.length-1];(last||top).insertAdjacentHTML('afterend',handCardHTML())}}})();
 function XH(b){return{
+ handf:()=>{const H=handPer()[b.dataset.k];setDay(fDate,rec=>rec.items.push({n:H.n,q:'1 '+H.lbl.replace(/s$/,''),m:fMeal,k:H.k,p:H.p,c:H.c,f:H.f}));renderFood();toast('Added to '+fMeal)},
+ setgoal:()=>sheet('Set a goal weight',`<p class="mute small" style="margin-top:0">Pick a weight you would be happy at. You can change it any time in Settings.</p><label class="f">Goal weight (${U()})<input type="number" inputmode="decimal" id="sgW" value="${esc(ST().goal||'')}"></label><button class="btn pri block" style="margin-top:10px" data-a="sgsave">Save goal</button>`),
+ sgsave:()=>{const v=num($('sgW').value);if(!v||v<30||v>700){toast('Enter a weight');return}ST().goal=v;save();closeSheet();renderProgress();toast('Goal saved')},
  hand:()=>{const H=handPer()[b.dataset.k],m=nowMeal();setDay(fDate,rec=>rec.items.push({n:H.n,q:'1 '+H.lbl.replace(/s$/,'').replace(/es$/,'e'),m,k:H.k,p:H.p,c:H.c,f:H.f}));renderFood();toast('Added to '+m)},
  fmeas:()=>{$('fAmt').value=b.dataset.g;$('fAmt').oninput()}}}

@@ -1,4 +1,4 @@
-const CACHE='recomp-v1.6.0';
+const CACHE='recomp-v1.6.1';
 const SHELL=['./','index.html','css/app.css','js/data.js','js/features.js','js/app.js','fonts/outfit-latin.woff2','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon-32.png'];
 // Install: cache the app shell and take over right away (no waiting for old tabs to close).
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}))});

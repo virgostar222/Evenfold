@@ -193,6 +193,7 @@ function srcHTML(ids){ids=(ids||[]).filter(k=>SRC[k]);return ids.length?`<div cl
 
 
 const GLOSS={
+ day:['Your day, in two halves','The ring has two halves, like the logo. The left half is training: the sets you have done out of today\'s plan, or your steps toward 8,000 on a rest day. The right half is food: half for calories eaten, half for protein, each out of your target. The number in the middle is the average of both halves. Fill both and the day is done.'],
  hands:['Logging without a scale','A palm of protein is about 20 to 25 g of protein. A cupped hand of carbs is about 20 to 25 g of carbs. A thumb of fats is about 8 to 9 g of fat. A fist of vegetables is about 25 kcal. These are rough. In one study, hand and cup estimates of foods like rice and pasta were often off by around half, and people in another study reported eating 47% less than they really ate. That is fine for building habits. If your weight stops moving for 2 to 3 weeks, weigh your food for a few days to check your eye.'],
  rir:['Reps in reserve (RIR)','How many more good reps you could have done when you stopped. RIR 2 means you stopped with 2 reps left in the tank. Beginners usually guess too high, so push a little harder than feels natural while keeping good form.'],
  range:['Rep ranges','"3 × 8–12" means 3 working sets of 8 to 12 reps. Pick a weight you can lift at least 8 times. When you can do 12 on every set, add weight next time and start back at 8. This is called double progression.'],
