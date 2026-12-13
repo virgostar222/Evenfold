@@ -71,7 +71,7 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('barcode sheet opens (lookup needs network)',async()=>{await click('[data-a=scan]');ok(await pg.$('#bcCode'),'no input');await click('[data-a=close]')});
 
  console.log('Progress, journal, settings');
- await test('weekly report card',async()=>{await pg.goto(BASE+'#progress');await W(300);await click('[data-a=report]');ok(/[ABCDF]/.test(await ev(()=>document.querySelector('.rc-grade').textContent)),'no grade');await click('[data-a=close]')});
+ await test('weekly report card',async()=>{await pg.goto(BASE+'#progress');await W(300);await click('[data-a=report]');ok(await ev(()=>!!document.querySelector('#sheet .rc-grade svg')),'no ring');await click('[data-a=close]')});
  await test('journal post',async()=>{await pg.goto(BASE+'#profile');await W(300);await click('[data-a=newpost]');await pg.type('#jTxt','Test post');await click('[data-a=savepost]');await W(300);ok((await ev(()=>document.getElementById('jFeed').innerText)).includes('Test post'),'post missing')});
  await test('badges compute',async()=>{const n=await ev(()=>badgeList().filter(b=>b.got).length);ok(n>=3,'earned '+n)});
  await test('settings: add a measurement',async()=>{await pg.goto(BASE+'#more');await W(300);await ev(()=>moreOpen('me'));await W(200);await pg.type('#measNew','Calves');await click('[data-a=measadd]');ok(await ev(()=>MEASL().some(m=>m[1]==='Calves')),'not added')});

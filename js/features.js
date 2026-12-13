@@ -186,7 +186,7 @@ function badgeArt(b,big){return `<div class="badge ${b.got?'got':''} ${big?'big'
 function badgesSheet(){const L=badgeList();sheet('Badges',`<p class="mute small">${L.filter(b=>b.got).length} of ${L.length} earned. They unlock on their own as you train, move, eat and write.</p><div class="bdgrid">${L.map(b=>badgeArt(b,1)).join('')}</div>`)}
 function checkBadges(){if(!S.profile)return;const seen=ST().badgesSeen||(ST().badgesSeen=[]);const first=!ST().badgesInit;
  const fresh=badgeList().filter(b=>b.got&&!seen.includes(b.id));if(!fresh.length){if(first){ST().badgesInit=1;save()}return}
- fresh.forEach(b=>seen.push(b.id));ST().badgesInit=1;save();if(!first||fresh.length<=2)toast(`${ic('cup')} Badge earned: ${esc(fresh[fresh.length-1].n)}`,3200)}
+ fresh.forEach(b=>seen.push(b.id));ST().badgesInit=1;save();if(!first||fresh.length<=2){const msg=`${ic('cup')} Badge earned: ${esc(fresh[fresh.length-1].n)}`,go=()=>{const t=document.getElementById('timer');if(t&&t.classList.contains('on'))return setTimeout(go,1000);toast(msg,3200)};go()}}
 
 /* ---------- colour wheel accent picker ---------- */
 function hsvHex(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return '#'+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
@@ -454,7 +454,7 @@ function weekReport(mon){const sun=addDays(mon,6),prevMon=addDays(mon,-7),inW=(d
  const pHit=logged.filter(d=>dayRec(d).items.reduce((a,x)=>a+num(x.p),0)>=T.p*.9).length;
  const wl=weighList(),a1=avg7(wl,sun),a0=avg7(wl,addDays(mon,-1));const dW=a1&&a0?a1-a0:null;
  const km=Object.values(S.runs).filter(r=>inW(r.date,mon,sun)).reduce((a,r)=>a+num(r.km),0);
- const grade=x=>x>=.9?'A':x>=.75?'B':x>=.6?'C':x>=.4?'D':'F';
+ const grade=x=>Math.max(0,Math.min(1,x||0));
  const train=Math.min(1,sess.length/planned),food=logged.length?Math.min(1,logged.length/7*.4+pHit/7*.6):0,cal=avgK&&T.k?Math.max(0,1-Math.abs(avgK-T.k)/T.k*2.5):0;
  const goal=(S.profile||{}).goal;let wScore=.7;if(dW!=null){const u=U()==='kg'?1:2.2046;if(goal==='lose')wScore=dW<0?(dW>-1*u?1:.8):dW<.2*u?.6:.3;else if(goal==='build')wScore=dW>0?(dW<.5*u?1:.7):.5;else wScore=Math.abs(dW)<.5*u?1:dW<0?.9:.6}
  const overall=(train*.4+food*.25+cal*.15+wScore*.2);
@@ -463,9 +463,10 @@ function weekReport(mon){const sun=addDays(mon,6),prevMon=addDays(mon,-7),inW=(d
  if(logged.length<5)tips.push(`Food logged on ${logged.length} days. Even rough logs keep your weekly targets accurate.`);
  if(cal<.6&&avgK)tips.push(`Average ${fmt(avgK)} kcal vs your ${fmt(T.k)} target. Aim to land within about 10%.`);
  if(!tips.length)tips.push('Good week. Keep the same routine and try to add a rep or a little weight on one lift.');
- return{mon,sun,sess,planned,vol,pvol,logged,avgK,T,pHit,dW,km,g:{overall:grade(overall),train:grade(train),food:grade(food),cal:grade(cal),weight:dW==null?'–':grade(wScore)},tips}}
-function reportHTML(R){const u=U();return `<div class="rc-top"><div class="rc-grade">${R.g.overall}</div><div><b>Week of ${esc(nice(R.mon))}</b><div class="mute small">Your overall grade</div></div></div>
- <div class="rc-grid">${[['Training',R.g.train,`${R.sess.length}/${R.planned} workouts · ${fmt(R.vol)} ${u}${R.pvol?` (${R.vol>=R.pvol?'+':''}${Math.round((R.vol-R.pvol)/R.pvol*100)}%)`:''}`],['Food logging',R.g.food,`${R.logged.length}/7 days · protein hit ${R.pHit} days`],['Calories',R.g.cal,R.avgK?`${fmt(R.avgK)} avg vs ${fmt(R.T.k)}`:'No food logged'],['Weight trend',R.g.weight,R.dW==null?'Weigh in more often':`${R.dW>0?'+':''}${r1(R.dW)} ${u} (7-day average)`]].map(([n,g,s])=>`<div class="rc-row"><span class="rc-g">${g}</span><span><b>${n}</b><div class="mute small">${s}</div></span></div>`).join('')}</div>
+ return{mon,sun,sess,planned,vol,pvol,logged,avgK,T,pHit,dW,km,g:{overall:grade(overall),train:grade(train),food:grade(food),cal:grade(cal),weight:dW==null?null:grade(wScore)},tips}}
+function miniRing(x,txt,cls=''){const r=15,C=2*Math.PI*r;return `<span class="mring ${cls}"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="${r}" fill="none" stroke="var(--card3)" stroke-width="4"/>${x==null?'':`<circle cx="18" cy="18" r="${r}" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-x)}" transform="rotate(-90 18 18)"/>`}</svg><b>${txt}</b></span>`}
+function reportHTML(R){const u=U();return `<div class="rc-top">${miniRing(R.planned?Math.min(1,R.sess.length/R.planned):0,`${R.sess.length}/${R.planned}`,'big rc-grade')}<div><b>Week of ${esc(nice(R.mon))}</b><div class="mute small">Workouts done this week</div></div></div>
+ <div class="rc-grid">${[['Training',R.g.train,`${R.sess.length}/${R.planned} workouts · ${fmt(R.vol)} ${u}${R.pvol?` (${R.vol>=R.pvol?'+':''}${Math.round((R.vol-R.pvol)/R.pvol*100)}%)`:''}`],['Food logging',R.g.food,`${R.logged.length}/7 days · protein hit ${R.pHit} days`],['Calories',R.g.cal,R.avgK?`${fmt(R.avgK)} avg vs ${fmt(R.T.k)}`:'No food logged'],['Weight trend',R.g.weight,R.dW==null?'Weigh in more often':`${R.dW>0?'+':''}${r1(R.dW)} ${u} (7-day average)`]].map(([n,g,s])=>`<div class="rc-row">${miniRing(g,g==null?'–':Math.round(g*100)+'')}<span><b>${n}</b><div class="mute small">${s}</div></span></div>`).join('')}</div>
  ${R.km?`<p class="mute small">Also: ${r1(R.km)} km walked, run or ridden.</p>`:''}<h3>For next week</h3><ul class="cues">${R.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`}
 function reportSheet(off=1){const mon=addDays(monOf(today()),-7*off);sheet('Weekly report card',reportHTML(weekReport(mon))+`<div class="grid2" style="margin-top:12px"><button class="btn" data-a="rcweek" data-i="${off+1}">Earlier week</button><button class="btn" data-a="rcweek" data-i="${Math.max(0,off-1)}" ${off?'':'disabled'}>${off===1?'This week so far':'Later week'}</button></div>`)}
 
@@ -477,7 +478,7 @@ AFTER.renderFood=()=>{const v=$('v-food');const first=[...v.querySelectorAll('.c
  if(first)first.insertAdjacentHTML('afterend',html);else v.insertAdjacentHTML('beforeend',html);
  clearInterval(AFTER.fi);if(ST().fast)AFTER.fi=setInterval(()=>{const t=$('fastT');if(!t){clearInterval(AFTER.fi);return}t.textContent=mmss((Date.now()-ST().fast.start)/1000)},1000)};
 AFTER.renderProgress=()=>{const v=$('v-progress');const k=v.querySelector('.kpis');if(ST().start&&ST().start>addDays(monOf(today()),-1))return;const R=weekReport(addDays(monOf(today()),-7));
- const html=`<div class="card rc-mini" data-a="report"><div class="rc-grade sm">${R.g.overall}</div><div class="grow"><b>Last week's report card</b><div class="mute small">${R.sess.length}/${R.planned} workouts · protein ${R.pHit}/7 days</div></div>${ic('chev')}</div>`;
+ const html=`<div class="card rc-mini" data-a="report">${miniRing(R.planned?Math.min(1,R.sess.length/R.planned):0,`${R.sess.length}/${R.planned}`,'rc-grade')}<div class="grow"><b>Last week's report card</b><div class="mute small">${R.sess.length}/${R.planned} workouts · protein ${R.pHit}/7 days</div></div>${ic('chev')}</div>`;
  if(k)k.insertAdjacentHTML('afterend',html);else v.insertAdjacentHTML('afterbegin',html)};
 AFTER.renderToday=()=>{checkBadges()};
 
@@ -743,13 +744,13 @@ document.addEventListener('change',async ev=>{if(ev.target.id!=='gpxFile')return
 let moreSec=null;
 addEventListener('hashchange',()=>{moreSec=null});
 const MORE_GROUPS=[
- ['look','Appearance','Theme, colour, text size and motion',['Appearance','Display and accessibility'],'spark'],
+ ['look','Appearance','Theme, colour, text size and motion',['Appearance','Display and accessibility'],'look'],
  ['me','Profile and goals','Name, body stats, targets and units',['Profile','Daily targets','Units','Body measurements'],'user'],
  ['train','Training','Your split, rest times and workout options',['Your plan','Workouts'],'lift'],
- ['food','Food','Meals, water, hand portions and AI logging',['Food','AI food logging (optional)'],'egg'],
- ['alerts','Sounds and reminders','Timer sounds, haptics and reminders',['Sounds and feel','Reminders'],'clock'],
- ['data','Backup and data','Save, restore and export your data',['Backup and data'],'save'],
- ['help','Help and learning','Install, tour, problem reports and guides',['Install on your home screen','Help','Learn'],'bug']];
+ ['food','Food','Meals, water, hand portions and AI logging',['Food','AI food logging (optional)'],'food'],
+ ['alerts','Sounds and reminders','Timer sounds, haptics and reminders',['Sounds and feel','Reminders'],'bell'],
+ ['data','Backup and data','Save, restore and export your data',['Backup and data'],'tray'],
+ ['help','Help and learning','Install, tour, problem reports and guides',['Install on your home screen','Help','Learn'],'book']];
 function moreOpen(k){moreSec=k;renderMore();scrollTo(0,0)}
 (function(){const o=AFTER.renderMore;AFTER.renderMore=(...a)=>{o&&o(...a);const v=$('v-more');if(!v)return;
  const cards=[...v.querySelectorAll(':scope > .card')],secOf=h=>MORE_GROUPS.find(g=>g[3].includes(h));

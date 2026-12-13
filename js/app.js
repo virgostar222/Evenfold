@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.9.1';
+const VERSION='1.9.2';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -99,8 +99,20 @@ const ICP={
  chev:'<path d="M9 5l7 7-7 7"/>',
  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>'
 };
-const FILLED={star:1,play:1,stop:1,bolt:1};
-function ic(n,o={}){const f=o.fill||(FILLED[n]&&o.solid!==false);return `<svg class="ic ${o.c||''}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="${o.w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`}
+const FILLED={star:1,play:1,stop:1,bolt:1,walk:1,hike:1,run:1,tag:1};
+/* solid versions used for buttons and menus (fill + soft stroke) */
+const ICS={
+ look:'<circle cx="12" cy="12" r="8.5" fill="none"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" stroke="none"/>',
+ user:'<circle cx="12" cy="7.8" r="4.3"/><path d="M3.8 20.5a8.2 8.2 0 0 1 16.4 0z"/>',
+ lift:'<g stroke="none"><rect x="4.9" y="5" width="3.6" height="14" rx="1.3"/><rect x="15.5" y="5" width="3.6" height="14" rx="1.3"/><rect x="1.8" y="8.3" width="2.4" height="7.4" rx="1"/><rect x="19.8" y="8.3" width="2.4" height="7.4" rx="1"/><rect x="8" y="10.7" width="8" height="2.6" rx=".6"/></g>',
+ food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10" fill="none"/><path d="M17 21V3c-2.5 1-4 3.5-4 7v3h4"/>',
+ bell:'<path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 19.5a2 2 0 0 0 4 0" fill="none"/>',
+ tray:'<path d="M4 14h4l2 2h4l2-2h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 3v9M8.5 8.5 12 12l3.5-3.5" fill="none"/>',
+ book:'<path d="M3 5.5c3-1 6-.8 8.2 1V20c-2.2-1.6-5.2-1.8-8.2-.8zM21 5.5c-3-1-6-.8-8.2 1V20c2.2-1.6 5.2-1.8 8.2-.8z"/>',
+ ride:'<circle cx="6" cy="17" r="3.5" fill="none" stroke-width="2.6"/><circle cx="18" cy="17" r="3.5" fill="none" stroke-width="2.6"/><path d="M6 17l4-8h5l3 8M10 9l3 8M13 5h3" fill="none" stroke-width="2.4"/>',
+ cal:'<path d="M3.5 9.5V7.5A2.5 2.5 0 0 1 6 5h12a2.5 2.5 0 0 1 2.5 2.5v2z"/><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none"/><path d="M8 3v4M16 3v4" fill="none"/>',
+ cup:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8" fill="none"/>'};
+function ic(n,o={}){if(ICS[n]&&!o.line)return `<svg class="ic ${o.c||''}" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="${o.w||1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICS[n]}</svg>`;const f=o.fill||(FILLED[n]&&o.solid!==false);return `<svg class="ic ${o.c||''}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="${o.w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`}
 /* ================= targets ================= */
 function calcTargets(P){
  const lb=P.unit==='kg'?P.weight*2.2046:P.weight, kg=lb/2.2046, cm=P.heightCm, male=P.sex!=='f';
@@ -306,7 +318,7 @@ function renderToday(){
  const wk=ORDER.map((d,i)=>{const day=addDays(mon,i),s=S.sessions[day+'_'+d],run=Object.values(S.runs).some(r=>r.date===day),p=planDay(d);
   const cls=(s&&doneSets(s))||run?'done':p?'':'rest';return `<div>${DAYNAME[d][0]}<i class="${cls} ${day===t?'today':''}">${s&&doneSets(s)?ic('check',{w:2.6}):run?ic('run'):parse(day).getDate()}</i></div>`}).join('');
  const st=streakWeeks();
- const adv=ST().auto!==false?autoPlan(Math.max(1,w)).pop():null;
+ const apl=ST().auto!==false?autoPlan(Math.max(1,w)):[],advAll=apl.pop()||null,advPrev=apl[apl.length-1],adv=advAll&&advPrev&&advPrev.k!==advAll.k?advAll:null;
  const list=weighList(),a=list.length?avg7(list,list[list.length-1].id):null;
  const todayW=S.weighs[t];
  $('v-today').innerHTML=`<div class="top"><div><div class="eyebrow">${esc(new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</div><h1>${greet}${name}</h1></div><div class="hdact"><a class="avatar" href="#profile" aria-label="Your profile and journal">${avatarHTML()}</a><a class="icon-btn setlogo" href="#more" aria-label="Settings">${LOGO}</a></div></div>
@@ -317,7 +329,7 @@ function renderToday(){
   <div class="card wcard" style="margin:0"><div class="mute small">WEIGH IN ${I('avg')}</div>${todayW&&num(todayW.w)?`<div class="big" style="font-size:28px;margin:6px 0">${r1(num(todayW.w))}<span class="small mute"> ${U()}</span></div><div class="mute small">7-day avg ${a!=null?r1(a):'–'}</div>`:`<input type="number" inputmode="decimal" id="tW" placeholder="${U()}" style="margin:8px 0"><button class="btn sm block" data-a="quickweigh">Save</button>`}</div>
   <div class="card" style="margin:0"><div class="mute small">WATER</div><div class="big" style="font-size:28px;margin:6px 0">${dayRec(t).water||0}<span class="small mute"> / ${ST().water||8} glasses</span></div><div class="row"><button class="btn sm grow" data-a="water" data-d="-1">−</button><button class="btn sm grow" data-a="water" data-d="1">+</button></div></div>
  </div>
- <div class="card" style="margin-top:12px"><div class="hd"><h3>This week</h3><span class="tag ${st?'red':''}">${ic('bolt')} ${st} week streak</span></div><div class="wk">${wk}</div></div>
+ <div class="card" style="margin-top:12px"><div class="hd"><h3>This week</h3>${st?`<span class="tag red">${ic('bolt')} ${st} week streak</span>`:''}</div><div class="wk">${wk}</div></div>
  ${adv?`<div class="card"><div class="hd"><h3>Coach check-in</h3><a class="btn ghost sm" href="#progress">Details ›</a></div><p style="margin:0"><b>${fmt(macrosFor(adv.k).k)} kcal this week.</b> <span class="mute">${esc(adv.why)}</span></p></div>`:''}
  <div class="tip"><b class="lbl">Tip of the day</b>${esc(tip[0])}${tip[1].length?` <button class="srcbtn" data-a="tipsrc">Source</button>`:''}</div>
  ${challengesHTML()}

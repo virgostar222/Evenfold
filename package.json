@@ -1,6 +1,6 @@
 {
   "name": "evenfold",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "private": true,
   "description": "Evenfold: training, cardio and food log (static PWA, no build step)",
   "scripts": {
