@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.10.0';
+const VERSION='1.10.1';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -477,7 +477,7 @@ function renderTrain(keep){
  <datalist id="exlist">${Object.values(EX).map(e=>`<option value="${esc(e.n)}">`).join('')}</datalist>
  <label class="f" style="margin-top:12px">Notes<textarea id="wNote" placeholder="How it felt, machines that were taken, anything to remember">${esc(cur.note||'')}</textarea></label></div>
  ${cur.ex.length?`<button class="btn ${cur.fin?'':'pri'} block" data-a="finish">${cur.fin?'View summary':'Finish workout'}</button>`:''}
- <p class="mute small" style="text-align:center;margin-top:14px">Tap an exercise name for how-to tips. ${I('range')} ${I('next')} ${I('warm')}</p>`;
+ <p class="mute small" style="text-align:center;margin-top:14px">Tap an exercise name for how-to tips.</p><div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap"><button class="chip" data-a="gloss" data-k="range">Rep ranges</button><button class="chip" data-a="gloss" data-k="next">Next targets</button><button class="chip" data-a="gloss" data-k="warm">Warm-ups</button></div>`;
 }
 function exMenu(i){const e=cur.ex[i],info=exInfo(e.n);
  sheet(e.n,`<div class="stack">

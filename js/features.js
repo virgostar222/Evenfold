@@ -302,13 +302,14 @@ function convertUnits(to){const from=U();if(from===to)return;const f=to==='kg'?1
  S.profile.unit=to;delete ST().wstep;save()}
 function editProfileSheet(){const P=S.profile,u=U();
  sheet('Body stats and goal',`<div class="grid2">
- <label class="f">Height (${u==='kg'?'cm':'in'})<input type="number" id="epH" value="${P.heightCm?(u==='kg'?Math.round(P.heightCm):r1(P.heightCm/2.54)):''}"></label><label class="f">Age<input type="number" id="epA" value="${esc(P.age||'')}"></label>
+ ${u==='kg'?`<label class="f">Height (cm)<input type="number" inputmode="decimal" min="90" max="245" id="epH" value="${P.heightCm?Math.round(P.heightCm):''}"></label>`:`<div class="grid2" style="gap:8px"><label class="f">Height, ft<input type="number" inputmode="numeric" min="3" max="8" id="pFt" value="${P.heightCm?Math.floor(P.heightCm/2.54/12):''}"></label><label class="f">in<input type="number" inputmode="decimal" min="0" max="11.5" step="0.5" id="pIn" value="${P.heightCm?Math.round((P.heightCm/2.54%12)*2)/2:''}"></label></div>`}<label class="f">Age<input type="number" inputmode="numeric" min="13" max="100" id="epA" value="${esc(P.age||'')}"></label>
+ <label class="f" style="grid-column:1/-1">Calorie formula ${I('bodyf')}<select id="epSex"><option value="m" ${P.sex==='m'||!P.sex?'selected':''}>Male</option><option value="f" ${P.sex==='f'?'selected':''}>Female</option><option value="x" ${P.sex==='x'?'selected':''}>In between (average)</option></select></label>
  <label class="f">Body fat % (optional)<input type="number" id="epB" value="${esc(P.bf||'')}"></label><label class="f">Goal weight (${u})<input type="number" id="epG" value="${esc(ST().goal||'')}"></label></div>
  <label class="f" style="margin-top:10px">Goal<select id="epGoal">${[['lose','Lose fat'],['recomp','Lose fat and build muscle'],['build','Build muscle'],['maintain','Stay where I am']].map(([v,l])=>`<option value="${v}" ${P.goal===v?'selected':''}>${l}</option>`).join('')}</select></label>
  <label class="f" style="margin-top:10px">Daily activity outside the gym<select id="epAct">${[['sit','Mostly sitting'],['feet','On my feet a lot'],['phys','Physical job']].map(([v,l])=>`<option value="${v}" ${P.activity===v?'selected':''}>${l}</option>`).join('')}</select></label>
  <button class="btn pri block" style="margin-top:14px" data-a="saveprofile">Save and recalculate targets</button>
  <p class="mute tiny" style="text-align:center">Uses your latest weigh-in. Your training plan stays the same.</p>`)}
-function saveProfile(){const P=S.profile;const n=id=>num($(id).value);if(n('epH'))P.heightCm=U()==='kg'?n('epH'):n('epH')*2.54;if(n('epA'))P.age=n('epA');P.bf=n('epB')||'';P.goal=$('epGoal').value;P.activity=$('epAct').value;ST().goal=n('epG')||ST().goal;
+function saveProfile(){const P=S.profile;const n=id=>num($(id).value);if(U()==='kg'){if(n('epH'))P.heightCm=n('epH')}else{const ft=n('pFt'),i=Math.min(11.5,n('pIn'));if(ft||i)P.heightCm=(ft*12+i)*2.54}if($('epSex'))P.sex=$('epSex').value;if(n('epA'))P.age=n('epA');P.bf=n('epB')||'';P.goal=$('epGoal').value;P.activity=$('epAct').value;ST().goal=n('epG')||ST().goal;
  const lw=weighList().pop();if(lw)P.weight=num(lw.w);
  try{const T=calcTargets(P);Object.assign(ST(),{base:T.k,floor:T.floor,max:T.max,maint:T.maint,p:T.p,fatPct:T.fatPct,k:T.k})}catch(e){}
  save();closeSheet();renderMore();toast('Targets updated')}

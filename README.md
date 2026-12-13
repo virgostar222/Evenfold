@@ -8,8 +8,8 @@
 <p align="center"><b>Two halves. One goal.</b><br>A free training, cardio and food tracker for beginners and experienced lifters. It installs to your phone's home screen and works offline.</p>
 
 <p align="center">
-  <a href="https://virgostar222.github.io/recomp/">Open the app</a> ·
-  <a href="https://github.com/virgostar222/recomp/actions/workflows/test.yml"><img src="https://github.com/virgostar222/recomp/actions/workflows/test.yml/badge.svg" alt="Tests" align="center"></a>
+  <a href="https://virgostar222.github.io/Evenfold/">Open the app</a> ·
+  <a href="https://github.com/virgostar222/Evenfold/actions/workflows/test.yml"><img src="https://github.com/virgostar222/Evenfold/actions/workflows/test.yml/badge.svg" alt="Tests" align="center"></a>
 </p>
 
 <p align="center"><img src="docs/screens.png" alt="Today, Progress, Habits, Train and Settings screens" width="900"></p>

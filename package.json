@@ -1,6 +1,6 @@
 {
   "name": "evenfold",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "private": true,
   "description": "Evenfold: training, cardio and food log (static PWA, no build step)",
   "scripts": {
@@ -9,9 +9,9 @@
   "devDependencies": {
     "puppeteer": "^23.0.0"
   },
-  "homepage": "https://virgostar222.github.io/recomp/",
+  "homepage": "https://virgostar222.github.io/Evenfold/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/virgostar222/recomp.git"
+    "url": "https://github.com/virgostar222/Evenfold.git"
   }
 }
