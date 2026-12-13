@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.7.0';
+const VERSION='1.7.1';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -666,7 +666,7 @@ function renderProgress(){
  <details style="margin-top:8px"><summary>Measurements (${LEN()}, weekly)</summary><div class="grid2" style="margin-top:8px">${MEASL().map(([k,l])=>`<label class="f">${l}<input type="number" inputmode="decimal" id="gm_${k}"></label>`).join('')}</div></details>
  <button class="btn block" style="margin-top:10px" data-a="weigh">Save</button><p class="mute small">Weigh every morning after the bathroom. Measure your waist once a week at the belly button.</p></details>
  <div class="card"><div class="hd"><h3>Weight</h3><div class="seg" style="width:170px">${[[30,'1M'],[90,'3M'],[3650,'All']].map(([d,l])=>`<button class="${wRange===d?'on':''}" data-a="wrange" data-d="${d}">${l}</button>`).join('')}</div></div><svg class="ch" id="gChart"></svg><p class="mute tiny">Dots: daily weigh-ins. Line: 7-day average. Dashed: goal.</p></div>
- <div class="card"><div class="hd"><h3>Weekly check-in</h3>${I('tdee')}</div>${L?`<p style="margin-top:0"><b>Week ${w}: ${fmt(M.k)} kcal · ${M.p} P · ${M.c} C · ${M.f} F</b><br><span class="mute">${esc(cw.why)}</span></p>
+ <div class="card"><div class="hd"><h3>Weekly check-in</h3>${I('tdee')}</div>${L?`<p style="margin-top:0"><b>Week ${w}: ${fmt(M.k)} kcal</b><br><span class="small">Protein ${M.p} g · Carbs ${M.c} g · Fat ${M.f} g</span><br><span class="mute">${esc(cw.why)}</span></p>
  <ul class="list">${L.slice(-6).reverse().map(x=>`<li><span class="nm">Week ${x.w} <span class="sub">${short(x.mon)}</span></span><span>${fmt(x.k)} kcal${x.ch?` <b class="${x.ch>0?'okc':'red'}">${x.ch>0?'+':'−'}${Math.abs(x.ch)}</b>`:''}</span></li>`).join('')}</ul>
  <p class="mute tiny">Updates every Monday from last week's weigh-ins, waist and lifts.</p>`:`<p class="mute">Automatic targets are off. Your fixed target is ${fmt(st.k)} kcal.</p>`}</div>
  <div class="card"><div class="hd"><h3>Estimated calorie burn</h3>${I('tdee')}</div>${tdeeHTML()}</div>
@@ -739,7 +739,7 @@ function estTDEE(win=21){const t=today(),from=addDays(t,-win+1),list=weighList()
  const intake=logged.reduce((a,b)=>a+b)/logged.length,perDay=(a0-a1)/(win-6),kcalPer=U()==='kg'?7700:3500;
  return{ok:true,tdee:Math.round((intake+perDay*kcalPer)/10)*10,intake:Math.round(intake),perWeek:perDay*7,logged:logged.length}}
 function tdeeHTML(){const e=estTDEE(),st=ST();
- if(!e.ok)return `<p class="mute" style="margin:0">Log food on at least 10 of the last 21 days and weigh in most mornings. Then the app calculates what you really burn from your intake and weight trend. <b>${e.logged}/10</b> days logged so far.</p><p class="mute small">Starting estimate from your stats: ${fmt(st.maint||0)} kcal.</p>`;
+ if(!e.ok)return `<p class="mute" style="margin:0">Log food on at least 10 of the last 21 days and weigh in most mornings. Then the app calculates what you really burn from your intake and weight trend. <b>${e.logged}/10</b> full days logged so far. A day counts once it has at least 800 kcal logged, so half-logged days do not skew the result.</p><p class="mute small">Starting estimate from your stats: ${fmt(st.maint||0)} kcal.</p>`;
  return `<div class="big">${fmt(e.tdee)} <span style="font-size:16px" class="mute">kcal/day</span></div>
  <p class="mute small">You ate ${fmt(e.intake)} kcal a day on average and your trend moved ${e.perWeek>=0?'down':'up'} ${r1(Math.abs(e.perWeek))} ${U()} a week, so your real maintenance is about ${fmt(e.tdee)}. ${st.maint?`Your starting estimate was ${fmt(st.maint)}.`:''}</p>`}
 function nutritionTrendsHTML(){const t=today(),T=tgt(t),days=Array.from({length:14},(_,i)=>addDays(t,i-13));

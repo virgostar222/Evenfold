@@ -430,3 +430,5 @@ body:has(.timer.on) .view.on{padding-bottom:96px}
 .mrow .nm{flex:1}.mrow>svg.ic{color:var(--mute)}#v-more .top{gap:10px;justify-content:flex-start}#v-more .top>div{flex:1}.mback{flex:none}
 .welcome-art{display:flex;justify-content:center;margin:18px 0 8px}.welcome-art .ringwrap.split{width:150px}.welcome-art .ringwrap.split svg{width:150px;height:150px}
 .welcome-art .ringwrap.split{height:150px}
+details.wpast summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}details.wpast summary::-webkit-details-marker{display:none}
+details.wpast summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);flex:none;transition:transform .2s}details.wpast[open] summary::after{transform:rotate(45deg)}
