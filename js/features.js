@@ -678,7 +678,7 @@ const PTABS={body:['Weight','Weekly check-in','Estimated calorie burn','Measurem
  const lifted=Object.values(S.sessions).some(s=>doneSets(s)),hab=Object.values(S.days).some(d=>num(d.steps)||num(d.sleep));
  const cards=[...v.querySelectorAll(':scope > .card, :scope > details.card')];const waiting=[];
  const tabOf=h=>Object.keys(PTABS).find(k=>PTABS[k].includes(h));
- for(const c of cards){const h=c.querySelector('h3')?.textContent.trim();if(c.classList.contains('wpast')){c.dataset.ptab='body';continue}
+ for(const c of cards){const h=c.querySelector('h3')?.textContent.trim();if(c.classList.contains('wpast')){c.dataset.ptab='body';continue}if(c.classList.contains('chal')){c.dataset.ptab='habits';continue}
   const t=h&&tabOf(h);if(!t)continue;c.dataset.ptab=t;
   const empty=c.querySelector('.empty')||(PTABS.strength.includes(h)&&!lifted)||(h==='Sleep and steps, last 7 days'&&!hab);
   if(empty&&h!=='Progress photos'){c.dataset.empty=1;waiting.push([t,h])}}

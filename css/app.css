@@ -469,3 +469,4 @@ details[open]>:not(summary){animation:sheetIn .3s var(--ease-out)}
 .mring.big{width:64px;height:64px}.mring.big b{font:700 17px var(--display)}
 .rc-mini .mring{width:48px;height:48px}.rc-mini .mring b{font-size:13px}
 .mring.rc-grade{background:none;color:var(--ink);border-radius:0;font:inherit}
+.kpi b.kpi-wait{font-size:15px;color:var(--mute)}

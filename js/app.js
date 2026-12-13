@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.9.2';
+const VERSION='1.9.3';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -111,6 +111,11 @@ const ICS={
  book:'<path d="M3 5.5c3-1 6-.8 8.2 1V20c-2.2-1.6-5.2-1.8-8.2-.8zM21 5.5c-3-1-6-.8-8.2 1V20c2.2-1.6 5.2-1.8 8.2-.8z"/>',
  ride:'<circle cx="6" cy="17" r="3.5" fill="none" stroke-width="2.6"/><circle cx="18" cy="17" r="3.5" fill="none" stroke-width="2.6"/><path d="M6 17l4-8h5l3 8M10 9l3 8M13 5h3" fill="none" stroke-width="2.4"/>',
  cal:'<path d="M3.5 9.5V7.5A2.5 2.5 0 0 1 6 5h12a2.5 2.5 0 0 1 2.5 2.5v2z"/><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none"/><path d="M8 3v4M16 3v4" fill="none"/>',
+ spark:'<path d="M11 3c.7 4.6 2.9 6.8 7.5 7.5-4.6.7-6.8 2.9-7.5 7.5-.7-4.6-2.9-6.8-7.5-7.5C8.1 9.8 10.3 7.6 11 3z"/><path d="M18.5 15.5c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z"/>',
+ save:'<path d="M4 14h4l2 2h4l2-2h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 3v9M8.5 8.5 12 12l3.5-3.5" fill="none"/>',
+ route:'<circle cx="6" cy="18" r="2.8"/><circle cx="18" cy="6" r="2.8"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" fill="none"/>',
+ clock:'<circle cx="12" cy="13" r="8.2"/><path d="M12 9v4l2.5 2.5" fill="none" stroke="var(--card2)" stroke-width="2"/><path d="M9.5 2.5h5" fill="none"/>',
+ egg:'<path d="M12 3c-4 0-7 6-7 10a7 7 0 0 0 14 0c0-4-3-10-7-10z"/>',
  cup:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8" fill="none"/>'};
 function ic(n,o={}){if(ICS[n]&&!o.line)return `<svg class="ic ${o.c||''}" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="${o.w||1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICS[n]}</svg>`;const f=o.fill||(FILLED[n]&&o.solid!==false);return `<svg class="ic ${o.c||''}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="${o.w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`}
 /* ================= targets ================= */
@@ -332,7 +337,7 @@ function renderToday(){
  <div class="card" style="margin-top:12px"><div class="hd"><h3>This week</h3>${st?`<span class="tag red">${ic('bolt')} ${st} week streak</span>`:''}</div><div class="wk">${wk}</div></div>
  ${adv?`<div class="card"><div class="hd"><h3>Coach check-in</h3><a class="btn ghost sm" href="#progress">Details ›</a></div><p style="margin:0"><b>${fmt(macrosFor(adv.k).k)} kcal this week.</b> <span class="mute">${esc(adv.why)}</span></p></div>`:''}
  <div class="tip"><b class="lbl">Tip of the day</b>${esc(tip[0])}${tip[1].length?` <button class="srcbtn" data-a="tipsrc">Source</button>`:''}</div>
- ${challengesHTML()}
+
  ${Object.keys(S.runs).length||Object.values(S.sessions).some(s=>doneSets(s))?`<div class="card"><div class="hd"><h3>Recent activity</h3></div>${feedHTML(6)}</div>`:''}`;
 }
 function halfDot(side){return `<svg class="hdot" viewBox="0 0 20 20" aria-hidden="true">${side==='l'?'<path d="M10 3 A7 7 0 0 0 10 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>':'<path d="M10 2 A8 8 0 0 1 10 18 Z" fill="currentColor"/>'}</svg>`}
@@ -383,7 +388,7 @@ function feedHTML(n){
   .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.s?.t1||b.r?.start||0)-(a.s?.t1||a.r?.start||0)).slice(0,n);
  if(!items.length)return '<div class="empty">Your workouts, runs and walks will show up here.</div>';
  return '<ul class="list">'+items.map(it=>{if(it.t==='lift'){const s=it.s,v=volume(s),prs=s.ex.reduce((a,e)=>a+e.sets.filter(x=>x.pr).length,0);
-   return `<li><span class="li-ic">${ic('lift')}</span><span class="nm"><b>${esc(sessName(s))}</b><div class="sub">${nice(s.date)} · ${doneSets(s)} sets · ${fmt(v)} ${U()}${sessMin(s)?' · '+sessMin(s)+' min':''}${prs?' · '+prs+' PR':''}</div></span><button class="btn sm" data-a="sumsess" data-id="${esc(s.id)}">View</button></li>`}
+   return `<li><span class="li-ic">${ic('lift')}</span><span class="nm"><b>${esc(sessName(s))}</b><div class="sub">${nice(s.date)} · ${doneSets(s)} set${doneSets(s)===1?"":"s"}${v?` · ${fmt(v)} ${U()}`:""}${sessMin(s)?' · '+sessMin(s)+' min':''}${prs?' · '+prs+' PR':''}</div></span><button class="btn sm" data-a="sumsess" data-id="${esc(s.id)}">View</button></li>`}
   const r=it.r;return `<li><span class="li-ic">${actIcon(r.type)}</span><span class="nm"><b>${esc(actName(r.type))}</b><div class="sub">${nice(r.date)} · ${r1(num(r.km))} km · ${mmss(r.sec)} · ${mmss(r.sec/num(r.km))}/km</div></span><button class="btn sm" data-a="sumrun" data-id="${esc(r.id)}">View</button></li>`}).join('')+'</ul>'}
 const actIcon=t=>ic(({walk:'walk',ride:'ride',hike:'hike'})[t]||'run');
 const actName=t=>({walk:'Walk',ride:'Ride',hike:'Hike'})[t]||'Run';
@@ -395,8 +400,8 @@ function challengesHTML(){
  let pDays=0;for(let d=m0;d<=t;d=addDays(d,1)){if(totals(d).p>=tgt(d).p*.9)pDays++}
  const pGoal=Math.round(days*.75);
  const row=(icon,n,v,g,u)=>`<div style="margin-bottom:10px"><div class="row between small"><span>${icon} ${n}</span><b>${fmt(v)} / ${g}${u}</b></div><div class="bar"><i class="${v>=g?'ok':''}" style="width:${Math.min(100,v/g*100)}%"></i></div></div>`;
- return `<div class="card"><div class="hd"><h3>${esc(parse(t).toLocaleDateString(undefined,{month:'long'}))} challenges</h3></div>
- ${row(ic('lift'),'Workouts',wDone,wGoal,'')}${row(ic('route'),'Distance walked or run',km,kmGoal,' km')}${row(ic('egg'),'Days protein hit',pDays,pGoal,'')}</div>`}
+ return `<div class="card chal"><div class="hd"><h3>${esc(parse(t).toLocaleDateString(undefined,{month:'long'}))} challenges</h3></div>
+ ${row(ic('lift'),'Workouts',wDone,wGoal,'')}${row(ic('run'),'Distance walked or run',km,kmGoal,' km')}${row(ic('food'),'Days protein hit',pDays,pGoal,'')}</div>`}
 
 /* ================= TRAIN ================= */
 let wDate=today(),wDay=DAYKEYS[new Date().getDay()],cur=null;
@@ -674,7 +679,7 @@ function renderProgress(){
  const w=Math.max(1,weekOf(t)),L=st.auto!==false?autoPlan(w):null,cw=L?L[L.length-1]:null,M=macrosFor(cw?cw.k:st.k);
  const rd=readiness();
  $('v-progress').innerHTML=`<div class="top"><div><div class="eyebrow">Progress</div><h1>Your trends</h1></div></div>
- <div class="kpis"><div class="kpi"><b>${a!=null?r1(a)+' '+u:'–'}</b><span>7-day average ${I('avg')}</span></div><div class="kpi"><b>${rate!=null?(rate>=0?'−':'+')+r1(Math.abs(rate))+' '+u:'–'}</b><span>vs last week</span></div>
+ <div class="kpis"><div class="kpi"><b>${a!=null?r1(a)+' '+u:'–'}</b><span>7-day average ${I('avg')}</span></div><div class="kpi">${rate!=null?`<b>${(rate>=0?'−':'+')+r1(Math.abs(rate))+' '+u}</b>`:`<b class="kpi-wait">Ready next week</b>`}<span>vs last week</span></div>
  <div class="kpi"><b>${goal?r1(Math.abs(toGo))+' '+u:'–'}</b><span>${goal?'to go to '+goal:'Set a goal weight in Settings'}</span></div><div class="kpi"><b>${eta?parse(eta).toLocaleDateString(undefined,{month:'short',year:'numeric'}):'–'}</b><span>goal date at this pace</span></div></div>
  ${goal?`<div class="card"><div class="row between small"><span>Start ${r1(startW)}</span><b>${Math.round(pct)}% there</b><span>Goal ${goal}</span></div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div></div>`:''}
  <details class="card wpast"><summary><b>Log a past weigh-in or measurements</b></summary><p class="mute small">Today's weigh-in is on the Today tab. Use this for other dates or to add measurements.</p><div class="grid2"><label class="f">Date<input type="date" id="gDate" value="${t}"></label><label class="f">Weight (${u})<input type="number" inputmode="decimal" id="gW"></label></div>
@@ -697,12 +702,12 @@ function renderProgress(){
  <div class="card"><div class="hd"><h3>Progress photos</h3></div><p class="mute small" style="margin-top:0">Same spot, light and time of day every 2–4 weeks. Photos stay on this phone and are not in backups.</p>
  <div class="grid2"><select id="pPose"><option>Front</option><option>Side</option><option>Back</option></select><label class="btn">${ic('cam')} Add photo<input type="file" accept="image/*" id="pFile" hidden></label></div><div id="pCmp" style="margin-top:10px"></div><div id="pGrid"></div></div>
  <div class="card"><div class="hd"><h3>Recent weigh-ins</h3></div><ul class="list">${list.slice(-10).reverse().map(x=>`<li><span class="nm">${nice(x.id)}</span><span>${esc(x.w)} ${u}${x.waist?' · waist '+esc(x.waist):''}</span><button class="btn sm quiet" data-a="delweigh" data-id="${esc(x.id)}" aria-label="Delete">${ic('x')}</button></li>`).join('')||'<li class="mute">No weigh-ins yet.</li>'}</ul></div>`;
- drawWeights();heat();liftSelect();renderPhotos();
+ $('v-progress').insertAdjacentHTML('beforeend',challengesHTML());drawWeights();heat();liftSelect();renderPhotos();
 }
 const MEAS_DEF=[['waist','Waist'],['chest','Chest'],['arms','Arms (flexed)'],['hips','Hips'],['thigh','Thigh'],['neck','Neck']];
 const MEASL=()=>(ST().meas&&ST().meas.length)?ST().meas:MEAS_DEF;
 function drawWeights(){const list=weighList(),from=addDays(today(),-wRange);const pts=list.filter(x=>x.id>=from).map(x=>({x:+parse(x.id),y:num(x.w),y2:avg7(list,x.id)}));
- chart($('gChart'),pts,{goal:num(ST().goal)||null,y2:1,empty:'Log your first weigh-in to start the chart'})}
+ const few=list.length<3;chart($('gChart'),few?[]:pts,{goal:num(ST().goal)||null,y2:1,empty:list.length?`Weigh in 3 times to see your trend. ${list.length} of 3 so far.`:'Log your first weigh-in to start the chart'})}
 function chart(svg,pts,opt){if(!svg)return;const W=svg.clientWidth||600,H=svg.clientHeight||200,L=40,R=8,T=12,B=24;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" style="fill:var(--mute)" font-size="14">${esc(opt.empty||'')}</text>`;return}
  const xs=pts.map(p=>p.x),ys0=pts.flatMap(p=>[p.y,p.y2]).filter(v=>v!=null);if(opt.goal){const lo=Math.min(...ys0),hi=Math.max(...ys0);if(opt.goal<lo-(hi-lo+2)*1.5||opt.goal>hi+(hi-lo+2)*1.5)opt={...opt,goal:null}}const ys=ys0.concat(opt.goal?[opt.goal]:[]);
@@ -721,7 +726,7 @@ function heat(){const el=$('heat');if(!el)return;const end=addDays(monOf(today()
  let h='';for(let d=start;d<=end;d=addDays(d,1)){const v=byDate[d]||0;h+=`<i class="${d>today()?'fut':v>=18?'l3':v>=10?'l2':v>0?'l1':''}" title="${d}"></i>`}el.innerHTML=h}
 function volumeHTML(){const mon=monOf(today()),c={};Object.values(S.sessions).filter(s=>s.date>=mon).forEach(s=>s.ex.forEach(e=>{const n=e.sets.filter(x=>!x.wu&&(x.d||num(x.r))).length;if(n){const m=muscleOf(e.n);c[m]=(c[m]||0)+n}}));
  const ms=['Chest','Back','Shoulders','Biceps','Triceps','Quads','Hamstrings','Glutes','Calves','Abs'];
- return ms.map(m=>{const v=c[m]||0;return `<div><div class="row between"><span>${m}</span><span class="mute">${v} sets</span></div><div class="bar"><i class="${v>=10?'ok':'low'}" style="width:${Math.min(100,v/20*100)}%"></i></div></div>`}).join('')+'<p class="mute tiny">Full colour = 10 or more sets, a good weekly target for growth.</p>'}
+ return ms.map(m=>{const v=c[m]||0;return `<div><div class="row between"><span>${m}</span><span class="mute">${v} set${v===1?"":"s"}</span></div><div class="bar"><i class="${v>=10?'ok':'low'}" style="width:${Math.min(100,v/20*100)}%"></i></div></div>`}).join('')+'<p class="mute tiny">Full colour = 10 or more sets, a good weekly target for growth.</p>'}
 function liftSelect(){const sel=$('gLift');const names=[...new Set(Object.values(S.sessions).flatMap(s=>s.ex.filter(e=>e.sets.some(x=>!x.wu&&num(x.w)&&num(x.r))).map(e=>e.n)))].sort();
  sel.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('')||'<option value="">Log a workout to see strength trends</option>';if(liftSelect.v&&names.includes(liftSelect.v))sel.value=liftSelect.v;
  sel.onchange=()=>{liftSelect.v=sel.value;drawLift()};drawLift()}
