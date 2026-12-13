@@ -88,6 +88,15 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('change split from settings',async()=>{await pg.goto(BASE+'#more');await W(300);await click('[data-a=splitpick]');await click('[data-a=sbpreset][data-k=bro]');await click('[data-a=sbpreset][data-k=bro]');ok(await ev(()=>ST().plan.tpl==='bro'&&Object.keys(ST().plan.days).length===5),'not switched');
   await click('[data-a=splitpick]');await click('[data-a=sbmine]');await click('[data-a=sbrm][data-d=mon][data-i="0"]');await click('[data-a=sbsave]');ok(await ev(()=>ST().plan.tpl==='custom'&&ST().plan.days.mon.ex.length===4),'edit not saved')});
 
+ console.log('Design and no-scale food');
+ await test('today shows the split ring and first-week card',async()=>{await onboard();await pg.goto(BASE+'#today');await W(300);ok(await pg.$('.ringwrap.split'),'no split ring');ok(await pg.$('.w1'),'no first week card');await click('[data-a=w1hide]');ok(!(await pg.$('.w1')),'did not hide')});
+ await test('progress tabs switch and hide empty cards',async()=>{await pg.goto(BASE+'#progress');await W(300);ok(await pg.$('.ptabs'),'no tabs');await click('[data-a=ptab][data-t=strength]');await W(200);
+  const r=await ev(()=>({vis:[...document.querySelectorAll('#v-progress [data-ptab]')].filter(c=>!c.hidden).map(c=>c.dataset.ptab),soon:!!document.querySelector('.soon')}));ok(r.vis.every(x=>x==='strength'),'wrong tab cards '+r.vis);ok(r.soon,'no coming soon card')});
+ await test('hand portion logging and measures',async()=>{await pg.goto(BASE+'#food');await W(300);await click('[data-a=hand][data-k=palm]');ok(await ev(()=>(dayRec(today()).items||[]).some(x=>x.n==='Palm of protein')),'palm not logged');
+  await click('[data-a=addfood]');await pg.type('#fq','white rice');await W(200);await click('[data-a=pickfood]');await click('[data-a=fmeas][data-g="158"]');ok(await ev(()=>$('fAmt').value==='158'),'cup not set');await click('[data-a=close]');
+  await ev(()=>{ST().hands=true;save();renderFood()});ok(await ev(()=>/hand portions/.test(document.querySelector('#v-food .hands h3').textContent)),'hands mode off');await ev(()=>{ST().hands=false;save()})});
+ await test('every glossary source exists',async()=>{const bad=await ev(()=>Object.values(GLOSS_SRC).flat().filter(k=>!SRC[k]));ok(!bad.length,bad.join(','))});
+
  console.log('Tour');
  await test('tour starts after setup and walks every step',async()=>{await onboard({tour:1});await W(1200);ok(await pg.$('#tBox'),'tour did not start');
   const n=await ev(()=>TOUR.length);for(let i=0;i<n;i++){await W(450);ok(await pg.$('#tBox'),'box missing at step '+(i+1));await click('[data-a=tournext]')}

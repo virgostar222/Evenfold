@@ -6,6 +6,8 @@
 /* ---------- hooks: run extra code after the app's own render functions ---------- */
 const AFTER={};
 function installFeatures(){
+ if(typeof pickFood==='function'&&!pickFood._m){const op=pickFood;window.pickFood=function(f){op(f);const M=foodMeasures(f);const row=document.querySelector('#fPick [data-a=mult]');
+  if(M&&row)row.parentElement.insertAdjacentHTML('beforebegin',`<div class="mute small" style="margin-top:10px">No scale? Pick a size</div><div class="sbnames">${M.map(([l,g])=>`<button class="chip sm" data-a="fmeas" data-g="${g}">${esc(l)}</button>`).join('')}</div>`)};window.pickFood._m=1}
  if(typeof obFinish==='function'&&!obFinish._t){const of=obFinish;window.obFinish=function(...a){const r=of.apply(this,a);if(!localStorage.getItem(TOURK))setTimeout(startTour,700);return r};window.obFinish._t=1}
  ['renderToday','renderTrain','renderCardio','renderFood','renderProgress','renderMore'].forEach(n=>{
   const o=window[n];if(!o||o.__w)return;const f=function(...a){const r=o.apply(this,a);try{AFTER[n]&&AFTER[n](...a)}catch(e){console.error(e);window.logErr&&logErr(e)}return r};f.__w=1;window[n]=f});
@@ -284,6 +286,7 @@ function settingsHTML(){const st=ST(),u=U(),kg=u==='kg';
  <div class="mute small" style="margin-bottom:6px">Meals in your food log</div>
  <ul class="list">${MEALSL().map((m,i,a)=>`<li><input data-meal="${i}" value="${esc(m)}" class="grow" style="width:auto;min-height:38px"><button class="icon-btn sm" data-a="mealrm" data-i="${i}" aria-label="Remove" ${a.length>1?'':'disabled'}>${ic('x')}</button></li>`).join('')}</ul>
  <div class="row" style="margin-top:8px"><input id="mealNew" class="grow" style="width:auto" placeholder="Add a meal, e.g. Pre-workout"><button class="btn" data-a="mealadd">Add</button></div>
+ ${tog('hands','Track food with hand portions',!!st.hands,'For people who do not weigh food. Shows your day as palms, cupped hands, thumbs and fists.')}
  ${prow('Water glass size',sel('glass',[[200,'200 ml'],[250,'250 ml'],[330,'330 ml'],[500,'500 ml']],st.glass||250))}</div>
  <div class="card"><div class="hd"><h3>Sounds and feel</h3></div>
  ${tog('notify','Rest timer notifications',!!st.notify,'Pings you when rest is over while you are in another app. Needs the app on your Home Screen.')}${tog('sound','Timer sounds',st.sound!==false)}${tog('voice','Voice cues',st.voice!==false,'Spoken counts in the interval timer and run plans.')}${tog('haptics','Vibration',st.haptics!==false)}</div>
@@ -340,7 +343,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -686,3 +689,49 @@ document.addEventListener('keydown',e=>{if(tourI>=0&&e.key==='Escape')tourEnd()}
 addEventListener('resize',()=>{if(tourI>=0)tourShow()});
 (function(){const o=AFTER.renderMore;AFTER.renderMore=(...a)=>{o&&o(...a);const h=[...document.querySelectorAll('#v-more .card')].find(c=>c.querySelector('h3')?.textContent==='Help');
  if(h){const bt=h.querySelector('[data-a=report2]');bt&&bt.insertAdjacentHTML('beforebegin',`<button class="btn block" style="margin-bottom:8px" data-a="tourstart">${ic('play')} Replay the app tour</button>`)}}})();
+
+/* ================= progress tabs + hide empty ================= */
+let ptab='body';
+const PTABS={body:['Weight','Weekly check-in','Estimated calorie burn','Measurements','Progress photos','Recent weigh-ins'],strength:['Training consistency','Sets per muscle this week','Muscle readiness','Strength','Personal records','Rep ranges, last 4 weeks'],habits:['Nutrition trends','Sleep and steps, last 7 days']};
+(function(){const o=AFTER.renderProgress;AFTER.renderProgress=(...a)=>{o&&o(...a);const v=$('v-progress');if(!v)return;
+ const lifted=Object.values(S.sessions).some(s=>doneSets(s)),hab=Object.values(S.days).some(d=>num(d.steps)||num(d.sleep));
+ const cards=[...v.querySelectorAll(':scope > .card, :scope > details.card')];const waiting=[];
+ const tabOf=h=>Object.keys(PTABS).find(k=>PTABS[k].includes(h));
+ for(const c of cards){const h=c.querySelector('h3')?.textContent.trim();if(c.classList.contains('wpast')){c.dataset.ptab='body';continue}
+  const t=h&&tabOf(h);if(!t)continue;c.dataset.ptab=t;
+  const empty=c.querySelector('.empty')||(PTABS.strength.includes(h)&&!lifted)||(h==='Sleep and steps, last 7 days'&&!hab);
+  if(empty&&h!=='Progress photos'){c.dataset.empty=1;waiting.push([t,h])}}
+ const nm={body:'Body',strength:'Strength',habits:'Habits'};
+ const seg=`<div class="seg ptabs" role="tablist">${Object.keys(nm).map(k=>`<button role="tab" class="${ptab===k?'on':''}" data-a="ptab" data-t="${k}">${nm[k]}</button>`).join('')}</div>`;
+ const anchor=v.querySelector('.rc-mini')||v.querySelector('.kpis');anchor.insertAdjacentHTML('afterend',seg);
+ const short={'Sets per muscle this week':'Sets per muscle','Rep ranges, last 4 weeks':'Rep ranges','Sleep and steps, last 7 days':'Sleep and steps','Estimated calorie burn':'Calorie burn'};
+ const w=waiting.filter(x=>x[0]===ptab);
+ v.querySelectorAll('[data-ptab]').forEach(c=>{c.hidden=c.dataset.ptab!==ptab||!!c.dataset.empty});
+ const msg={strength:'Log your first workout and these fill in.',habits:'Log steps or sleep on the Food tab and these fill in.',body:'Keep weighing in and logging and these fill in.'};
+ if(w.length)v.insertAdjacentHTML('beforeend',`<div class="card soon"><div class="hd"><h3>Coming soon</h3></div><p class="mute small" style="margin-top:0">${msg[ptab]}</p><div class="sbvol">${w.map(x=>`<span class="chip">${esc(short[x[1]]||x[1])}</span>`).join('')}</div></div>`)}})();
+function XG(b){return{ptab:()=>{ptab=b.dataset.t;renderProgress()}}}
+
+/* ================= hand portions ================= */
+const HAND_IC={
+ palm:'<svg viewBox="0 0 32 32" class="hic"><path d="M9 28V12a2 2 0 0 1 4 0v-6a2 2 0 0 1 4 0v-1a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v13c0 5-3 8-8 8h-1c-3 0-5-1-6-3l-4-6a2 2 0 0 1 3-2l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ cup:'<svg viewBox="0 0 32 32" class="hic"><path d="M4 14h24c0 7-5 12-12 12S4 21 4 14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 14c0-2 2-4 6-4s6 2 6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ thumb:'<svg viewBox="0 0 32 32" class="hic"><path d="M13 29V9a3 3 0 0 1 6 0v20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ fist:'<svg viewBox="0 0 32 32" class="hic"><rect x="6" y="8" width="20" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8v6M16 8v6M21 8v6M6 18h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
+function handPer(){const f=S.profile&&S.profile.sex==='f';return{
+ palm:{n:'Palm of protein',lbl:'palms',what:'protein',k:f?130:145,p:f?22:24,c:2,f:f?4:4.5},
+ cup:{n:'Cupped hand of carbs',lbl:'cupped hands',what:'carbs',k:f?110:120,p:3,c:f?22:25,f:1},
+ thumb:{n:'Thumb of fats',lbl:'thumbs',what:'fats',k:f?90:100,p:2,c:2,f:f?8:9},
+ fist:{n:'Fist of vegetables',lbl:'fists',what:'veggies',k:25,p:1.5,c:5,f:0}}}
+function handTargets(T){const H=handPer(),palm=Math.max(2,Math.round(T.p/H.palm.p)),cup=Math.max(0,Math.round((T.c-palm*2)/H.cup.c)),thumb=Math.max(1,Math.round((T.f-palm*H.palm.f-cup)/H.thumb.f));return{palm,cup,thumb,fist:Math.max(4,palm)}}
+function handEaten(items){const H=handPer(),t={p:0,c:0,f:0},fist=items.filter(x=>x.n===H.fist.n).length;items.forEach(x=>{t.p+=num(x.p);t.c+=num(x.c);t.f+=num(x.f)});
+ return{palm:t.p/H.palm.p,cup:t.c/H.cup.c,thumb:t.f/H.thumb.f,fist}}
+function handCardHTML(){const T=tgt(fDate),H=handPer(),items=dayRec(fDate).items||[],tg=handTargets(T),e=handEaten(items),on=!!ST().hands;
+ return `<div class="card hands"><div class="hd"><h3>${on?'Your day in hand portions':'No scale? Use your hand'}</h3>${I('hands')}</div>
+ ${on?'':`<p class="mute small" style="margin-top:0">Tap to log one portion to ${esc(nowMeal())}. Your hand grows with your body, so portions scale to you.</p>`}
+ <div class="hgrid">${['palm','cup','thumb','fist'].map(k=>`<button class="hbtn" data-a="hand" data-k="${k}" aria-label="Log a ${H[k].n.toLowerCase()}">${HAND_IC[k]}<b>${on?`${r1(e[k])} / ${tg[k]}`:'+1'}</b><span>${on?esc(H[k].lbl):esc(H[k].what)}</span></button>`).join('')}</div>
+ ${on?`<p class="mute small" style="margin:10px 0 0">Daily target from your plan: ${tg.palm} palms of protein, ${tg.cup} cupped hands of carbs, ${tg.thumb} thumbs of fats, ${tg.fist}+ fists of vegetables. Tap a hand to log one portion to ${esc(nowMeal())}.</p>`:''}</div>`}
+(function(){const o=AFTER.renderFood;AFTER.renderFood=(...a)=>{o&&o(...a);const v=$('v-food');if(!v)return;const top=v.querySelector('.card');if(!top)return;
+ if(ST().hands){top.insertAdjacentHTML('beforebegin',handCardHTML())}else{const meals=v.querySelectorAll('.meal');const last=meals[meals.length-1];(last||top).insertAdjacentHTML('afterend',handCardHTML())}}})();
+function XH(b){return{
+ hand:()=>{const H=handPer()[b.dataset.k],m=nowMeal();setDay(fDate,rec=>rec.items.push({n:H.n,q:'1 '+H.lbl.replace(/s$/,'').replace(/es$/,'e'),m,k:H.k,p:H.p,c:H.c,f:H.f}));renderFood();toast('Added to '+m)},
+ fmeas:()=>{$('fAmt').value=b.dataset.g;$('fAmt').oninput()}}}

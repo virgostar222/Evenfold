@@ -174,6 +174,9 @@ const SRC={
  refalo:['Refalo et al. 2023, Sports Med: training close to failure and muscle growth','https://pubmed.ncbi.nlm.nih.gov/36334240/'],
  schoenfeld17:['Schoenfeld et al. 2017, J Sports Sci: weekly sets and muscle growth','https://www.pubmed.gov/27433992/'],
  schoenfeld16:['Schoenfeld et al. 2016, J Strength Cond Res: longer rest between sets','https://pubmed.ncbi.nlm.nih.gov/26605807/'],
+ gibson:['Gibson et al. 2016, J Nutr Sci: hands vs household measures for portion sizes','https://pmc.ncbi.nlm.nih.gov/articles/PMC4976119/'],
+ lichtman:['Lichtman et al. 1992, N Engl J Med: self-reported vs actual intake','https://pubmed.ncbi.nlm.nih.gov/1454084/'],
+ pnhand:['Precision Nutrition: hand portion math','https://www.precisionnutrition.com/?p=144539'],
  freq:['Schoenfeld et al. 2016, Sports Med: training frequency and muscle growth','https://pubmed.ncbi.nlm.nih.gov/27102172/'],
  freq19:['Schoenfeld et al. 2019, J Sports Sci: how many times a week to train a muscle','https://pubmed.ncbi.nlm.nih.gov/30558493/'],
  acsm:['American College of Sports Medicine 2009: progression in resistance training','https://pubmed.ncbi.nlm.nih.gov/19204579/'],
@@ -184,12 +187,13 @@ const SRC={
  myplate:['USDA MyPlate','https://www.myplate.gov/'],
  off:['Open Food Facts: open food product database','https://world.openfoodfacts.org/'],
 };
-const GLOSS_SRC={rir:['refalo'],range:['acsm'],next:['acsm'],warm:['acsm'],rest:['schoenfeld16'],tdee:['mifflin','deurenberg','hall'],protein:['morton','helms','issnprot'],volume:['schoenfeld17'],recomp:['helms']};
+const GLOSS_SRC={hands:['pnhand','gibson','lichtman'],rir:['refalo'],range:['acsm'],next:['acsm'],warm:['acsm'],rest:['schoenfeld16'],tdee:['mifflin','deurenberg','hall'],protein:['morton','helms','issnprot'],volume:['schoenfeld17'],recomp:['helms']};
 const LEARN_SRC={2:['acsm'],3:['garthe','helms'],4:['issnprot'],6:['watson','paluch']};
 function srcHTML(ids){ids=(ids||[]).filter(k=>SRC[k]);return ids.length?`<div class="srcs"><b>Sources</b>${ids.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join('')}</div>`:''}
 
 
 const GLOSS={
+ hands:['Logging without a scale','A palm of protein is about 20 to 25 g of protein. A cupped hand of carbs is about 20 to 25 g of carbs. A thumb of fats is about 8 to 9 g of fat. A fist of vegetables is about 25 kcal. These are rough. In one study, hand and cup estimates of foods like rice and pasta were often off by around half, and people in another study reported eating 47% less than they really ate. That is fine for building habits. If your weight stops moving for 2 to 3 weeks, weigh your food for a few days to check your eye.'],
  rir:['Reps in reserve (RIR)','How many more good reps you could have done when you stopped. RIR 2 means you stopped with 2 reps left in the tank. Beginners usually guess too high, so push a little harder than feels natural while keeping good form.'],
  range:['Rep ranges','"3 × 8–12" means 3 working sets of 8 to 12 reps. Pick a weight you can lift at least 8 times. When you can do 12 on every set, add weight next time and start back at 8. This is called double progression.'],
  next:['Next target','The app looks at your last sessions for this exercise and suggests weight × reps. It adds weight when you hit the top of the rep range on every set, adds a rep when you did not, and lowers the load if you have stalled or are going backwards.'],
@@ -215,3 +219,22 @@ const LEARN=[
  ['Sleep, steps and stress',`<p>Get at least 7 hours of sleep. Short sleep raises hunger and lowers strength. Walk more during the day: more daily steps are linked to a longer life, with the benefit leveling off around 8,000 to 10,000 steps for adults under 60. A short walk after meals adds up.</p>`],
  ['When to see a professional',`<p>Stop an exercise if you feel sharp pain, numbness or dizziness. Talk to a doctor before starting if you have a heart condition, high blood pressure, are pregnant, or have an injury. This app gives general guidance, not medical advice.</p>`],
 ];
+
+// No-scale measures: [label, amount in the food's own unit]. Typical values; packaged foods vary.
+const MEAT_SZ=[['Small, 3 oz',85],['Palm size, 4 oz',115],['Large, 6 oz',170]];
+const FOOD_MEAS={
+ 'White rice, cooked':[['1/2 cup',79],['1 cup',158]],'Brown rice, cooked':[['1/2 cup',98],['1 cup',195]],'Quinoa, cooked':[['1/2 cup',93],['1 cup',185]],
+ 'Pasta, cooked':[['1/2 cup',70],['1 cup',140],['Restaurant plate, 2 cups',280]],'Black beans, cooked':[['1/2 cup',86],['1 cup',172]],'Lentils, cooked':[['1/2 cup',99],['1 cup',198]],
+ 'Chickpeas, cooked':[['1/2 cup',82],['1 cup',164]],'Potato, baked':[['Small',138],['Medium',173],['Large',299]],'Sweet potato, baked':[['Small',60],['Medium',114],['Large',180]],
+ 'Broccoli':[['1 cup chopped',91]],'Spinach':[['1 cup raw',30],['1/2 cup cooked',90]],'Salad greens':[['1 cup',36],['Big bowl, 3 cups',108]],'Bell pepper':[['1 medium',119]],
+ 'Onion':[['1 medium',110],['1/4 cup chopped',40]],'Carrots':[['1 medium',61],['1 cup chopped',128]],'Green beans':[['1 cup',110]],'Cauliflower rice':[['1 cup',107]],
+ 'Cucumber':[['1/2 cucumber',150],['1 cup sliced',119]],'Tomato':[['1 medium',123]],'Blueberries':[['1/2 cup',74],['1 cup',148]],'Strawberries':[['1 cup halves',152]],
+ 'Mixed berries, frozen':[['1/2 cup',70],['1 cup',140]],'Grapes':[['1 cup',151]],'Greek yogurt, plain 0%':[['1 small tub, 3/4 cup',170],['1 cup',245]],
+ 'Cottage cheese 2%':[['1/2 cup',113],['1 cup',226]],'Egg whites':[['1 egg white',33],['1/2 cup',122]],'Avocado':[['1/4 avocado',38],['1/2 avocado',75],['1 avocado',150]],
+ 'Tofu, firm':[['1/2 cup',126],['Palm size slab',100]],'Cheddar cheese':[['1 slice',21],['1/4 cup shredded',28]],'Mozzarella, part-skim':[['1 stick',28],['1/4 cup shredded',28]],
+ 'Milk 2%':[['1/2 cup',125],['1 cup',250]],'Milk, skim':[['1/2 cup',125],['1 cup',250]],'Almond milk, unsweetened':[['1 cup',250]],'Orange juice':[['1 small glass',200],['1 cup',250]],
+};
+function foodMeasures(f){if(FOOD_MEAS[f.n])return FOOD_MEAS[f.n];
+ if(f.u==='g'&&f.a===100&&/chicken|beef|turkey|steak|pork|salmon|cod|tilapia|tuna|shrimp|turkey breast/i.test(f.n))return MEAT_SZ;
+ if(f.u==='g'&&f.a===28&&/almond|walnut|jerky/i.test(f.n))return [['Small handful',28],['Big handful',45]];
+ return null}
