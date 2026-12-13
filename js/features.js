@@ -6,7 +6,7 @@
 /* ---------- hooks: run extra code after the app's own render functions ---------- */
 const AFTER={};
 function installFeatures(){
- if(typeof foodSheet==='function'&&!foodSheet._h){const fs0=foodSheet;window.foodSheet=function(m){fs0(m);const t=document.querySelector('#fTabs');t&&t.insertAdjacentHTML('beforeend','<button data-a="ftab" data-t="hands">Hands</button>')};window.foodSheet._h=1}
+ if(typeof foodSheet==='function'&&!foodSheet._h){const fs0=foodSheet;window.foodSheet=function(m){fs0(m);if(!ST().aiKey){const g=document.querySelector('#sheetBody .grid3');g&&g.remove()}const t=document.querySelector('#fTabs');t&&t.insertAdjacentHTML('beforeend','<button data-a="ftab" data-t="hands">Hands</button>')};window.foodSheet._h=1}
  if(typeof foodResults==='function'&&!foodResults._h){const fr0=foodResults;window.foodResults=function(){if(fTab!=='hands')return fr0();document.querySelectorAll('#fTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='hands'));const H=handPer();
   $('fRes').innerHTML=`<p class="mute small" style="margin:4px 0 10px">No scale? Tap a hand portion to add it to ${esc(fMeal)}. ${I('hands')}</p><div class="hgrid">${['palm','cup','thumb','fist'].map(k=>`<button class="hbtn" data-a="handf" data-k="${k}">${HAND_IC[k]}<b>+1</b><span>${esc(H[k].what)}</span></button>`).join('')}</div>
   <ul class="list" style="margin-top:10px">${['palm','cup','thumb','fist'].map(k=>`<li><span class="nm"><b>${esc(H[k].n)}</b><div class="sub">About ${H[k].k} kcal · P ${H[k].p} · C ${H[k].c} · F ${H[k].f}</div></span></li>`).join('')}</ul>`};window.foodResults._h=1}
@@ -347,7 +347,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -743,3 +743,42 @@ function XH(b){return{
  sgsave:()=>{const v=num($('sgW').value);if(!v||v<30||v>700){toast('Enter a weight');return}ST().goal=v;save();closeSheet();renderProgress();toast('Goal saved')},
  hand:()=>{const H=handPer()[b.dataset.k],m=nowMeal();setDay(fDate,rec=>rec.items.push({n:H.n,q:'1 '+H.lbl.replace(/s$/,'').replace(/es$/,'e'),m,k:H.k,p:H.p,c:H.c,f:H.f}));renderFood();toast('Added to '+m)},
  fmeas:()=>{$('fAmt').value=b.dataset.g;$('fAmt').oninput()}}}
+
+/* ================= GPX import ================= */
+function parseGPX(txt){const doc=new DOMParser().parseFromString(txt,'application/xml');if(doc.querySelector('parsererror'))throw new Error('This file could not be read.');
+ const pts=[...doc.querySelectorAll('trkpt,rtept')].map(n=>{const t=n.querySelector('time'),e=n.querySelector('ele');return[+n.getAttribute('lat'),+n.getAttribute('lon'),t?Date.parse(t.textContent):NaN,e?+e.textContent:null]}).filter(p=>isFinite(p[0])&&isFinite(p[1]));
+ if(pts.length<2)throw new Error('No route points found in this file.');
+ const timed=pts.every(p=>isFinite(p[2]));const ty=(doc.querySelector('trk > type')?.textContent||'').toLowerCase();
+ let dist=0,splits=[],climb=0;const t0=timed?pts[0][2]:0;
+ for(let i=1;i<pts.length;i++){const d=hav(pts[i-1],pts[i]);const before=dist;dist+=d;
+  if(timed&&Math.floor(dist)>Math.floor(before)){const sec=(pts[i][2]-t0)/1000;splits.push(Math.round(sec-splits.reduce((a,b)=>a+b,0)))}
+  if(pts[i][3]!=null&&pts[i-1][3]!=null&&pts[i][3]>pts[i-1][3])climb+=pts[i][3]-pts[i-1][3]}
+ const type=/run/.test(ty)?'run':/ride|bik|cycl/.test(ty)?'ride':/hik/.test(ty)?'hike':/walk/.test(ty)?'walk':(ST().lastType||'run');
+ const sec=timed?Math.round((pts[pts.length-1][2]-t0)/1000):0,date=timed?new Date(t0).toISOString().slice(0,10):today();
+ const name=doc.querySelector('trk > name')?.textContent||'';
+ return{date,type,km:Math.round(dist*100)/100,sec,start:timed?t0:null,splits,pts:simplify(pts.map(p=>[p[0],p[1],isFinite(p[2])?p[2]:0])),best:timed?bestEfforts(pts):{},climb:Math.round(climb)||undefined,name,src:'gpx'}}
+document.addEventListener('change',async ev=>{if(ev.target.id!=='gpxFile')return;const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ try{const r=parseGPX(await f.text());if(r.km<0.05){toast('That route is too short to save');return}
+  const dup=Object.values(S.runs).find(x=>x.start&&r.start&&Math.abs(x.start-r.start)<60000);if(dup){toast('You already imported this activity');return}
+  const id=r.date+'_'+uid();S.runs[id]={id,...r,u:Date.now()};if(!r.sec)toast('Imported. The file had no times, so add your time in the summary.');save();renderCardio();runSummary(id,true)}
+ catch(e){toast(esc(e.message||'Could not import this file'))}});
+
+/* ================= settings menu ================= */
+let moreSec=null;
+addEventListener('hashchange',()=>{moreSec=null});
+const MORE_GROUPS=[
+ ['look','Appearance','Theme, colour, text size and motion',['Appearance','Display and accessibility'],'spark'],
+ ['me','Profile and goals','Name, body stats, targets and units',['Profile','Daily targets','Units','Body measurements'],'user'],
+ ['train','Training','Your split, rest times and workout options',['Your plan','Workouts'],'lift'],
+ ['food','Food','Meals, water, hand portions and AI logging',['Food','AI food logging (optional)'],'egg'],
+ ['alerts','Sounds and reminders','Timer sounds, haptics and reminders',['Sounds and feel','Reminders'],'clock'],
+ ['data','Backup and data','Save, restore and export your data',['Backup and data'],'save'],
+ ['help','Help and learning','Install, tour, problem reports and guides',['Install on your home screen','Help','Learn'],'bug']];
+function moreOpen(k){moreSec=k;renderMore();scrollTo(0,0)}
+(function(){const o=AFTER.renderMore;AFTER.renderMore=(...a)=>{o&&o(...a);const v=$('v-more');if(!v)return;
+ const cards=[...v.querySelectorAll(':scope > .card')],secOf=h=>MORE_GROUPS.find(g=>g[3].includes(h));
+ cards.forEach(c=>{const g=secOf(c.querySelector('h3')?.textContent.trim());c.dataset.msec=g?g[0]:'help';c.hidden=moreSec!==c.dataset.msec});
+ const top=v.querySelector('.top'),foot=v.querySelector(':scope > p.tiny');
+ if(!moreSec){top.insertAdjacentHTML('afterend',`<div class="card mmenu"><ul class="list">${MORE_GROUPS.map(([k,n,sub,,icn])=>`<li><button class="mrow" data-a="msec" data-k="${k}"><span class="li-ic">${ic(icn)}</span><span class="nm"><b>${n}</b><div class="sub">${sub}</div></span>${ic('chev')}</button></li>`).join('')}</ul></div>`)}
+ else{const g=MORE_GROUPS.find(x=>x[0]===moreSec);let at=top;g[3].forEach(h=>{const c=cards.find(c=>c.querySelector('h3')?.textContent.trim()===h);if(c){at.after(c);at=c}});top.querySelector('h1').textContent=g[1];top.insertAdjacentHTML('afterbegin',`<button class="icon-btn mback" data-a="msec" data-k="" aria-label="Back to settings"><span style="display:inline-flex;transform:rotate(180deg)">${ic('chev')}</span></button>`);foot&&(foot.hidden=true)}}})();
+function XI(b){return{msec:()=>moreOpen(b.dataset.k||null)}}

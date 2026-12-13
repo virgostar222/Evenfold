@@ -425,3 +425,8 @@ body:has(.timer.on) .toast{bottom:calc(var(--safeb) + 150px)}
 .kpi.kgoal{grid-column:1/-1;border:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.kpi.kgoal b{display:flex;align-items:center;gap:8px;font-size:18px}
 .toast{opacity:0;visibility:hidden;transition:transform .25s,opacity .2s,visibility 0s .25s}.toast.on{opacity:1;visibility:visible;transition:transform .25s,opacity .2s}
 body:has(.timer.on) .view.on{padding-bottom:96px}
+
+.mmenu .list li{padding:0}.mrow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--ink);font:inherit;text-align:left;padding:12px 0;cursor:pointer}
+.mrow .nm{flex:1}.mrow>svg.ic{color:var(--mute)}#v-more .top{gap:10px;justify-content:flex-start}#v-more .top>div{flex:1}.mback{flex:none}
+.welcome-art{display:flex;justify-content:center;margin:18px 0 8px}.welcome-art .ringwrap.split{width:150px}.welcome-art .ringwrap.split svg{width:150px;height:150px}
+.welcome-art .ringwrap.split{height:150px}

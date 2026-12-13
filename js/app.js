@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.6.2';
+const VERSION='1.7.0';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -228,11 +228,9 @@ function renderOnboarding(){
  const prog=`<div class="prog">${Array.from({length:N},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
  const ch=(field,val,title,sub)=>`<button class="choice ${p[field]==val?'on':''}" data-a="obset" data-f="${field}" data-v="${val}"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</button>`;
  let body='',next='Continue',back=s>0;
- if(s===0){body=`<div class="brand big">${WORDMARK}</div><h1>Two halves. One goal.</h1><p class="lead">Burn fat and build muscle at the same time. Your training and your food each do half the work.</p><p class="mute">Lifting, cardio and food in one app. If you are new, it walks you through every step. If you have been lifting for years, you get progression targets, effort tracking, custom programs and detailed stats.</p>
-  <ul class="hero-list"><li><i>${ic('lift')}</i><div><b>A plan made for you</b><div class="mute small">Pick your days and equipment. Every exercise comes with how-to tips.</div></div></li>
-  <li><i>${ic('up')}</i><div><b>Know what to lift next</b><div class="mute small">The app sets weight and rep targets from your last sessions.</div></div></li>
-  <li><i>${ic('run')}</i><div><b>Track runs and walks</b><div class="mute small">GPS distance, pace, splits and personal records.</div></div></li>
-  <li><i>${ic('lock')}</i><div><b>Your data stays on your phone</b><div class="mute small">No account needed. Export a backup any time.</div></div></li></ul>
+ if(s===0){body=`<div class="brand big">${WORDMARK}</div><h1>Two halves. One goal.</h1><p class="lead">Burn fat and build muscle at the same time. Your training and your food each do half the work.</p><p class="mute">Lifting, cardio and food in one app. Step-by-step help if you are new, and detailed targets and stats if you have been lifting for years.</p>
+  <div class="welcome-art">${splitRing(1,1,'','')}</div>
+  <p class="mute small" style="text-align:center">${ic('lock')} Free. No account. Your data stays on your phone.</p>
   <button class="btn quiet block" data-a="obimport">I have a backup to restore</button>`;next='Get started';back=false}
  if(s===1){const ft=Math.floor((p.heightCm||175)/2.54/12),inch=Math.round((p.heightCm||175)/2.54-ft*12);
   body=`<h1>About you</h1><p class="mute">Used to estimate your calories. It never leaves this phone.</p>
@@ -441,11 +439,11 @@ function renderTrain(keep){
   ${nt?`<div class="next">Next: ${r1(nt.w)} ${U()} × ${nt.r}${nt.dSets?` · ${nt.dSets>0?'+1 set':'−1 set'}`:''}</div>`:''}
   ${lowReady?`<div class="tiny" style="color:var(--warn)">${esc(m)} ${rd[m]}% recovered: keep 3 reps in reserve today ${I('ready')}</div>`:''}</div>
   <button class="icon-btn" data-a="exmenu" data-i="${i}" aria-label="Exercise options">${ic('more')}</button></div>
-  <div class="sets"><div class="sethd"><span>Set</span><span>Previous</span><span>${U()}</span><span>Reps</span><span>${ic('check')}</span></div>
+  <div class="sets"><div class="sethd"><span>Set</span><span>${l?'Previous':'Target'}</span><span>${U()}</span><span>Reps</span><span>${ic('check')}</span></div>
   ${e.sets.map((s,j)=>{const pv=l&&l.sets[s.wu?99:j-e.sets.slice(0,j).filter(x=>x.wu).length];
    const phW=s.wu?(s.pw||''):nt?r1(nt.w):pv?pv.w:'',phR=s.wu?(s.pr_||''):nt?nt.r:pv?pv.r:'';
    const wn=s.wu?'W':j+1-e.sets.slice(0,j).filter(x=>x.wu).length;
-   return `<div class="set ${s.d?'done':''}" data-j="${j}"><span class="n ${s.wu?'wu':''}">${wn}${s.pr?'<div class="pr">PR</div>':''}</span><span class="prev">${pv?esc(pv.w)+'×'+esc(pv.r):'–'}</span>
+   return `<div class="set ${s.d?'done':''}" data-j="${j}"><span class="n ${s.wu?'wu':''}">${wn}${s.pr?'<div class="pr">PR</div>':''}</span><span class="prev">${pv?esc(pv.w)+'×'+esc(pv.r):l?'–':s.wu?'easy':esc(e.t||'–')}</span>
    <input type="number" inputmode="decimal" data-k="w" ${ST().numIn==='keys'?'':'readonly'} value="${esc(s.w)}" placeholder="${esc(phW)}" aria-label="Weight">
    <input type="number" inputmode="numeric" data-k="r" ${ST().numIn==='keys'?'':'readonly'} value="${esc(s.r)}" placeholder="${esc(phR)}" aria-label="Reps">
    <button class="ck" data-a="done" data-i="${i}" data-j="${j}" aria-label="Mark set done">${ic('check',{w:2.6})}</button></div>`}).join('')}</div>
@@ -551,13 +549,13 @@ function recentFoods(){const seen=new Set(),out=[];const ds=Object.keys(S.days).
  for(const d of ds)for(const x of [...S.days[d].items].reverse()){if(!seen.has(x.n)){seen.add(x.n);out.push(x)}if(out.length>=25)return out}return out}
 function foodSheet(m){fMeal=m;fTab='all';pick=null;
  sheet('Add to '+m,`<div class="grid3" style="margin-bottom:10px"><button class="btn sm" data-a="ai" data-m="describe">${ic('spark')} Describe</button><button class="btn sm" data-a="ai" data-m="photo">${ic('cam')} Photo</button><button class="btn sm" data-a="ai" data-m="label">${ic('tag')} Label</button></div><input id="fq" placeholder="Search foods" autocomplete="off">
- <div class="seg" style="margin:10px 0" id="fTabs"><button class="on" data-a="ftab" data-t="all">All</button><button data-a="ftab" data-t="recent">Recent</button><button data-a="ftab" data-t="fav">${ic('star')} Saved</button><button data-a="ftab" data-t="meals">Meals</button></div>
+ <div class="seg" style="margin:10px 0" id="fTabs"><button class="on" data-a="ftab" data-t="all">All</button><button data-a="ftab" data-t="recent">Recent</button><button data-a="ftab" data-t="fav">Saved</button><button data-a="ftab" data-t="meals">Meals</button></div>
  <div id="fPick"></div><div class="sres" id="fRes"></div>
  <details style="margin-top:12px"><summary>Create a food</summary><div class="grid2" style="margin-top:8px">
  <label class="f" style="grid-column:1/-1">Name<input id="cN"></label><label class="f">Per amount<input type="number" inputmode="decimal" id="cA" value="1"></label><label class="f">Unit<input id="cU" value="serving"></label>
  <label class="f">Calories<input type="number" inputmode="decimal" id="cK"></label><label class="f">Protein g<input type="number" inputmode="decimal" id="cP"></label><label class="f">Carbs g<input type="number" inputmode="decimal" id="cC"></label><label class="f">Fat g<input type="number" inputmode="decimal" id="cF"></label></div>
  <button class="btn block" style="margin-top:8px" data-a="savecustom">Save to my foods</button></details>
- <p class="mute tiny" style="margin-top:10px">Barcode scanning and a bigger food database are on the roadmap.</p>`,()=>{$('fq').oninput=foodResults;foodResults()})}
+ `,()=>{$('fq').oninput=foodResults;foodResults()})}
 function foodResults(){const q=($('fq')?.value||'').trim().toLowerCase(),favs=ST().favs||[];let list;
  document.querySelectorAll('#fTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===fTab));
  if(fTab==='meals'){const ms=(ST().meals||[]).filter(x=>!q||x.n.toLowerCase().includes(q));
@@ -589,14 +587,16 @@ function renderCardio(){
  const mKm=Object.values(S.runs).filter(r=>r.date>=today().slice(0,8)+'01').reduce((a,r)=>a+num(r.km),0);
  $('v-cardio').innerHTML=`<div class="top"><div><div class="eyebrow">Cardio</div><h1>Run, walk, ride</h1></div></div>
  <div class="card"><div class="seg" id="ctype">${['run','walk','ride','hike'].map(t=>`<button class="${(ST().lastType||'walk')===t?'on':''}" data-a="ctype" data-t="${t}">${actIcon(t)} ${actName(t)}</button>`).join('')}</div>
- <button class="btn pri block" style="margin-top:12px;min-height:58px;font-size:18px" data-a="gpsstart">${ic('dot',{fill:1})} Start GPS tracking</button>
- <p class="mute tiny" style="margin:8px 0 0">Keep the app open with the screen on while you move. Web apps on iPhone can't track GPS with the screen locked yet, so the screen stays awake while recording.</p></div>
- <div class="kpis"><div class="kpi"><b>${r1(wkKm)} km</b><span>this week</span></div><div class="kpi"><b>${r1(mKm)} km</b><span>this month</span></div></div>
- <div class="card"><div class="hd"><h3>Personal records</h3></div><ul class="list">${prs.map(([n,v])=>`<li><span class="nm">${n}</span><b>${v}</b></li>`).join('')}</ul></div>
- <div class="card"><div class="hd"><h3>Log manually</h3></div><p class="mute small" style="margin-top:0">Did it on a treadmill or another app? Add it here.</p>
- <div class="grid2"><label class="f">Date<input type="date" id="rDate" value="${today()}"></label><label class="f">Type<select id="rType">${['run','walk','ride','hike'].map(t=>`<option value="${t}">${actName(t)}</option>`).join('')}</select></label>
+ <label class="btn pri block" style="margin-top:12px;min-height:54px;font-size:17px">${ic('route')} Import a run from your watch or app<input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden></label>
+ <p class="mute small" style="margin:8px 0 0">Record as usual with your watch, Apple Fitness or Strava, then export the activity as a GPX file and pick it here. You get the route, splits and records. ${I('gpx')}</p></div>
+ <div class="card"><div class="hd"><h3>Log manually</h3></div><p class="mute small" style="margin-top:0">Treadmill, class, or no file? Add the distance and time.</p>
+ <div class="grid2"><label class="f">Date<input type="date" id="rDate" value="${today()}"></label><label class="f">Type<select id="rType">${['run','walk','ride','hike'].map(t=>`<option value="${t}" ${(ST().lastType||'walk')===t?'selected':''}>${actName(t)}</option>`).join('')}</select></label>
  <label class="f">Distance km<input type="number" inputmode="decimal" id="rKm"></label><label class="f">Time (mm:ss or h:mm:ss)<input id="rTime" placeholder="32:30"></label></div>
  <button class="btn block" style="margin-top:10px" data-a="addrun">Save activity</button></div>
+ ${runs.length?`<div class="kpis"><div class="kpi"><b>${r1(wkKm)} km</b><span>this week</span></div><div class="kpi"><b>${r1(mKm)} km</b><span>this month</span></div></div>
+ <div class="card"><div class="hd"><h3>Personal records</h3></div><ul class="list">${prs.filter(x=>x[1]!=='–').map(([n,v])=>`<li><span class="nm">${n}</span><b>${v}</b></li>`).join('')||'<li class="mute">Run 1 km or more to set your first record.</li>'}</ul></div>`:''}
+ <div class="card"><div class="hd"><h3>Screen-on tracking</h3></div><p class="mute small" style="margin-top:0">Track with this phone's GPS. iPhones pause web apps when the screen locks, so the screen stays on while recording. Best with the phone on a bike mount or armband.</p>
+ <button class="btn block" data-a="gpsstart">${ic('dot',{fill:1})} Start tracking</button></div>
  <div class="card"><div class="hd"><h3>Activities</h3></div>${runs.length?'<ul class="list">'+runs.slice(0,30).map(r=>`<li><span class="li-ic">${actIcon(r.type)}</span><span class="nm"><b>${esc(actName(r.type))}</b> <span class="sub">${nice(r.date)}</span><div class="sub">${r1(num(r.km))} km · ${mmss(r.sec)} · ${mmss(r.sec/num(r.km))}/km</div></span><button class="btn sm" data-a="sumrun" data-id="${esc(r.id)}">View</button></li>`).join('')+'</ul>':'<div class="empty">No activities yet. Start with a 20-minute walk.</div>'}</div>`}
 function cardioPRs(){const rs=Object.values(S.runs).filter(r=>(r.type||'run')==='run'&&num(r.km)>0);
  const best=d=>{const c=rs.filter(r=>num(r.km)>=d).map(r=>r.best&&r.best[d]?r.best[d]:r.sec/num(r.km)*d);return c.length?mmss(Math.min(...c)):'–'};
@@ -786,7 +786,7 @@ async function aiRun(mode){const out=$('aiOut'),txt=$('aiTxt').value.trim();if(m
 /* ================= MORE / SETTINGS ================= */
 function renderMore(){const st=ST(),P=S.profile,T=tgt(today()),u=U();
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
- $('v-more').innerHTML=`<div class="top"><div><div class="eyebrow">Settings</div><h1>You</h1></div><a class="icon-btn" href="#today" aria-label="Back">${ic('x')}</a></div>
+ $('v-more').innerHTML=`<div class="top"><div><h1>Settings</h1></div><a class="icon-btn" href="#today" aria-label="Back">${ic('x')}</a></div>
  ${standalone?'':`<div class="card"><h3>Install on your home screen</h3><ol class="cues"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><p class="mute small">On Android Chrome, use the menu › Install app.</p></div>`}
  <div class="card"><div class="hd"><h3>Appearance</h3></div>
  <div class="seg" style="margin-bottom:12px">${[['dark','Dark'],['light','Light'],['auto','Auto']].map(([k,l])=>`<button class="${(st.theme||'dark')===k?'on':''}" data-a="settheme" data-t="${k}">${l}</button>`).join('')}</div>

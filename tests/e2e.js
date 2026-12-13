@@ -74,7 +74,7 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('weekly report card',async()=>{await pg.goto(BASE+'#progress');await W(300);await click('[data-a=report]');ok(/[ABCDF]/.test(await ev(()=>document.querySelector('.rc-grade').textContent)),'no grade');await click('[data-a=close]')});
  await test('journal post',async()=>{await pg.goto(BASE+'#profile');await W(300);await click('[data-a=newpost]');await pg.type('#jTxt','Test post');await click('[data-a=savepost]');await W(300);ok((await ev(()=>document.getElementById('jFeed').innerText)).includes('Test post'),'post missing')});
  await test('badges compute',async()=>{const n=await ev(()=>badgeList().filter(b=>b.got).length);ok(n>=3,'earned '+n)});
- await test('settings: add a measurement',async()=>{await pg.goto(BASE+'#more');await W(300);await pg.type('#measNew','Calves');await click('[data-a=measadd]');ok(await ev(()=>MEASL().some(m=>m[1]==='Calves')),'not added')});
+ await test('settings: add a measurement',async()=>{await pg.goto(BASE+'#more');await W(300);await ev(()=>moreOpen('me'));await W(200);await pg.type('#measNew','Calves');await click('[data-a=measadd]');ok(await ev(()=>MEASL().some(m=>m[1]==='Calves')),'not added')});
  await test('settings: lb to kg converts data',async()=>{const w0=await ev(()=>weighList().pop().w);await click('[data-a=setunit][data-t=kg]');await click('[data-a=setunit][data-t=kg]');const r=await ev(()=>({u:U(),w:weighList().pop().w}));ok(r.u==='kg','unit');ok(Math.abs(r.w-w0/2.2046)<0.5,'weight '+r.w)});
  await test('sources: every cited id exists',async()=>{const bad=await ev(()=>[...TIPS.flatMap(t=>t[1]),...Object.values(GLOSS_SRC).flat(),...Object.values(LEARN_SRC).flat()].filter(k=>!SRC[k]));ok(!bad.length,'unknown: '+bad.join(','))});
  await test('backup export and restore round-trip',async()=>{const r=await ev(()=>{const before=Object.keys(S.sessions).length;const {aiKey,...st}=S.settings;const txt=JSON.stringify({...S,settings:st});importText(txt);return [before,Object.keys(S.sessions).length]});ok(r[0]===r[1],'sessions '+r)});
@@ -85,7 +85,7 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('build my own split in setup',async()=>{await onboard({custom:1});const r=await ev(()=>{const D=ST().plan.days;return{tpl:ST().plan.tpl,days:Object.keys(D).join(','),mon:D.mon&&D.mon.name,n:D.mon&&D.mon.ex.length,cus:D.sat&&D.sat.ex.some(e=>!e.id&&e.n==='Sled push')}});
   ok(r.tpl==='custom','tpl '+r.tpl);ok(r.days==='mon,wed,sat','days '+r.days);ok(r.mon==='Chest and back'&&r.n>=4,'mon '+r.mon+' '+r.n);ok(r.cus,'custom exercise missing')});
  await test('custom exercise shows up in the workout',async()=>{await pg.goto(BASE+'#train');await W(300);await click('[data-a=wday][data-d=sat]');await W(200);ok(await ev(()=>cur.ex.some(e=>e.n==='Sled push')),'not in session')});
- await test('change split from settings',async()=>{await pg.goto(BASE+'#more');await W(300);await click('[data-a=splitpick]');await click('[data-a=sbpreset][data-k=bro]');await click('[data-a=sbpreset][data-k=bro]');ok(await ev(()=>ST().plan.tpl==='bro'&&Object.keys(ST().plan.days).length===5),'not switched');
+ await test('change split from settings',async()=>{await pg.goto(BASE+'#more');await W(300);await ev(()=>moreOpen('train'));await W(200);await click('[data-a=splitpick]');await click('[data-a=sbpreset][data-k=bro]');await click('[data-a=sbpreset][data-k=bro]');ok(await ev(()=>ST().plan.tpl==='bro'&&Object.keys(ST().plan.days).length===5),'not switched');
   await click('[data-a=splitpick]');await click('[data-a=sbmine]');await click('[data-a=sbrm][data-d=mon][data-i="0"]');await click('[data-a=sbsave]');ok(await ev(()=>ST().plan.tpl==='custom'&&ST().plan.days.mon.ex.length===4),'edit not saved')});
 
  console.log('Design and no-scale food');
@@ -99,6 +99,13 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('set goal weight from progress',async()=>{await ev(()=>{ST().goal='';save()});await pg.goto(BASE+'#progress');await W(300);await click('[data-a=setgoal]');await pg.type('#sgW','181');await click('[data-a=sgsave]');ok(await ev(()=>num(ST().goal)===181&&!document.querySelector('.kgoal')),'goal not saved')});
  await test('ring explainer opens',async()=>{await pg.goto(BASE+'#today');await W(300);await click('.hero [data-a=gloss][data-k=day]');ok(await ev(()=>/two halves/i.test(document.getElementById('sheetBody').textContent)),'no explainer');await click('[data-a=close]')});
  await test('every glossary source exists',async()=>{const bad=await ev(()=>Object.values(GLOSS_SRC).flat().filter(k=>!SRC[k]));ok(!bad.length,bad.join(','))});
+
+ await test('settings opens as a menu with sections',async()=>{await pg.goto(BASE+'#today');await W(200);await pg.goto(BASE+'#more');await W(300);ok(await pg.$('.mmenu'),'no menu');
+  const vis=await ev(()=>[...document.querySelectorAll('#v-more > .card')].filter(c=>!c.hidden&&!c.classList.contains('mmenu')).length);ok(vis===0,vis+' cards visible on menu');
+  await click('[data-a=msec][data-k=food]');ok(await ev(()=>document.querySelector('#v-more h1').textContent==='Food'),'section did not open');await click('.mback');ok(await pg.$('.mmenu'),'back failed')});
+ await test('import a GPX run',async()=>{await pg.goto(BASE+'#cardio');await W(300);const n0=await ev(()=>Object.keys(S.runs).length);const inp=await pg.$('#gpxFile');await inp.uploadFile(require('path').join(__dirname,'fixtures','sample.gpx'));await W(800);
+  const r=await ev(()=>Object.values(S.runs).find(x=>x.src==='gpx'));ok(r,'not imported');ok(r.type==='run','type '+(r&&r.type));ok(r.km>1.8&&r.km<2.2,'km '+(r&&r.km));ok(r.splits.length>=1,'no splits');ok(r.date==='2026-12-12','date '+r.date);
+  await pg.keyboard.press('Escape');await ev(()=>closeSheet())});
 
  console.log('Tour');
  await test('tour starts after setup and walks every step',async()=>{await onboard({tour:1});await W(1200);ok(await pg.$('#tBox'),'tour did not start');
