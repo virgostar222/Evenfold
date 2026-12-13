@@ -27,7 +27,7 @@ function shCardHTML(D,c){const route=D.pts?shRoute(D.pts,280,170).map(p=>p.map(v
  return `<div class="shcard ${SHR.fmt}" style="--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}">
  <div class="shbg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div><div class="shgrain"></div><div class="shshade"></div>
  <div class="shin"><div class="shbrand">${SH_MARK}<b>Evenfold</b></div>
-  <div class="shmid"><div class="sheye">${esc(D.eyebrow)}</div><div class="shtitle">${esc(D.title)}</div><div class="shdate">${esc(new Date(parse(D.date)).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</div>
+  <div class="shmid"><div class="sheye">${esc(D.eyebrow)}</div><div class="shtitle">${esc(D.title)}</div><div class="shdate">${esc(D.dateText||new Date(parse(D.date)).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</div>
   ${route?`<svg class="shroute" viewBox="0 0 280 170"><polyline points="${route}"/></svg>`:''}
   ${D.rows.length?`<ul class="shrows">${D.rows.map(([a,b,pr])=>`<li><span>${esc(a)}</span><b>${esc(b)}${pr?' <em>PR</em>':''}</b></li>`).join('')}</ul>`:''}</div>
   <div class="shstats">${D.stats.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div></div></div>`}
@@ -63,7 +63,7 @@ async function shImage(){const D=shData(SHR.kind,SHR.id),c=shColors(SHR.pal),W=1
  let y=SHR.fmt==='story'?H*.36:H*.3;g.globalAlpha=.85;g.font=F(600,40);g.fillText(D.eyebrow.toUpperCase(),P,y);g.globalAlpha=1;
  g.font=F(700,D.title.length>14?104:136,1);const words=D.title.split(' ');let line='',lines=[];for(const w of words){const tt=line?line+' '+w:w;if(g.measureText(tt).width>W-P*2&&line){lines.push(line);line=w}else line=tt}lines.push(line);
  lines.slice(0,2).forEach((l,i)=>g.fillText(l,P,y+120+i*(D.title.length>14?110:140)));y+=120+(Math.min(lines.length,2)-1)*(D.title.length>14?110:140)+64;
- g.globalAlpha=.8;g.font=F(500,38);g.fillText(new Date(parse(D.date)).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}),P,y);g.globalAlpha=1;y+=60;
+ g.globalAlpha=.8;g.font=F(500,38);g.fillText(D.dateText||new Date(parse(D.date)).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}),P,y);g.globalAlpha=1;y+=60;
  if(D.pts){const R=shRoute(D.pts,W-P*2,SHR.fmt==='story'?560:380);g.strokeStyle='#fff';g.lineWidth=12;g.lineJoin=g.lineCap='round';g.beginPath();R.forEach(([x,yy],i)=>i?g.lineTo(P+x,y+yy):g.moveTo(P+x,y+yy));g.stroke()}
  else if(D.rows.length){g.font=F(500,40);D.rows.slice(0,SHR.fmt==='story'?5:4).forEach(([a,b,pr],i)=>{const yy=y+30+i*84;g.globalAlpha=.85;g.fillText(a.length>26?a.slice(0,25)+'…':a,P,yy);g.globalAlpha=1;g.textAlign='right';g.font=F(700,42,1);g.fillText(b+(pr?'  PR':''),W-P,yy);g.textAlign='left';g.font=F(500,40);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(P,yy+28,W-P*2,2);g.fillStyle='#fff'})}
  const cw=(W-P*2-40)/3,sy=H-P-190;D.stats.forEach(([v,l],i)=>{const x=P+i*(cw+20);g.fillStyle='rgba(255,255,255,.14)';roundRect(g,x,sy,cw,190,34);g.fill();g.fillStyle='#fff';g.font=F(700,v.length>6?52:64,1);g.fillText(v,x+30,sy+96);g.globalAlpha=.8;g.font=F(500,30);g.fillText(l,x+30,sy+150);g.globalAlpha=1});

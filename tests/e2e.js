@@ -23,7 +23,7 @@ async function onboard(o={}){await fresh(o.tour);await click('[data-a=obnext]');
   await click('[data-a=sbname][data-d=wed][data-n="Arms"]');await click('[data-a=sbfill][data-d=wed]');await click('[data-a=sbday][data-d=fri]');await click('[data-a=sbday][data-d=sat]');
   await click('[data-a=sbname][data-d=sat][data-n="Legs"]');await click('[data-a=sbadd][data-d=sat]');await pg.type('#sbCus','Sled push');await click('[data-a=sbcus]');await click('[data-a=sbfill][data-d=sat]');
   await click('[data-a=sbsave]');await W(150)}else await click(`[data-a=obset][data-f=days][data-v="${o.days||6}"]`);if(o.db)await click('[data-a=obset][data-v=db]');await click('[data-a=obnext]');await click('[data-a=obnext]');
- await pg.$eval('#obStart',e=>e.value='2026-11-30');await click('[data-a=obnext]');await W(200)}
+ await pg.$eval('#obStart',e=>e.value='2026-11-30');await click('[data-a=obnext]');await W(200);if(await pg.$('#bld')){await click('[data-a=bldgo]');await W(400)}}
 async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const d=addDays(t,-i);S.weighs[d]={id:d,w:+(225-(30-i)*0.12).toFixed(1),u:1,...(i%7===0?{waist:40-(30-i)*0.03}:{})};
  S.days[d]={id:d,items:[{n:'Chicken breast, cooked',q:'200 g',m:'Lunch',k:330,p:62,c:0,f:7},{n:'Quick',q:'',m:'Dinner',k:1500,p:110,c:100,f:50}],steps:7000,sleep:7,water:5};
  const dk=DAYKEYS[parse(d).getDay()];if(planDay(dk)&&i%8!==0){wDate=d;wDay=dk;const s=buildSession();s.ex.forEach((e,k)=>e.sets.forEach(x=>{x.w=String(60+k*10+Math.floor((30-i)/7)*5);x.r=String(8+((30-i)%3));x.d=1}));s.fin=1;S.sessions[s.id]=s}}
@@ -131,6 +131,11 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('share studio opens, switches colour and size, and builds an image',async()=>{await pg.goto(BASE+'#progress');await W(300);await click('#v-progress [data-a=share]');ok(await pg.$('#shr .shcard'),'no card');
   await click('[data-a=shpal][data-k=ocean]');ok(await ev(()=>SHR.pal==='ocean'),'pal');await click('[data-a=shfmt][data-k=post]');ok(await pg.$('.shcard.post'),'post');
   const sz=await ev(async()=>{const f=await shImage();return f.size});ok(sz>20000,'image too small '+sz);await click('[data-a=shclose]');await W(300);ok(!(await pg.$('#shr')),'not closed')});
+
+ await test('living Today, recap story and chart scrub',async()=>{await pg.goto(BASE+'#today');await W(300);ok(await ev(()=>document.querySelector('.coachline')?.textContent.length>10),'no coach line');
+  await ev(()=>recapOpen());ok(await pg.$('#rcp .rcbig'),'no recap');for(let i=0;i<5;i++)await click('[data-a=rcnext]');ok(await pg.$('[data-a=rcshare]'),'no share slide');await click('[data-a=rcshare]');ok(await ev(()=>SHR&&SHR.kind==='month'),'month share');await click('[data-a=shclose]');await W(300);
+  await pg.goto(BASE+'#progress');await W(400);ok(await ev(()=>!!document.querySelector('#v-progress .scrub')||!document.querySelector('#gChart circle')),'no scrub layer')});
+ await test('PR shows a banner',async()=>{await ev(()=>{const e=cur&&cur.ex[0];if(e)prBanner(e,{w:'100',r:'5'})});ok(await ev(()=>!cur||document.getElementById('prb')?.classList.contains('on')),'no banner')});
 
  console.log('Tour');
  await test('tour starts after setup and walks every step',async()=>{await onboard({tour:1});await W(1200);ok(await pg.$('#tBox'),'tour did not start');

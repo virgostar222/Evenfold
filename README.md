@@ -22,6 +22,7 @@
 - **Cardio:** import runs from your watch or app as GPX files, with route, splits and records. You can also log manually, or track with the screen on.
 - **Food:** search, recents, saved meals, barcode scan, water and fasting. No-scale logging works with cups, spoons, S/M/L sizes and hand portions. Optional AI logging uses your own Anthropic API key.
 - **Progress:** weight trend, weekly auto-adjusted targets, estimated calorie burn, sets per muscle, strength charts, measurements, photos, a weekly report card and monthly challenges.
+- **Moments:** soft original sounds (each with a switch), a Today screen that changes with your day, PR banners, charts you can scrub, a monthly recap story, and a plan-building preview after setup.
 - **Share cards:** an animated grainy-gradient card for workouts, runs and progress, in Story or Post size, ready to share, save or copy.
 - **Trust:** sources on every tip with the date the evidence was last checked, undo on deletes, and a privacy page listing what is stored and what leaves the phone.
 - **Feel:** a floating glass tab bar, dark and light themes with any accent colour. Animations use only transform and opacity, and they respect Reduce Motion.

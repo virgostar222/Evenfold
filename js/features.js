@@ -324,7 +324,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{}),...(window.XN?XN(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -833,6 +833,14 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.14.0',d:'December 13, 2026',items:[
+  'Soft new sounds for finishing a set, setting a record, filling both halves of the ring and finishing a workout. Each one has its own switch in Settings › Sounds and reminders.',
+  'Today now talks to you. A short line under the greeting changes with the time of day, your plan and what you have done, and the top of the screen shifts colour from morning to night.',
+  'Personal records get a banner the moment you hit them, and stay marked in your history.',
+  'Drag your finger across the weight and strength charts to see the exact value for any day.',
+  'A monthly recap. Open it from Recap on Progress, or from Today in the first days of a month, then share it as a card.',
+  'After setup, you can watch your plan being built step by step before you start.',
+  'The app no longer zooms when you pinch, double-tap or tap a text box, so the layout stays fixed.']},
  {v:'1.13.0',d:'December 13, 2026',items:[
   'New share cards. Tap Share after a workout, on a run, or at the top of Progress to get a card with a moving, grainy gradient background.',
   'Pick a colour and a Story or Post size, then share it, save the image, copy the text, or send it to another app.',
