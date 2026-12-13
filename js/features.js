@@ -324,7 +324,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -825,7 +825,7 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
  progopen:()=>progDetail(b.dataset.k),progstart:()=>progStart(b),progex:()=>{const e=EX[b.dataset.k];e&&exInfoSheet(e.n)}}}
 /* entry points: Train header, Settings › Training, Change split sheet */
 (function(){const o=AFTER.renderTrain;AFTER.renderTrain=(...a)=>{o&&o(...a);const t=document.querySelector('#v-train .top');
- if(t&&!t.querySelector('[data-a=progs]'))t.lastElementChild.insertAdjacentHTML('beforebegin',`<button class="icon-btn" data-a="progs" aria-label="Programs" style="margin-left:auto;margin-right:6px">${ic('book')}</button>`);
+ if(t&&!t.querySelector('[data-a=progs]'))t.lastElementChild.insertAdjacentHTML('beforebegin',`<button class="hpill" data-a="progs">${ic('book')}<span>Programs</span></button>`);
  const rest=[...document.querySelectorAll('#v-train .card')].find(c=>/Rest day\./.test(c.textContent));
  if(rest&&!Object.keys((ST().plan||{}).days||{}).length)rest.insertAdjacentHTML('beforeend','<button class="btn block pri" style="margin-top:10px" data-a="progs">Pick a program</button>')}})();
 (function(){const o=AFTER.renderMore;AFTER.renderMore=(...a)=>{o&&o(...a);const bt=document.querySelector('#v-more [data-a=splitpick]');
@@ -833,6 +833,15 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.12.0',d:'December 13, 2026',items:[
+  'Focus mode for workouts. Tap Start workout on Train to see one exercise at a time, with big buttons to set weight and reps, the rest timer up front, and a swipe to move between exercises.',
+  'Finishing a workout now has a small celebration before your summary.',
+  'Every program has its own cover art, and the Programs button on Train now has a label.',
+  'Food logging is faster. Each meal offers "Same as yesterday" and your usual foods for that time of day.',
+  'Deleted something by mistake? Tap Undo on the message at the bottom.',
+  'Big titles shrink into a slim header as you scroll.',
+  'Explainers with sources show the date the evidence was last checked.',
+  'A new Privacy section in Settings › Backup and data lists what is stored and what leaves your phone.']},
  {v:'1.11.0',d:'December 13, 2026',items:[
   'A free program library with 33 plans. Gym splits, strength, muscle building, home and dumbbell plans, calisthenics, short sessions, healthy aging and running plus lifting. Open it from the book button on Train or in Settings › Training.',
   'Each program says who it suits, how to progress, and which studies back it up.',

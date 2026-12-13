@@ -118,6 +118,16 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('update notes show once for returning users',async()=>{await ev(()=>{localStorage.setItem('recomp.seenv','0.0.1');closeSheet();checkNotes()});await W(500);ok(await ev(()=>/What's new/.test($('sheetBody').textContent)),'no notes');
   await ev(()=>closeSheet());await W(300);await ev(()=>checkNotes());await W(300);ok(await ev(()=>!$('sheet').classList.contains('on')),'shown twice');ok(await ev(()=>localStorage.getItem('recomp.seenv')===VERSION),'not saved')});
 
+ console.log('Polish');
+ await test('focus mode logs a set and moves on',async()=>{await pg.goto(BASE+'#train');await W(300);await ev(()=>{const k=ORDER.find(d=>planDay(d));wDate=today();wDay=k;S.sessions={};renderTrain()});await W(200);
+  await click('[data-a=focus]');ok(await pg.$('#fx'),'no focus');await ev(()=>{$('fxW').value='100';$('fxR').value='8'});await click('[data-a=fxdone]');await W(300);
+  ok(await ev(()=>cur.ex[0].sets[0].d===1&&cur.ex[0].sets[0].w==='100'),'set not logged');await click('[data-a=fxnext]');ok(await ev(()=>FX.i===1),'next failed');await click('[data-a=fxclose]');ok(!(await pg.$('#fx')),'not closed');await ev(()=>closeSheet())});
+ await test('delete food can be undone',async()=>{await pg.goto(BASE+'#food');await W(300);await ev(()=>{setDay(fDate,r=>r.items.push({n:'Test apple',q:'1',k:95,p:0,c:25,f:0,m:'Snack'}));renderFood()});
+  const n=await ev(()=>dayRec(fDate).items.length);await ev(()=>document.querySelector('#v-food [data-a=delfood][data-i="'+(dayRec(fDate).items.length-1)+'"]').click());ok(await ev(()=>dayRec(fDate).items.length)===n-1,'not deleted');
+  await click('#toast [data-a=undo]');ok(await ev(()=>dayRec(fDate).items.length)===n,'undo failed')});
+ await test('program covers, privacy and evidence date render',async()=>{await ev(()=>progSheet());ok(await ev(()=>document.querySelectorAll('.pcover').length>=30),'no covers');await ev(()=>{closeSheet();gloss('progs')});ok(await pg.$('.evchk'),'no evidence date');await ev(()=>closeSheet());
+  await pg.goto(BASE+'#more');await W(300);await ev(()=>moreOpen('data'));ok(await ev(()=>!document.querySelector('.privacy').hidden),'privacy hidden')});
+
  console.log('Tour');
  await test('tour starts after setup and walks every step',async()=>{await onboard({tour:1});await W(1200);ok(await pg.$('#tBox'),'tour did not start');
   const n=await ev(()=>TOUR.length);for(let i=0;i<n;i++){await W(450);ok(await pg.$('#tBox'),'box missing at step '+(i+1));await click('[data-a=tournext]')}
