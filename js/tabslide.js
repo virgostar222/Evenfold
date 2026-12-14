@@ -13,12 +13,12 @@ window.installTabSlide=function(){if(installTabSlide.done)return;installTabSlide
  const rm=()=>ST().reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const tg0=window.tabGlass;
  const glass=()=>{let g=inn.querySelector('.tglass');if(!g&&tg0){tg0();g=inn.querySelector('.tglass')}return g};
- let x=null,v=0,target=0,k=230,raf=0,last=0,dragging=false;
+ let x=null,v=0,target=0,k=230,raf=0,last=0,dragging=false,lens=0;
  function paint(){const g=glass();if(!g)return;const sp=Math.min(1,Math.abs(v)/12);
-  g.style.transform=`translateX(${(x*100).toFixed(2)}%) scale(${(1+sp*.32).toFixed(3)},${(1-sp*.12).toFixed(3)})`}
+  const L=1+lens*.3;g.style.transform=`translateX(${(x*100).toFixed(2)}%) scale(${((1+sp*.32)*L).toFixed(3)},${((1-sp*.12)*(1+lens*.42)).toFixed(3)})`;g.style.setProperty('--lens',lens.toFixed(3))}
  function step(t){const dt=Math.min(.032,last?(t-last)/1000:.016);last=t;const c=2*Math.sqrt(k)*(dragging?.95:.72);
-  v+=(k*(target-x)-c*v)*dt;x+=v*dt;
-  if(!dragging&&Math.abs(target-x)<.0015&&Math.abs(v)<.01){x=target;v=0;paint();raf=0;last=0;bar.classList.remove('moving');return}
+  v+=(k*(target-x)-c*v)*dt;x+=v*dt;lens+=((dragging?1:0)-lens)*Math.min(1,dt*12);
+  if(!dragging&&lens<.005&&Math.abs(target-x)<.0015&&Math.abs(v)<.01){lens=0;x=target;v=0;paint();raf=0;last=0;bar.classList.remove('moving');return}
   paint();raf=requestAnimationFrame(step)}
  function moveTo(tg,stiff){target=tg;k=stiff||230;if(x===null||rm()){x=tg;v=0;paint();return}bar.classList.add('moving');if(!raf){last=0;raf=requestAnimationFrame(step)}}
  const tabs=()=>[...inn.querySelectorAll('a')];

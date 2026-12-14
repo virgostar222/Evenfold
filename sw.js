@@ -1,5 +1,5 @@
-const CACHE='recomp-v1.28.1';
-const SHELL=['./','index.html','css/app.css','js/data.js','js/programs.js','js/features.js','js/polish.js','js/share.js','js/moments.js','js/premium.js','js/demos.js','js/pro.js','js/pro2.js','js/pro3.js','js/pro4.js','js/pro5.js','js/calm.js','js/water.js','js/foods.js','js/tabslide.js','js/everyday.js','js/days.js','js/pull.js','js/i18n.js','js/app.js','fonts/outfit-latin.woff2','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon-32.png'];
+const CACHE='recomp-v1.29.0';
+const SHELL=['./','index.html','css/app.css','js/data.js','js/programs.js','js/features.js','js/polish.js','js/share.js','js/moments.js','js/premium.js','js/demos.js','js/pro.js','js/pro2.js','js/pro3.js','js/pro4.js','js/pro5.js','js/calm.js','js/water.js','js/foods.js','js/tabslide.js','js/everyday.js','js/days.js','js/pull.js','js/cardio2.js','js/i18n.js','js/app.js','fonts/outfit-latin.woff2','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon-32.png'];
 // Install: cache the app shell and take over right away (no waiting for old tabs to close).
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
