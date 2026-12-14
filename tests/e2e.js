@@ -158,6 +158,19 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   const r=await ev(()=>{ST().myEx=[{id:'my_t1',n:'Test cable fly',mus:'chest',t:'I',eq:'Cable',cue:''}];loadMyEx();return {ex:!!EX.my_t1,score:rdyScore(),svg:/<svg/.test(plateSVG([20,10],20)),rest:smartRest(90)}});
   ok(r.ex,'custom exercise not loaded');ok(r.score>=1&&r.score<=5,'score '+r.score);ok(r.svg,'no plate svg');ok(r.rest>=45,'rest '+r.rest);
   const hn=await ev(()=>{const n=Object.values(EX).map(e=>e.n).find(n=>histFor(n).length);if(n)exInfoSheet(n);return n||''});await W(500);if(hn)ok(await pg.$('#sheetBody .exstats'),'no history stats for '+hn);await ev(()=>closeSheet())});
+ await test('pro pack 2: voice parsing, recipe, eating out, prep plan, zones, superset focus',async()=>{
+  const r=await ev(()=>{const m=parseMeal('two eggs and a banana');const s1=parseSet('100 for 8'),s2=parseSet('8 reps at 60');return {m:m.map(x=>x.f&&x.f.n+'|'+x.amt),s1,s2}});
+  ok(/Egg/.test(r.m[0])&&/\|2$/.test(r.m[0]),'eggs '+r.m[0]);ok(/Banana\|1/.test(r.m[1]),'banana '+r.m[1]);ok(r.s1.w=='100'&&r.s1.r=='8','set1');ok(r.s2.w=='60'&&r.s2.r=='8','set2');
+  await pg.goto(BASE+'#food');await W(400);ok(await pg.$('#v-food [data-a=eatout]'),'no eating out');await click('#v-food [data-a=eatout]');await W(300);
+  const n0=await ev(()=>dayRec(fDate).items.length);await click('#outR [data-a=outadd]');await W(300);ok(await ev(()=>dayRec(fDate).items.length)===n0+1,'eat out not logged');
+  await ev(()=>{voiceFoodSheet('two eggs and a banana')});await W(300);await click('[data-a=vfadd]');await W(300);ok(await ev(()=>dayRec(fDate).items.length)===n0+3,'voice add');
+  await ev(()=>{RCP={n:'Test chili',serv:2,items:[{f:allFoods().find(f=>/Chicken breast/.test(f.n)),amt:200}]};recipeSheet()});await W(300);await click('[data-a=rcsave]');await W(200);
+  ok(await ev(()=>{const f=(ST().custom||[]).find(x=>x.n==='Test chili');return f&&f.k===165&&f.recipe}),'recipe per serving');
+  await ev(()=>{ST().mealplan={mon:[{n:'Rice, white, cooked',u:'g',a:100,s:2,k:130,p:2.7,m:'Lunch'}],tue:[{n:'Rice, white, cooked',u:'g',a:100,s:2,k:130,p:2.7,m:'Lunch'}]};prepSheet()});await W(300);
+  ok(await ev(()=>/Cook once/.test(document.getElementById('sheetBody').textContent)),'prep');await ev(()=>closeSheet());
+  await ev(()=>{S.profile.age=30;ST().maxHR=undefined});await pg.goto(BASE+'#cardio');await W(400);ok(await ev(()=>/Max 187 bpm/.test(document.querySelector('.zcard')?.textContent||'')),'zones');
+  await pg.goto(BASE+'#train');await W(400);const ss=await ev(()=>{if(!cur||cur.ex.length<2)return 'skip';cur.ex[0].ss=1;cur.ex[1].ss=0;cur.ex[0].sets.forEach(s=>s.d=0);cur.ex[1].sets.forEach(s=>s.d=0);persist();focusOpen(0);$('fxR').value=8;$('fxW').value=20;fxDone();return 'ok'});
+  if(ss==='ok'){await W(800);ok(await ev(()=>FX&&FX.i===1),'superset did not advance');ok(await ev(()=>/Superset/.test(document.querySelector('#fx .eyebrow').textContent)),'no superset tag');await ev(()=>focusClose())}});
  await test('numbers count up to the right value',async()=>{await pg.goto(BASE+'#today');await W(1600);ok(await ev(()=>[...document.querySelectorAll('.kpi b,.ring-c b')].every(b=>!/NaN|undefined/.test(b.textContent))),'bad number')});
 
  console.log('Tour');

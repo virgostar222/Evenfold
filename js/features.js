@@ -332,7 +332,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{}),...(window.XN?XN(b):{}),...(window.XO?XO(b):{}),...(window.XP?XP(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{}),...(window.XN?XN(b):{}),...(window.XO?XO(b):{}),...(window.XP?XP(b):{}),...(window.XQ?XQ(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -846,6 +846,14 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.18.0',d:'December 14, 2026',items:[
+  'Say what you ate: tap the microphone when adding food, for example "two eggs and a banana".',
+  'In focus mode you can say your set, like "100 for 8", instead of typing.',
+  'Build a recipe: add the ingredients and servings once, then log a serving in one tap.',
+  'Eating out: rough numbers for common restaurant dishes in light, regular or big portions, plus ordering tips.',
+  'Meal prep plan: the meal planner now shows what to cook in one batch and how to split it by day.',
+  'Supersets and circuits in focus mode move to the next exercise on their own, with rest only after each round.',
+  'Heart rate zones on the Cardio screen, based on your age or your known max, with a simple talk test for each zone.']},
  {v:'1.17.0',d:'December 14, 2026',items:[
   'Daily check-in on Today: tap Low, OK or Great, or rate sleep, energy and soreness. On a low day your targets go a little lighter.',
   'Coming back after a break? Your first sessions start lighter and build back up.',
