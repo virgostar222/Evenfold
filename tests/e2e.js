@@ -153,6 +153,11 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   const a=await ev(()=>document.querySelector('#sheetBody .dmbox svg').innerHTML);await W(500);ok(await ev(()=>document.querySelector('#sheetBody .dmbox svg').innerHTML)!==a,'demo not moving');await ev(()=>closeSheet());
   const r=await ev(()=>{const x=healthParse('EVENFOLD steps=9123 weight=82.5 unit=kg sleep=444');return x});ok(r&&r.steps=='9123'&&r.weight=='82.5'&&r.sleep=='444','parse '+JSON.stringify(r));
   await ev(()=>weekOpen());ok(await pg.$('#rcp .rcbig'),'no week review');const b1=await ev(()=>{window._bb=document.querySelector('#rcp .b1');return 1});await click('[data-a=rcnext]');ok(await ev(()=>_bb===document.querySelector('#rcp .b1')),'background remounted');await ev(()=>recapClose())});
+ await test('pro pack: check-in, custom exercise, plate picture, smart rest',async()=>{await pg.goto(BASE+'#today');await W(500);
+  ok(await pg.$('.rdyc'),'no check-in');await click('[data-a=rdyone]');await W(300);ok(await ev(()=>!!dayRec(today()).rdy),'check-in not saved');
+  const r=await ev(()=>{ST().myEx=[{id:'my_t1',n:'Test cable fly',mus:'chest',t:'I',eq:'Cable',cue:''}];loadMyEx();return {ex:!!EX.my_t1,score:rdyScore(),svg:/<svg/.test(plateSVG([20,10],20)),rest:smartRest(90)}});
+  ok(r.ex,'custom exercise not loaded');ok(r.score>=1&&r.score<=5,'score '+r.score);ok(r.svg,'no plate svg');ok(r.rest>=45,'rest '+r.rest);
+  const hn=await ev(()=>{const n=Object.values(EX).map(e=>e.n).find(n=>histFor(n).length);if(n)exInfoSheet(n);return n||''});await W(500);if(hn)ok(await pg.$('#sheetBody .exstats'),'no history stats for '+hn);await ev(()=>closeSheet())});
  await test('numbers count up to the right value',async()=>{await pg.goto(BASE+'#today');await W(1600);ok(await ev(()=>[...document.querySelectorAll('.kpi b,.ring-c b')].every(b=>!/NaN|undefined/.test(b.textContent))),'bad number')});
 
  console.log('Tour');

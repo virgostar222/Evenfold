@@ -702,3 +702,16 @@ input,select,textarea{font-size:max(16px,1em)}
 #rcp .rcard{transition:--c1 .8s,--c2 .8s,--c3 .8s}
 
 #sheetTitle:focus{outline:none}
+
+/* pro pack */
+.rdyc .rdyq{display:flex;flex-direction:column;gap:6px;margin:8px 0}.rdyo{display:flex;gap:6px;flex-wrap:wrap}
+.rdyc.done{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;color:var(--ink);font:inherit;cursor:pointer}.rdyc.done .grow{display:flex;flex-direction:column}
+.comeback{font-size:15px}
+.platc{margin-top:6px}
+.exstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 12px}.exstats div{background:var(--card2);border-radius:14px;padding:10px 12px}.exstats b{display:block;font:700 18px var(--display)}.exstats span{font-size:12px;color:var(--mute)}
+.exstats div:last-child{grid-column:1/-1}
+.platesvg{width:100%;height:auto;color:var(--ink);margin-bottom:6px}
+.card.flat{background:var(--card2);padding:12px}
+.rdyhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.rdyseg{width:100%}.rdyseg button{flex:1}
+.linkbtn{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;padding:10px 0 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.rdydot{width:12px;height:12px;border-radius:50%;background:var(--ink);opacity:.5;flex:none}.rdydot.hi{background:var(--red);opacity:1}.rdydot.lo{background:var(--warn,#ff9f0a);opacity:1}

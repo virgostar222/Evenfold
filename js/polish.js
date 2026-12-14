@@ -11,34 +11,44 @@ function hashStr(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return
 const COVER_PAL={Gym:['#ff6a3d','#ffb347','#3a0f1a'],Strength:['#ff3b5c','#ff8a5c','#2a0a14'],Hypertrophy:['#a770ef','#ff7ac6','#1e0b3a'],Home:['#ff7a7a','#f6b26b','#3a1450'],
  Calisthenics:['#36d1dc','#5b86e5','#0e1a4a'],'Short on time':['#ffb347','#ff5f9e','#3a0d2a'],Health:['#7fd6ff','#b490ca','#1a1d4a'],Hybrid:['#4facfe','#ff9a6b','#101a3a']};
 // a line drawing per program type, drawn in white over the gradient
-function coverMotif(cat,H,h){const x=196+((h>>3)%24),y=H/2+6;const v=(h>>6)%3;
- if(cat==='Gym'&&v===1)cat='_db';if(cat==='Gym'&&v===2)cat='Strength';if(cat==='Home'&&v===1)cat='_db';const L='fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"';
- switch(cat){
- case 'Gym':return `<g ${L} stroke-width="2.4"><line x1="${x-120}" y1="${y}" x2="${x+120}" y2="${y}" opacity=".5"/><circle cx="${x}" cy="${y}" r="54"/><circle cx="${x}" cy="${y}" r="40" opacity=".7"/><circle cx="${x}" cy="${y}" r="11"/><circle cx="${x}" cy="${y}" r="68" opacity=".35"/></g>`;
- case 'Strength':return `<g ${L} stroke-width="2.6"><line x1="${x-130}" y1="${y}" x2="${x+130}" y2="${y}" stroke-width="5" opacity=".6"/>${[0,16,30].map((d,i)=>`<rect x="${x-40+d}" y="${y-58+i*8}" width="12" height="${116-i*16}" rx="5"/>`).join('')}${[0,16,30].map((d,i)=>`<rect x="${x+28-d}" y="${y-58+i*8}" width="12" height="${116-i*16}" rx="5" opacity=".6"/>`).join('')}</g>`;
- case 'Hypertrophy':return `<g ${L} stroke-width="2">${Array.from({length:7},(_,i)=>`<path d="M${x-150} ${y-48+i*16} C ${x-80} ${y-80+i*16}, ${x-20} ${y-10+i*16}, ${x+40} ${y-40+i*16} S ${x+120} ${y-60+i*16}, ${x+160} ${y-30+i*16}" opacity="${.25+i*.08}"/>`).join('')}</g>`;
- case 'Home':return `<g ${L} stroke-width="2.6"><path d="M${x-22} ${y-30} a22 22 0 0 1 44 0"/><circle cx="${x}" cy="${y+12}" r="36"/><path d="M${x-14} ${y+4} h28" opacity=".6"/><g opacity=".45"><rect x="${x-110}" y="${y+18}" width="12" height="30" rx="4"/><rect x="${x-66}" y="${y+18}" width="12" height="30" rx="4"/><line x1="${x-98}" y1="${y+33}" x2="${x-66}" y2="${y+33}" stroke-width="4"/></g></g>`;
- case 'Calisthenics':return `<g ${L} stroke-width="2.6"><line x1="${x-120}" y1="${y-48}" x2="${x+62}" y2="${y-48}" stroke-width="5"/><line x1="${x-30}" y1="${y-48}" x2="${x-30}" y2="${y+4}" opacity=".6"/><line x1="${x+30}" y1="${y-48}" x2="${x+30}" y2="${y+4}" opacity=".6"/><circle cx="${x-30}" cy="${y+22}" r="18"/><circle cx="${x+30}" cy="${y+22}" r="18"/></g>`;
- case 'Short on time':return `<g ${L} stroke-width="2.6"><circle cx="${x}" cy="${y}" r="50" opacity=".45"/><circle cx="${x}" cy="${y}" r="50" stroke-width="6" stroke-dasharray="${Math.PI*100*.3} 400" transform="rotate(-90 ${x} ${y})"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${x+Math.sin(a)*38}" y1="${y-Math.cos(a)*38}" x2="${x+Math.sin(a)*43}" y2="${y-Math.cos(a)*43}" opacity=".6"/>`}).join('')}<line x1="${x}" y1="${y}" x2="${x}" y2="${y-28}"/><line x1="${x}" y1="${y}" x2="${x+18}" y2="${y+8}"/></g>`;
- case 'Health':return `<g ${L} stroke-width="2.2">${[30,48,66].map((r,i)=>`<circle cx="${x}" cy="${y}" r="${r}" opacity="${.55-i*.15}"/>`).join('')}<path d="M${x-150} ${y} H${x-40} l10 -22 l14 44 l12 -36 l8 14 H${x+150}" stroke-width="3"/></g>`;
- case 'Hybrid':return `<g ${L} stroke-width="2.6"><path d="M${x-140} ${y+40} C ${x-90} ${y-50}, ${x-30} ${y+60}, ${x+10} ${y-10} S ${x+60} ${y-40}, ${x+80} ${y-20}" stroke-dasharray="2 9" stroke-width="3.4"/><circle cx="${x+80}" cy="${y-20}" r="7" fill="#fff"/><circle cx="${x-140}" cy="${y+40}" r="5"/></g>`;
- case '_db':return `<g ${L} stroke-width="2.6"><rect x="${x-84}" y="${y-40}" width="22" height="80" rx="8"/><rect x="${x-58}" y="${y-28}" width="16" height="56" rx="6" opacity=".7"/><line x1="${x-42}" y1="${y}" x2="${x+42}" y2="${y}" stroke-width="6"/><rect x="${x+42}" y="${y-28}" width="16" height="56" rx="6" opacity=".7"/><rect x="${x+62}" y="${y-40}" width="22" height="80" rx="8"/></g>`;
- default:return ''}}
+function coverMotif(cat,H,h,pid){const x=206+((h>>3)%18),y=H/2+8,L='fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"';
+ const M={
+  plates:()=>`<g ${L} stroke-width="2"><line x1="${x-120}" y1="${y}" x2="${x+110}" y2="${y}" opacity=".45"/><circle cx="${x}" cy="${y}" r="50"/><circle cx="${x}" cy="${y}" r="37" opacity=".65"/><circle cx="${x}" cy="${y}" r="10"/><circle cx="${x}" cy="${y}" r="63" opacity=".3"/></g>`,
+  barend:()=>`<g ${L} stroke-width="2"><line x1="${x-140}" y1="${y}" x2="${x+100}" y2="${y}" stroke-width="4" opacity=".5"/>${[[0,100],[20,84],[38,66],[52,48]].map(([d,hh],k)=>`<rect x="${x-60+d}" y="${y-hh/2}" width="${k<2?15:11}" height="${hh}" rx="5"/>`).join('')}<rect x="${x+6}" y="${y-9}" width="8" height="18" rx="2"/></g>`,
+  db:()=>`<g ${L} stroke-width="2.2"><rect x="${x-80}" y="${y-36}" width="20" height="72" rx="8"/><rect x="${x-56}" y="${y-25}" width="14" height="50" rx="6" opacity=".7"/><line x1="${x-42}" y1="${y}" x2="${x+42}" y2="${y}" stroke-width="5"/><rect x="${x+42}" y="${y-25}" width="14" height="50" rx="6" opacity=".7"/><rect x="${x+60}" y="${y-36}" width="20" height="72" rx="8"/></g>`,
+  kb:()=>`<g ${L} stroke-width="2.2"><path d="M${x-20} ${y-26} a20 20 0 0 1 40 0"/><circle cx="${x}" cy="${y+12}" r="33"/><path d="M${x-13} ${y+4} h26" opacity=".6"/><circle cx="${x+70}" cy="${y+24}" r="18" opacity=".45"/><path d="M${x+60} ${y+2} a10 10 0 0 1 20 0" opacity=".45"/></g>`,
+  band:()=>`<g ${L} stroke-width="2.4"><rect x="${x-92}" y="${y-8}" width="34" height="16" rx="8"/><rect x="${x+58}" y="${y-8}" width="34" height="16" rx="8"/><path d="M${x-58} ${y} C ${x-20} ${y+44}, ${x+20} ${y+44}, ${x+58} ${y}" stroke-width="5"/><path d="M${x-58} ${y} C ${x-20} ${y+24}, ${x+20} ${y+24}, ${x+58} ${y}" opacity=".45"/></g>`,
+  waves:()=>`<g ${L} stroke-width="1.8">${Array.from({length:6},(_,i)=>`<path d="M${x-150} ${y-40+i*15} C ${x-80} ${y-72+i*15}, ${x-20} ${y-8+i*15}, ${x+40} ${y-36+i*15} S ${x+110} ${y-52+i*15}, ${x+140} ${y-28+i*15}" opacity="${.25+i*.1}"/>`).join('')}</g>`,
+  arcs:()=>`<g ${L} stroke-width="2">${[24,40,56,72].map((r,i)=>`<path d="M${x-r} ${y+30} A${r} ${r} 0 0 1 ${x+r} ${y+30}" opacity="${.9-i*.18}"/>`).join('')}<line x1="${x-110}" y1="${y+30}" x2="${x+110}" y2="${y+30}" opacity=".4"/></g>`,
+  chev:()=>`<g ${L} stroke-width="2.6">${[0,1,2].map(i=>`<path d="M${x-40} ${y+30-i*26} L${x} ${y-2-i*26} L${x+40} ${y+30-i*26}" opacity="${.45+i*.25}"/>`).join('')}</g>`,
+  rings:()=>`<g ${L} stroke-width="2.2"><line x1="${x-70}" y1="${y-50}" x2="${x+40}" y2="${y-50}" stroke-width="4.5"/><line x1="${x-30}" y1="${y-50}" x2="${x-30}" y2="${y+2}" opacity=".6"/><line x1="${x+18}" y1="${y-50}" x2="${x+18}" y2="${y+2}" opacity=".6"/><circle cx="${x-30}" cy="${y+19}" r="16"/><circle cx="${x+18}" cy="${y+19}" r="16"/></g>`,
+  pbars:()=>`<g ${L} stroke-width="2.4"><line x1="${x-90}" y1="${y-14}" x2="${x+70}" y2="${y-14}" stroke-width="4"/><line x1="${x-70}" y1="${y+16}" x2="${x+90}" y2="${y+16}" stroke-width="4" opacity=".6"/>${[x-70,x+50].map(px=>`<line x1="${px}" y1="${y-14}" x2="${px}" y2="${y+50}" opacity=".5"/>`).join('')}${[x-50,x+70].map(px=>`<line x1="${px}" y1="${y+16}" x2="${px}" y2="${y+56}" opacity=".35"/>`).join('')}</g>`,
+  clock:()=>`<g ${L} stroke-width="2.2"><circle cx="${x}" cy="${y}" r="46" opacity=".45"/><circle cx="${x}" cy="${y}" r="46" stroke-width="5" stroke-dasharray="${Math.PI*92*.3} 400" transform="rotate(-90 ${x} ${y})"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${x+Math.sin(a)*35}" y1="${y-Math.cos(a)*35}" x2="${x+Math.sin(a)*40}" y2="${y-Math.cos(a)*40}" opacity=".6"/>`}).join('')}<line x1="${x}" y1="${y}" x2="${x}" y2="${y-26}"/><line x1="${x}" y1="${y}" x2="${x+16}" y2="${y+8}"/></g>`,
+  bolt:()=>`<g ${L} stroke-width="2.4"><path d="M${x+8} ${y-56} L${x-26} ${y+6} H${x+2} L${x-8} ${y+56} L${x+30} ${y-8} H${x+2} Z"/><circle cx="${x}" cy="${y}" r="62" opacity=".25"/></g>`,
+  pulse:()=>`<g ${L} stroke-width="2">${[28,44,60].map((r,i)=>`<circle cx="${x}" cy="${y}" r="${r}" opacity="${.5-i*.14}"/>`).join('')}<path d="M${x-150} ${y} H${x-36} l9 -20 l13 40 l11 -32 l8 12 H${x+120}" stroke-width="2.8"/></g>`,
+  sun:()=>`<g ${L} stroke-width="2"><path d="M${x-44} ${y+26} A44 44 0 0 1 ${x+44} ${y+26}"/>${Array.from({length:7},(_,i)=>{const a=Math.PI*(i/6);return `<line x1="${x-Math.cos(a)*56}" y1="${y+26-Math.sin(a)*56}" x2="${x-Math.cos(a)*68}" y2="${y+26-Math.sin(a)*68}" opacity=".6"/>`}).join('')}<line x1="${x-120}" y1="${y+26}" x2="${x+110}" y2="${y+26}" opacity=".45"/></g>`,
+  route:()=>`<g ${L} stroke-width="3.2"><path d="M${x-120} ${y+34} C ${x-80} ${y-46}, ${x-24} ${y+56}, ${x+12} ${y-8} S ${x+56} ${y-36}, ${x+76} ${y-16}" stroke-dasharray="2 9"/><circle cx="${x+76}" cy="${y-16}" r="6.5" fill="#fff"/><circle cx="${x-120}" cy="${y+34}" r="4.5"/></g>`,
+  peak:()=>`<g ${L} stroke-width="2.2"><path d="M${x-120} ${y+40} L${x-40} ${y-36} L${x-6} ${y} L${x+30} ${y-50} L${x+110} ${y+40}"/><path d="M${x+30} ${y-50} l-12 14 l12 -4 l12 4 z" fill="#fff" opacity=".7"/><line x1="${x-130}" y1="${y+40}" x2="${x+120}" y2="${y+40}" opacity=".4"/></g>`
+ };
+ const SETS={Gym:['plates','barend','db'],Strength:['barend','plates','barend'],Hypertrophy:['waves','arcs','chev'],Home:['kb','db','band'],Calisthenics:['rings','pbars','rings'],'Short on time':['clock','bolt','clock'],Health:['pulse','sun','arcs'],Hybrid:['route','bolt','route']};
+ const PICK={hike:'peak',climb:'peak',band3:'band',bwband4:'band',kbsp:'kb',kb3:'kb',dips:'pbars',quiet3:'arcs',balance65:'sun',active2:'sun',core:'arcs',coreskill:'arcs',emom25:'clock',liftrun5k:'route',hybrid:'route',fieldsport:'bolt',combat:'bolt',athlete:'bolt',vol10:'chev',cut4:'arcs'};
+ const set=SETS[cat]||SETS.Gym,k=PICK[pid]||set[(h>>6)%set.length];return (M[k]||M.plates)()}
 function progCover(p,big){const h=hashStr(p.id),H=big?160:140,c0=COVER_PAL[p.cat]||COVER_PAL.Gym,c=(h>>2)%2?[c0[1],c0[0],c0[2]]:c0,id='cg'+p.id+(big?'b':''),r=(n,m)=>(h>>n)%m;
- const lv={Beginner:1,Intermediate:2,Advanced:3}[p.level]||1,days=progPerWeek(p);
- const bars=Array.from({length:7},(_,i)=>`<rect x="${18+i*11}" y="${H-28+(i<days?0:8)}" width="7" height="${i<days?14:6}" rx="3.5" fill="#fff" opacity="${i<days?1:.3}"/>`).join('');
+ const days=progPerWeek(p),mx=196+((h>>3)%24);
  const blobs=[[40+r(1,80),20+r(4,40),150,c[0]],[200+r(7,80),H-20-r(9,30),160,c[1]],[120+r(11,80),H/2,120,c[0]]];
+ const chip=`${days} day${days===1?'':'s'} a week · ${p.level}`,cw=Math.round(chip.length*6.1+22);
  return `<svg class="pcover${big?' big':''}" viewBox="0 0 320 ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(p.name)} cover">
  <defs><linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[2]}" stop-opacity=".85"/></linearGradient>
- ${blobs.map((b,i)=>`<radialGradient id="${id}r${i}"><stop offset="0" stop-color="${b[3]}" stop-opacity="${i===2?.55:.95}"/><stop offset="1" stop-color="${b[3]}" stop-opacity="0"/></radialGradient>`).join('')}</defs>
+ ${blobs.map((b,i)=>`<radialGradient id="${id}r${i}"><stop offset="0" stop-color="${b[3]}" stop-opacity="${i===2?.55:.95}"/><stop offset="1" stop-color="${b[3]}" stop-opacity="0"/></radialGradient>`).join('')}
+ <radialGradient id="${id}g"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>
  <rect width="320" height="${H}" fill="url(#${id}l)"/>
  ${blobs.map((b,i)=>`<g class="cvb cvb${i}"><circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="url(#${id}r${i})"/></g>`).join('')}
- <rect width="320" height="${H}" fill="#000" opacity=".12"/>
- <g class="cvmotif" opacity=".8">${coverMotif(p.cat,H,h)}</g>
- <g transform="translate(18 18)" color="#fff">${ic(COVER_IC[p.cat]||'lift').replace('<svg ','<svg width="24" height="24" ')}</g>
- <g transform="translate(278 18) scale(.22)" fill="#fff"><path d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M64 0 A50 50 0 0 1 64 100 Z"/></g>
- ${[1,2,3].map(i=>`<circle cx="${102+i*11}" cy="${H-21}" r="4" fill="#fff" opacity="${i<=lv?1:.3}"/>`).join('')}
- ${bars}</svg>`}
+ <circle cx="${mx}" cy="${H/2+6}" r="95" fill="url(#${id}g)"/>
+ <g class="cvmotif" opacity=".72" transform="translate(${mx} ${H/2+16}) scale(.8) translate(${-mx} ${-(H/2+8)})">${coverMotif(p.cat,H,h,p.id)}</g>
+ <rect width="320" height="${H}" fill="url(#${id}s)"/>
+ <g transform="translate(284 16) scale(.2)" opacity=".9"><path d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M64 0 A50 50 0 0 1 64 100 Z" fill="#fff"/></g>
+ <g transform="translate(14 14)"><rect width="${cw}" height="24" rx="12" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".25"/><text x="11" y="16" fill="#fff" font-size="11.5" font-weight="600" font-family="-apple-system,system-ui,sans-serif">${esc(chip)}</text></g></svg>`}
 
 /* ---------- compact header that appears as the big title scrolls away ---------- */
 (function(){let on=false,tk=false;
@@ -149,7 +159,8 @@ function XL(b){return{
   <p class="tiny mute" style="margin:8px 0 0">Removing the app from your home screen deletes its data on iPhone, so back up first.</p></div>`)};
 })();
 /* program cards get covers; explainers show when the evidence was last checked */
-function installPolish(){if(installPolish.done)return;installPolish.done=1;const ps=window.progSheet;if(ps){window.progSheet=function(){ps();document.querySelectorAll('.pcard').forEach(c=>{const p=PROGRAMS.find(x=>x.id===c.dataset.k);const a=c.querySelector('.part');if(p&&a){a.className='pcov';a.innerHTML=progCover(p)}})}}
+function installPolish(){if(installPolish.done)return;installPolish.done=1;const ps=window.progSheet;if(ps){window.progSheet=function(){ps();document.querySelectorAll('.pcard').forEach(c=>{const p=PROGRAMS.find(x=>x.id===c.dataset.k);const a=c.querySelector('.part');if(p&&a){a.className='pcov';a.innerHTML=progCover(p)}
+  if(p){const tg=c.querySelector('.prow .tag');if(tg&&tg.textContent==='Free')tg.remove();const sb=c.querySelector('.pbody .sub');if(sb)sb.textContent=`About ${p.min} min · ${EQ_LABEL[p.equip]||''}`;c.querySelectorAll('.pbody .tag').forEach(t=>{if(t.textContent===p.level)t.remove()})}})}}
  const pd=window.progDetail;if(pd){window.progDetail=function(id){pd(id);const p=PROGRAMS.find(x=>x.id===id),a=document.querySelector('#sheetBody .pdart');
   if(p&&a){a.insertAdjacentHTML('beforebegin',`<div class="pdcov">${progCover(p,1)}</div>`);a.insertAdjacentHTML('beforebegin','<h3 style="margin-top:12px">Muscles worked</h3>')}evStamp()}}
  const gl=window.gloss;if(gl){window.gloss=function(k){gl(k);evStamp()}}

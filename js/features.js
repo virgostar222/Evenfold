@@ -332,7 +332,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{}),...(window.XN?XN(b):{}),...(window.XO?XO(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{}),...(window.XN?XN(b):{}),...(window.XO?XO(b):{}),...(window.XP?XP(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -846,6 +846,15 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.17.0',d:'December 14, 2026',items:[
+  'Daily check-in on Today: tap Low, OK or Great, or rate sleep, energy and soreness. On a low day your targets go a little lighter.',
+  'Coming back after a break? Your first sessions start lighter and build back up.',
+  'Plateau coach: when a lift stalls, tap the chip for three simple ways to get it moving again.',
+  'Exercise pages now show your best set, estimated max, total lifted and when you last did it.',
+  'A new plate picture shows exactly what goes on each side of the bar.',
+  'Swaps list the best matches first, and rest times can adjust to the lift and how hard the set was (Settings, Sounds and feel).',
+  'Create your own exercises from Train or Settings.',
+  'New cover art for every program, and cleaner program cards.']},
  {v:'1.16.1',d:'December 13, 2026',items:[
   'Easier to read: grey text is a little brighter in dark mode and a little darker in light mode, so it meets contrast guidelines.',
   'Works better with VoiceOver: panels are announced by their title, focus moves into a panel when it opens and back when it closes, and hidden panels stay out of the way.',
