@@ -24,6 +24,25 @@ window.installDays=function(){if(installDays.done)return;installDays.done=1;
  addEventListener('hashchange',()=>{if(location.hash!=='#today'&&location.hash!==''){viewD=null;wkOff=0}});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-dsd],[data-dsw],[data-dsfood]');if(!b)return;
   if(b.dataset.dsfood){fDate=b.dataset.dsfood;return}
-  e.preventDefault();if(b.dataset.dsw){wkOff=Math.min(0,wkOff+ +b.dataset.dsw);const mon=addDays(monOf(today()),wkOff*7);viewD=wkOff===0?null:addDays(mon,6);renderToday();return}
-  go(b.dataset.dsd)})};
+  e.preventDefault();if(swiped){swiped=false;return}if(b.dataset.dsw){shift(+b.dataset.dsw);return}
+  go(b.dataset.dsd)});
+ /* v1.29.4: slide the strip left or right to move between weeks. It follows the finger, then the next week slides in. */
+ let x0=null,y0=0,dx=0,lock=0,t0=0,swiped=false,cells=null;
+ const E='cubic-bezier(.32,.72,0,1)';
+ document.addEventListener('touchstart',e=>{const c=e.target.closest('.dstrip');if(!c||e.touches.length!==1){x0=null;return}cells=c.querySelector('.dscells');x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lock=0;t0=Date.now();cells.style.transition='none'},{passive:true});
+ document.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+  if(!lock){if(Math.abs(mx)<7&&Math.abs(my)<7)return;lock=Math.abs(mx)>Math.abs(my)?1:2}
+  if(lock!==1){x0=null;return}e.cancelable&&e.preventDefault();
+  dx=mx;if(dx<0&&wkOff>=0)dx=dx/3; // no future weeks: rubber band
+  cells.style.transform=`translateX(${dx}px)`;cells.style.opacity=String(1-Math.min(.5,Math.abs(dx)/400))},{passive:false});
+ const end=()=>{if(x0==null)return;x0=null;if(lock!==1||!cells)return;swiped=true;setTimeout(()=>swiped=false,350);
+  const v=dx/Math.max(1,Date.now()-t0),dir=dx>0?-1:1,go2=(Math.abs(dx)>60||Math.abs(v)>.45)&&!(dir>0&&wkOff>=0);
+  if(!go2){cells.style.transition=`transform .4s ${E},opacity .3s`;cells.style.transform='';cells.style.opacity='';return}
+  const w=cells.offsetWidth;cells.style.transition=`transform .2s ${E},opacity .2s`;cells.style.transform=`translateX(${dir>0?-w:w}px)`;cells.style.opacity='0';
+  window.iosHaptic&&iosHaptic();
+  setTimeout(()=>{shift(dir);const n=document.querySelector('#v-today .dscells');if(!n)return;n.style.transition='none';n.style.transform=`translateX(${dir>0?w*.6:-w*.6}px)`;n.style.opacity='0';
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{n.style.transition=`transform .42s ${E},opacity .3s`;n.style.transform='';n.style.opacity=''}))},190)};
+ document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)};
+function shift(d){wkOff=Math.min(0,wkOff+d);const mon=addDays(monOf(today()),wkOff*7);viewD=wkOff===0?null:addDays(mon,6);renderToday();
+ const v=$('v-today');v&&v.querySelectorAll('.enter').forEach(x=>x.classList.remove('enter'))}
 })();

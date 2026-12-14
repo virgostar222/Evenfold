@@ -846,6 +846,8 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.29.5',d:'December 14, 2026',items:['A calmer pull to refresh: the logo holds still while a soft light glides along its outline.']},
+ {v:'1.29.4',d:'December 14, 2026',items:['Slide the week strip on Today left or right to move between weeks.']},
  {v:'1.29.3',d:'December 14, 2026',items:['New pull to refresh animation: the two halves of the logo fold over each other and back while the app checks for updates.']},
  {v:'1.29.2',d:'December 14, 2026',items:['Holding a card or text no longer selects words or shows the blue handles.','You can now remove steps from a day: pick the date in Daily steps, clear the boxes and save.','Program and workout covers dim slightly when pressed, so no faint lines show up on the art.']},
  {v:'1.29.1',d:'December 14, 2026',items:['The tab pill glides faster and lighter, and sticks closer to your finger when you drag it.']},

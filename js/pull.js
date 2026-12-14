@@ -1,8 +1,8 @@
 /* Evenfold: pull to refresh (v1.28). Pull down at the top of a screen: the Two halves mark fills as you pull,
-   folds over and back while it loads, checks for an app update and redraws the screen. */
+   a soft light sweeps along the outline while it loads, checks for an app update and redraws the screen. */
 window.installPull=function(){if(installPull.done)return;installPull.done=1;
  const main=$('main');if(!main)return;
- document.body.insertAdjacentHTML('beforeend',`<div id="ptr" aria-hidden="true"><svg viewBox="0 0 114 100"><path class="pa" d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" pathLength="1"/><path class="pb" d="M64 0 A50 50 0 0 1 64 100 Z" fill="currentColor"/></svg></div>`);
+ document.body.insertAdjacentHTML('beforeend',`<div id="ptr" aria-hidden="true"><svg viewBox="0 0 114 100"><path class="pa" d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" pathLength="1"/><path class="pc" d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" pathLength="1"/><path class="pb" d="M64 0 A50 50 0 0 1 64 100 Z" fill="currentColor"/></svg></div>`);
  const ind=$('ptr'),TH=72,MAX=120;let y0=null,x0=0,d=0,on=false,busy=false;
  const blocked=e=>busy||$('sheet')&&$('sheet').classList.contains('on')||document.querySelector('#rcp,#splash,.fx.on,#lockScr')||(typeof gps!=='undefined'&&gps)||e.target.closest('.tabbar,input,textarea,select,[data-noptr]')||!S.profile;
  const set=px=>{const p=Math.min(1,px/TH);main.style.transform=px?`translateY(${px}px)`:'';ind.style.transform=`translate(-50%,${Math.min(px,MAX)*.62-34}px) scale(${(.7+p*.3).toFixed(3)})`;ind.style.opacity=Math.min(1,px/30);ind.style.setProperty('--p',p.toFixed(3));ind.classList.toggle('ready',p>=1)};
@@ -19,5 +19,5 @@ window.installPull=function(){if(installPull.done)return;installPull.done=1;
   await new Promise(r=>setTimeout(r,Math.max(0,650-(Date.now()-t0))));
   if(upd){toast('Updating to the newest version...');return} // the service worker reloads the page when it takes over
   try{if(typeof render==='function')render()}catch(e){}
-  ind.classList.remove('spin');ind.classList.add('done');await new Promise(r=>setTimeout(r,380));ind.classList.remove('done');set(0);setTimeout(()=>{ind.classList.remove('on','ready');busy=false},450);toast('Up to date')};
+  ind.classList.remove('spin');ind.classList.add('done');await new Promise(r=>setTimeout(r,420));ind.classList.remove('done');set(0);setTimeout(()=>{ind.classList.remove('on','ready');busy=false},450);toast('Up to date')};
  addEventListener('touchend',release);addEventListener('touchcancel',release)};

@@ -113,6 +113,11 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('past day rings on Today',async()=>{await ev(()=>{location.hash='#today'});await W(600);ok(await ev(()=>document.querySelectorAll('.dstrip .dsc').length===7),'no day strip');
   await click('[data-dsw="-1"]');await W(300);await click('.dsc[data-dsd]');await W(300);ok(await ev(()=>/day done/.test(document.querySelector('.card.hero').textContent)&&!!document.querySelector('.card.hero [data-dsd]')),'past day not shown');
   await click('.card.hero .btn.pri[data-dsd]');await W(300);ok(await ev(()=>!!document.querySelector('.dsc.today.on')),'back to today failed')});
+ await test('swipe week strip and clear steps',async()=>{await ev(()=>{location.hash='#today';scrollTo(0,0)});await W(500);const d0=await ev(()=>document.querySelector('.dsc').dataset.dsd);
+  const r=await ev(()=>{const b=document.querySelector('.dscells').getBoundingClientRect();return{x:b.left,y:b.top+b.height/2,w:b.width}});
+  await pg.touchscreen.touchStart(r.x+r.w*.2,r.y);for(let k=1;k<=10;k++){await pg.touchscreen.touchMove(r.x+r.w*(.2+k*.05),r.y);await W(16)}await pg.touchscreen.touchEnd();await W(800);
+  const d1=await ev(()=>document.querySelector('.dsc').dataset.dsd);ok(d1<d0,'swipe did not go back a week '+d0+' '+d1);
+  await ev(()=>{location.hash='#cardio'});await W(600);await ev(()=>{$('stN').value='';$('stKm').value='';document.querySelector('[data-stsave]').click()});await W(200);ok(await ev(()=>!dayRec(today()).steps),'steps not cleared')});
  await test('pull to refresh',async()=>{await ev(()=>{location.hash='#today';scrollTo(0,0)});await W(500);await pg.touchscreen.touchStart(200,250);for(let k=1;k<=12;k++){await pg.touchscreen.touchMove(200,250+k*22);await W(16)}
   ok(await ev(()=>$('ptr').classList.contains('ready')),'not ready');await pg.touchscreen.touchEnd();await W(1300);ok(await ev(()=>!$('main').style.transform),'main stuck')});
  await test('cardio activity summary and guided workouts',async()=>{await ev(()=>{location.hash='#cardio'});await W(700);ok(await ev(()=>!!document.querySelector('.c2move')&&document.querySelectorAll('.c2d').length===7),'no summary');
