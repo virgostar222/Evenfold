@@ -35,6 +35,7 @@
 @keyframes spRevR{0%,27%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-30%)}44%,66%{opacity:1;clip-path:inset(0 0 0 0);transform:none}75%,100%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-30%)}}
 @keyframes spZoom{0%{transform:scale(1)}22%{transform:scale(1);animation-timing-function:cubic-bezier(.3,0,.3,1)}26%{transform:scale(1.07);animation-timing-function:cubic-bezier(.3,0,.3,1)}31%{transform:scale(1)}73%{transform:scale(1);animation-timing-function:cubic-bezier(.55,0,.8,.15)}92%,100%{transform:scale(70)}}
 @keyframes spFade{to{opacity:0;visibility:hidden}}
+#splash.wait,#splash.wait *{animation-play-state:paused!important}body.sp-wait .app{animation-play-state:paused!important}
 @keyframes appIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 body.sp-in .app{animation:appIn .5s 2.15s cubic-bezier(.22,1,.36,1) both}
 @media (prefers-reduced-motion:reduce){#splash{display:none}body.sp-in .app{animation:none}}
@@ -42,13 +43,14 @@ body.sp-in .app{animation:appIn .5s 2.15s cubic-bezier(.22,1,.36,1) both}
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp-w"><span class="sp-l"></span><span class="sp-o"><svg viewBox="0 0 114 100"><path class="sp-arc" d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/><path class="sp-half" d="M64 0 A50 50 0 0 1 64 100 Z" fill="currentColor"/></svg></span><span class="sp-r">Evenfold</span></div></div>
+<div id="splash" class="wait" aria-hidden="true"><div class="sp-w"><span class="sp-l"></span><span class="sp-o"><svg viewBox="0 0 114 100"><path class="sp-arc" d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/><path class="sp-half" d="M64 0 A50 50 0 0 1 64 100 Z" fill="currentColor"/></svg></span><span class="sp-r">Evenfold</span></div></div>
 <script>(function(){var s=document.getElementById('splash');try{if(sessionStorage.getItem('recomp.sp')||localStorage.getItem('recomp.nosplash')||matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();return}sessionStorage.setItem('recomp.sp','1')}catch(e){}
-document.body.classList.add('sp-in');
+document.body.classList.add('sp-in','sp-wait');
 function fit(){var w=s.querySelector('.sp-w'),o=s.querySelector('.sp-o');var a=w.getBoundingClientRect(),b=o.getBoundingClientRect();var cur=parseFloat(getComputedStyle(w).getPropertyValue('--dx'))||0;var m=new DOMMatrix(getComputedStyle(w).transform);var off=m.m41;w.style.setProperty('--dx',((a.left-off+a.width/2)-(b.left-off+b.width/2))+'px')}
 fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 function end(){if(s.parentNode)s.remove();document.body.classList.remove('sp-in')}
-s.addEventListener('click',end);setTimeout(end,2700)})();</script>
+s.addEventListener('click',end);var gone=0;function go(){if(gone)return;gone=1;fit();requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.remove('wait');document.body.classList.remove('sp-wait');setTimeout(end,2700)})})}
+if(document.readyState==='complete')go();else addEventListener('load',go);setTimeout(go,3500)})();</script>
 <div class="statusfill" id="statusfill"></div>
 <div class="app">
  <div id="ob" style="display:none"></div>

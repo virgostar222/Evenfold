@@ -846,6 +846,7 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.26.1',d:'December 14, 2026',items:['The opening animation now waits until the app has loaded, so you see the whole logo and name instead of the tail end.']},
  {v:'1.26.0',d:'December 14, 2026',items:[
   'Close my macros: on the Food screen, get two or three easy meal ideas from foods you already eat to fill what is left today.',
   'Short on time? On a training day, pick 15 to 45 minutes and the workout shrinks to fit. Big lifts stay, the rest gets trimmed or paired.',
