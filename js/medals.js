@@ -47,7 +47,7 @@ function guessDate(id){const sess=Object.values(S.sessions).filter(s=>doneSets(s
 function earnedOn(b){const D=ST().badgeDates||(ST().badgeDates={});if(!D[b.id]&&b.got){D[b.id]=guessDate(b.id)||today();save()}return D[b.id]}
 window._medal={front,back,locked,earnedOn};
 /* ---------- grid art ---------- */
-function art(b,big){let inner;if(b.got){const id='md'+b.id+(big?'b':'s');inner=front(b,id)}else inner=locked(b);
+function art(b,big){let inner;if(b.got){const id='md'+b.id+(big?'b':'s');inner=_medal.front(b,id)}else inner=_medal.locked(b);
  return `<div class="badge md ${b.got?'got':''} ${big?'big':''}" title="${esc(b.n)}" ${b.got?`role="button" tabindex="0" data-medal="${b.id}" aria-label="${esc(b.n)}, earned. Tap to view"`:''}>${inner}${big?`<b>${esc(b.n)}</b><small>${esc(b.got?'Earned '+short(earnedOn(b)):b.d)}</small>`:''}</div>`}
 /* ---------- 3D viewer ---------- */
 let V=null;
@@ -55,7 +55,7 @@ function open(id){const b=badgeList().find(x=>x.id===id&&x.got);if(!b)return;con
  const slices=Array.from({length:22},(_,i)=>`<i style="transform:translateZ(${(i-10.5)*0.9}px)"></i>`).join('');
  const el=document.createElement('div');el.id='medalv';el.setAttribute('role','dialog');el.setAttribute('aria-label',b.n);
  el.innerHTML=`<div class="mvtop"><button class="icon-btn" data-mv="close" aria-label="Back">${ic('chevl')}</button><button class="icon-btn" data-mv="share" aria-label="Share">${ic('share')}</button></div>
- <div class="mvstage"><div class="mvcoin"><div class="mvedge">${slices}</div><div class="mvf front">${front(b,'mvF')}<span class="mvsheen"></span></div><div class="mvf back">${back(b,'mvB',when)}<span class="mvsheen"></span></div></div><div class="mvshadow"></div></div>
+ <div class="mvstage"><div class="mvcoin"><div class="mvedge">${slices}</div><div class="mvf front">${_medal.front(b,'mvF')}<span class="mvsheen"></span></div><div class="mvf back">${back(b,'mvB',when)}<span class="mvsheen"></span></div></div><div class="mvshadow"></div></div>
  <div class="mvtxt"><h2>${esc(b.n)}</h2><p>${esc(b.d)} Earned ${esc(parse(when).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}))}.</p><p class="mvhint">Drag to spin it around</p></div>`;
  document.body.appendChild(el);document.body.style.overflow='hidden';
  const coin=el.querySelector('.mvcoin'),stage=el.querySelector('.mvstage');
@@ -87,8 +87,8 @@ window.installMedals=function(){if(installMedals.done)return;installMedals.done=
  window.badgeArt=art;
  // stamp the day a badge unlocks
  const cb=window.checkBadges;if(cb)window.checkBadges=function(...a){const r=cb.apply(this,a);try{badgeList().filter(b=>b.got).forEach(earnedOn)}catch(e){}return r};
- document.addEventListener('click',e=>{const m=e.target.closest('[data-medal]');if(!m)return;e.preventDefault();e.stopPropagation();open(m.dataset.medal)},true);
- document.addEventListener('keydown',e=>{if(V&&e.key==='Escape')close();const m=e.target.closest&&e.target.closest('[data-medal]');if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(m.dataset.medal)}});
+ document.addEventListener('click',e=>{const m=e.target.closest('[data-medal]');if(!m)return;e.preventDefault();e.stopPropagation();window.medalOpen(m.dataset.medal)},true);
+ document.addEventListener('keydown',e=>{if(V&&e.key==='Escape')close();const m=e.target.closest&&e.target.closest('[data-medal]');if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();window.medalOpen(m.dataset.medal)}});
  addEventListener('hashchange',()=>close(true))};
 window.medalOpen=open;
 })();

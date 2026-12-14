@@ -1069,3 +1069,54 @@ img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
 .mvcoin{width:min(80vw,330px)}
 .mvsheen{opacity:.85;mix-blend-mode:overlay;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.0) 34%,rgba(255,255,255,.9) 45%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.6) 55%,transparent 68%);background-size:300% 300%}
 .mvedge i{background:linear-gradient(90deg,#2a2c30,#b9bdc4 28%,#4a4d54 52%,#d9dce2 74%,#33353a)}
+/* ===== Medal moments v1.32 ===== */
+#mdrop{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(0,0,0,0);transition:background .4s;padding:24px}
+#mdrop.on{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#mdrop.out{background:rgba(0,0,0,0);transition:background .35s}
+.mdin{text-align:center;max-width:320px;perspective:900px}
+.mdcoin{width:200px;height:200px;margin:0 auto 22px;transform:translateY(-70vh) rotateY(-900deg) scale(.6);opacity:0;filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}
+#mdrop.on .mdcoin{animation:mdDrop 1.25s cubic-bezier(.2,.9,.25,1) forwards}
+#mdrop.out .mdcoin{transform:scale(.9);opacity:0;transition:transform .3s,opacity .3s;animation:none}
+.mdcoin .mdsvg{width:100%;height:100%}
+@keyframes mdDrop{0%{transform:translateY(-70vh) rotateY(-900deg) scale(.6);opacity:0}45%{opacity:1}70%{transform:translateY(8px) rotateY(-20deg) scale(1.02)}85%{transform:translateY(-4px) rotateY(6deg) scale(1)}100%{transform:none;opacity:1}}
+.mdin .mdeye,.mdin h2,.mdin p,.mdin .row{opacity:0;transform:translateY(10px);transition:opacity .4s .75s,transform .5s .75s var(--ease-out)}
+#mdrop.on .mdin .mdeye,#mdrop.on .mdin h2,#mdrop.on .mdin p,#mdrop.on .mdin .row{opacity:1;transform:none}
+.mdeye{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.mdin h2{color:#fff;font-size:28px;margin:6px 0}.mdin p{color:rgba(255,255,255,.65);margin:0;line-height:1.45}
+#finv{position:fixed;inset:0;z-index:92;overflow:auto;opacity:0;transition:opacity .35s var(--ease-out);background:#050506}
+#finv.on{opacity:1}
+.fvbg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(80% 50% at 20% 0%,color-mix(in srgb,var(--red) 30%,transparent),transparent 70%),radial-gradient(70% 50% at 100% 30%,rgba(120,120,160,.18),transparent 70%)}
+.fvin{position:relative;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 24px);color:#fff}
+.fvtop{display:flex;justify-content:space-between;align-items:center}.fvtop .eyebrow{color:rgba(255,255,255,.55)}.fvtop .icon-btn{background:rgba(255,255,255,.08);color:#fff}
+.fvhero{text-align:center;margin:26px 0 22px}.fvhero .eyebrow{color:rgba(255,255,255,.55)}.fvhero h1{font-size:34px;margin:4px 0 0;color:#fff}
+.fvmark{width:64px;height:56px;margin:0 auto 16px;color:#fff}.fvmark svg{width:100%;height:100%;overflow:visible}
+.fvmark path:first-child{stroke-dasharray:1;stroke-dashoffset:1}#finv.on .fvmark path:first-child{animation:fvDraw .9s .15s cubic-bezier(.65,0,.35,1) forwards}
+.fvmark path:last-child{opacity:0;transform:translateX(14px)}#finv.on .fvmark path:last-child{animation:fvHalf .6s .7s cubic-bezier(.32,.72,0,1) forwards}
+@keyframes fvDraw{to{stroke-dashoffset:0}}@keyframes fvHalf{to{opacity:1;transform:none}}
+.fvgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fvgrid>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:16px}
+.fvgrid b{display:block;font-size:34px;font-variant-numeric:tabular-nums;line-height:1.1}.fvgrid span{color:rgba(255,255,255,.55);font-size:13px}
+.fvprs,.fvmed{margin-top:18px}.fvprs .eyebrow,.fvmed .eyebrow{color:rgba(255,255,255,.55);margin-bottom:8px}
+.fvpr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}.fvpr svg{width:20px;height:20px;color:var(--red)}.fvpr span{flex:1}
+.fvmrow{display:flex;gap:14px;overflow-x:auto;padding:4px 2px}
+.fvm{border:0;background:none;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;width:96px;flex:none;animation:fvPop .6s cubic-bezier(.34,1.56,.64,1) both}
+.fvm .mdsvg{width:84px;height:84px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}.fvm span{font-size:12px;text-align:center;color:rgba(255,255,255,.75)}
+@keyframes fvPop{from{transform:scale(.4) rotateY(180deg);opacity:0}}
+.fvbtns{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:26px}
+.fvbtns .btn{background:rgba(255,255,255,.1);color:#fff}.fvbtns .btn.pri{background:#fff;color:#000}
+.tcase{display:flex;flex-direction:column;gap:16px}
+.tchd{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;margin-bottom:6px}
+.tcshelf{display:flex;gap:14px;overflow-x:auto;padding:6px 4px 18px;margin:0 -4px;position:relative;scroll-snap-type:x proximity;
+ background:linear-gradient(180deg,transparent calc(100% - 16px),rgba(255,255,255,.06) calc(100% - 16px),rgba(255,255,255,.02) calc(100% - 6px),transparent 100%)}
+.tcm{flex:none;width:84px;border:0;background:none;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;scroll-snap-align:start;cursor:pointer}
+.tcm .mdsvg{width:72px;height:72px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45))}.tcm span{font-size:11px;text-align:center;color:var(--mute);line-height:1.25}
+.tcm:active .mdsvg{transform:scale(.94)}
+.mvtilt{background:rgba(255,255,255,.1)!important;color:#fff!important;border:0;align-self:center;margin-left:auto;margin-right:10px}
+.mvtop{align-items:center}
+html.tilt .mvsheen{background-position:calc(var(--sh,0) * 400% - 100% + var(--gx,0) * 80%) calc(50% + var(--gy,0) * 40%)}
+html.tilt .badge.md.got,html.tilt .tcm{position:relative}
+html.tilt .badge.md.got::after,html.tilt .tcm::after{content:"";position:absolute;left:50%;top:0;width:var(--msz,64px);height:var(--msz,64px);transform:translateX(-50%);border-radius:50%;pointer-events:none;mix-blend-mode:overlay;
+ background:radial-gradient(circle at calc(50% + var(--gx,0) * 45%) calc(40% + var(--gy,0) * 45%),rgba(255,255,255,.75),transparent 45%)}
+html.tilt .badge.md.big.got{--msz:100px}html.tilt .tcm{--msz:72px}
+@media (prefers-reduced-motion:reduce){#mdrop.on .mdcoin{animation:none;transform:none;opacity:1}}
+.fvin{min-height:100dvh;display:flex;flex-direction:column}.fvhero{margin-top:auto}.fvbtns{margin-top:28px;margin-bottom:auto}
