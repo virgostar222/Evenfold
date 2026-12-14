@@ -874,7 +874,9 @@ body.locked{overflow:hidden}
 .offbtn{margin-top:12px}.offnote{text-align:center;margin:6px 0 0}
 /* ===== Draggable tab glass (v1.25) ===== */
 .tabbar .in{touch-action:none;-webkit-user-select:none;user-select:none}
-.tabbar.drag .tglass{transition:opacity .25s;transform:translateX(calc(var(--ti,0) * 100%)) scale(1.08,1.06);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.12))}
+.tabbar .tglass.js{transition:opacity .25s,background .3s,box-shadow .3s!important;transform-origin:50% 50%}
+.tabbar.moving .tglass.js,.tabbar.drag .tglass.js{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.3)}
+:root[data-theme=light] .tabbar.moving .tglass.js,:root[data-theme=light] .tabbar.drag .tglass.js{background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.04))}
 .tabbar.drag a{transition:color .15s,transform .2s}
 .tabbar.drag a.hov{color:var(--ink);transform:scale(1.06)}
 .tabbar.drag a.on:not(.hov){color:var(--mute2)}
@@ -906,3 +908,10 @@ body.locked{overflow:hidden}
 .dsc.today .dsn{color:var(--ink);font-weight:700}
 .dsc.on{background:var(--card2);color:var(--ink)}
 .dsc.fut{opacity:.4;cursor:default}
+/* ===== Directional page slide between tabs (v1.28) ===== */
+:root[data-dir=fwd]::view-transition-old(root),:root[data-dir=back]::view-transition-old(root),:root[data-dir=fwd]::view-transition-new(root),:root[data-dir=back]::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
+:root[data-dir]::view-transition-old(root){animation-timing-function:cubic-bezier(.4,0,1,1)!important;animation-duration:.26s!important}
+:root[data-dir=fwd]::view-transition-old(root){animation-name:pgOutL}:root[data-dir=fwd]::view-transition-new(root){animation-name:pgInR}
+:root[data-dir=back]::view-transition-old(root){animation-name:pgOutR}:root[data-dir=back]::view-transition-new(root){animation-name:pgInL}
+@keyframes pgOutL{to{transform:translateX(-28%);opacity:0}}@keyframes pgInR{from{transform:translateX(28%);opacity:0}}
+@keyframes pgOutR{to{transform:translateX(28%);opacity:0}}@keyframes pgInL{from{transform:translateX(-28%);opacity:0}}
