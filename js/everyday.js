@@ -121,13 +121,13 @@ function trainHook(){const v=$('v-train');if(!v)return;const wu=v.querySelector(
 function cardioHook(){const v=$('v-cardio');if(!v||typeof gps!=='undefined'&&gps)return;if(v.querySelector('.stepsc'))return;
  const man=$('rKm')&&$('rKm').closest('.card');if(!man)return;const rec=dayRec(today());
  const p=man.querySelector('p.mute.small');if(p&&!p.dataset.s){p.dataset.s=1;p.textContent='Treadmill, class, or a walk you timed? Add the distance and time.'}
- man.insertAdjacentHTML('afterend',`<div class="card stepsc"><div class="hd"><h3>Daily steps</h3>${rec.steps?`<span class="mute small">Today ${fmt(num(rec.steps))}</span>`:''}</div><p class="mute small" style="margin-top:0">Walked around all day? Copy the steps and distance from your phone's health or fitness app. Works for past days too.</p>
+ man.insertAdjacentHTML('afterend',`<div class="card stepsc"><div class="hd"><h3>Daily steps</h3>${rec.steps?`<span class="mute small">Today ${fmt(num(rec.steps))}</span>`:''}</div><p class="mute small" style="margin-top:0">Walked around all day? Copy the steps and distance from your phone's health or fitness app. Works for past days too. To remove a day's steps, pick the date, clear the boxes and save.</p>
  <div class="grid2"><label class="f">Date<input type="date" id="stDate" value="${today()}" max="${today()}"></label><label class="f">Steps<input type="number" inputmode="numeric" id="stN" value="${esc(rec.steps||'')}" placeholder="7,500"></label>
  <label class="f" style="grid-column:1/-1">Distance km (optional)<input type="number" inputmode="decimal" id="stKm" value="${esc(rec.stepKm||'')}" placeholder="5.4"></label></div>
  <button class="btn block" style="margin-top:10px" data-stsave="1">Save steps</button></div>`);
  $('stDate').addEventListener('change',()=>{const r=dayRec($('stDate').value||today());$('stN').value=r.steps||'';$('stKm').value=r.stepKm||''})}
-function saveSteps(){const d=$('stDate').value||today(),n=Math.round(num($('stN').value)),km=num($('stKm').value);if(!n&&!km){toast('Add your steps');return}
- setDay(d,r=>{if(n)r.steps=String(n);if(km)r.stepKm=km});renderCardio();toast(d===today()?'Steps saved for today':'Steps saved for '+nice(d))}
+function saveSteps(){const d=$('stDate').value||today(),n=Math.round(num($('stN').value)),km=num($('stKm').value);const had=dayRec(d);if(!n&&!km&&!had.steps&&!had.stepKm){toast('Add your steps');return}
+ setDay(d,r=>{if(n)r.steps=String(n);else delete r.steps;if(km)r.stepKm=km;else delete r.stepKm});renderCardio();toast(!n&&!km?'Steps removed for '+(d===today()?'today':nice(d)):d===today()?'Steps saved for today':'Steps saved for '+nice(d))}
 
 window.installEveryday=function(){if(installEveryday.done)return;installEveryday.done=1;
  if(typeof SRC!=='undefined')SRC[SAFE_SRC]=['NHS: Back pain, when to get medical help','https://www.nhs.uk/conditions/back-pain/'];
