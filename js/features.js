@@ -860,6 +860,7 @@ function XJ(b){return{progs:()=>{PF.n=10;progSheet()},pfcat:()=>{PF.cat=b.datase
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.31.3',d:'December 14, 2026',items:['Medals look more like metal: a steel rim, a fine turned finish and a shine that sweeps across as you spin them. The icon now sits inside the logo instead of over it.']},
  {v:'1.31.2',d:'December 14, 2026',items:['Bigger, bolder medals: larger engraved icons and logo, thicker medals, and bigger lettering on the back.']},
  {v:'1.31.1',d:'December 14, 2026',items:['Medals have a matte finish in softer colours. The icon and the Two halves logo are engraved into the face.']},
  {v:'1.31.0',d:'December 14, 2026',items:['Badges are now metal medals. Tap an earned one to see it full screen and spin it with your finger. The back is engraved with your name and the day you earned it.','Programs loads 10 at a time and more as you scroll, so it stays smooth on iPhone.','The tab bar is slimmer and takes up less of the screen.']},

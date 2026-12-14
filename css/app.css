@@ -1067,3 +1067,5 @@ img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
 .badge.md.big .mdsvg{width:100px;height:100px}
 .bdgrid{grid-template-columns:repeat(3,1fr);gap:24px 8px}
 .mvcoin{width:min(80vw,330px)}
+.mvsheen{opacity:.85;mix-blend-mode:overlay;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.0) 34%,rgba(255,255,255,.9) 45%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.6) 55%,transparent 68%);background-size:300% 300%}
+.mvedge i{background:linear-gradient(90deg,#2a2c30,#b9bdc4 28%,#4a4d54 52%,#d9dce2 74%,#33353a)}
