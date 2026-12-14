@@ -860,6 +860,7 @@ function XJ(b){return{progs:()=>{PF.n=10;progSheet()},pfcat:()=>{PF.cat=b.datase
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.31.1',d:'December 14, 2026',items:['Medals have a matte finish in softer colours. The icon and the Two halves logo are engraved into the face.']},
  {v:'1.31.0',d:'December 14, 2026',items:['Badges are now metal medals. Tap an earned one to see it full screen and spin it with your finger. The back is engraved with your name and the day you earned it.','Programs loads 10 at a time and more as you scroll, so it stays smooth on iPhone.','The tab bar is slimmer and takes up less of the screen.']},
  {v:'1.30.2',d:'December 14, 2026',items:['New badge art: each kind of badge has its own colour, with dots that show its level. Locked badges show as quiet outlines.','Badges now live on your Profile. Cardio shows your personal bests in that spot instead.']},
  {v:'1.30.1',d:'December 14, 2026',items:['The help for the daily check-in and heart rate zones opened empty. Fixed.','Profile now counts steps in km moved and counts every lift record.','Big numbers on Cardio and Train fit on small phones.']},
