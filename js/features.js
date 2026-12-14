@@ -846,6 +846,7 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.28.1',d:'December 14, 2026',items:['Pull down at the top of any screen to refresh. The Two halves logo fills as you pull and spins while it checks for updates.']},
  {v:'1.28.0',d:'December 14, 2026',items:['The glass pill in the tab bar now moves like liquid: it stretches as it slides, settles with a soft bounce and follows your finger when you drag it.','Switching tabs now slides the page in the same direction, with a soft crossfade.','A light tap when you switch tabs. On iPhone this needs iOS 18 or newer. You can turn it off in Settings, Sounds and reminders.']},
  {v:'1.27.0',d:'December 14, 2026',items:['Today now has a row of small rings for each day of the week. Tap a past day to see how that day went, or use the arrows to look at earlier weeks.']},
  {v:'1.26.1',d:'December 14, 2026',items:['The opening animation now waits until the app has loaded, so you see the whole logo and name instead of the tail end.']},

@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.28.0';
+const VERSION='1.28.1';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -985,7 +985,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){const hadSW=!!navi
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW||reloaded)return;reloaded=true;const busy=(typeof gps!=='undefined'&&gps)||(typeof iv!=='undefined'&&iv)||($('timer')&&$('timer').classList.contains('on'));if(busy){window.__upd=1;return}location.reload()});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}
 
-if(window.installFeatures)installFeatures();if(window.installPolish)installPolish();if(window.installMoments)installMoments();if(window.installPremium)installPremium();if(window.installDemos)installDemos();installPro();if(window.installPro2)installPro2();if(window.installPro3)installPro3();if(window.installPro4)installPro4();if(window.installPro5)installPro5();if(window.installCalm)installCalm();if(window.installWater)installWater();if(window.installFoods)installFoods();if(window.installTabSlide)installTabSlide();if(window.installEveryday)installEveryday();if(window.installDays)installDays();if(window.installI18n)installI18n();applyTheme();route();
+if(window.installFeatures)installFeatures();if(window.installPolish)installPolish();if(window.installMoments)installMoments();if(window.installPremium)installPremium();if(window.installDemos)installDemos();installPro();if(window.installPro2)installPro2();if(window.installPro3)installPro3();if(window.installPro4)installPro4();if(window.installPro5)installPro5();if(window.installCalm)installCalm();if(window.installWater)installWater();if(window.installFoods)installFoods();if(window.installTabSlide)installTabSlide();if(window.installEveryday)installEveryday();if(window.installDays)installDays();if(window.installPull)installPull();if(window.installI18n)installI18n();applyTheme();route();
 
 /* ===== onboarding + in-screen motion ===== */
 (function(){const base=renderOnboarding;let last=-1,tap=null;
