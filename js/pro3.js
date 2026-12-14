@@ -73,7 +73,7 @@ function XR(b){return{
 function installPro3(){if(installPro3.done)return;installPro3.done=1;
  // smooth screen changes (View Transitions where supported)
  const r0=window.route;if(r0&&document.startViewTransition){window.route=function(...a){const rm=ST().reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||!S.profile)return r0.apply(this,a);
-  if(document.hidden||route.vt)return r0.apply(this,a);document.documentElement.classList.add('vt');let t;try{t=document.startViewTransition(()=>r0.apply(this,a))}catch(e){return r0.apply(this,a)}route.vt=1;const q=()=>{};t.ready.catch(q);t.updateCallbackDone.then(()=>{window.tabGlass&&tabGlass()},q);t.finished.catch(q).finally(()=>{route.vt=0;window.tabGlass&&tabGlass();document.documentElement.classList.remove('vt')})};
+  if(document.hidden||route.vt)return r0.apply(this,a);document.documentElement.classList.add('vt');let t;try{t=document.startViewTransition(()=>{r0.apply(this,a);document.querySelectorAll('.view.enter').forEach(v=>v.classList.remove('enter'))})}catch(e){return r0.apply(this,a)}route.vt=1;const q=()=>{};t.ready.catch(q);t.updateCallbackDone.then(()=>{window.tabGlass&&tabGlass()},q);t.finished.catch(q).finally(()=>{route.vt=0;window.tabGlass&&tabGlass();document.documentElement.classList.remove('vt')})};
   removeEventListener('hashchange',r0);addEventListener('hashchange',window.route)}
  // Today: start-here path + layout
  const oT=AFTER.renderToday;AFTER.renderToday=(...a)=>{oT&&oT(...a);const v=$('v-today');if(!v)return;if(!v.querySelector('.pathc')){const at=v.querySelector(':scope > .grid2');at&&at.insertAdjacentHTML('beforebegin',pathCard())}applyToday();};

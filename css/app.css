@@ -734,6 +734,7 @@ input,select,textarea{font-size:max(16px,1em)}
 ::view-transition-old(root){animation-name:vtout}::view-transition-new(root){animation-name:vtin}
 @keyframes vtout{to{opacity:0;transform:scale(.985)}}@keyframes vtin{from{opacity:0;transform:scale(1.01)}}
 .tabbar{view-transition-name:tabbar}
+::view-transition-old(tabbar){display:none}::view-transition-new(tabbar){animation:none}::view-transition-group(tabbar){animation:none}
 .vt .view.enter .card{animation:none!important}
 .pathc .pathbar{height:6px;border-radius:99px;background:var(--card2);overflow:hidden;margin-bottom:12px}
 .pathc .pathbar i{display:block;height:100%;background:var(--red);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
