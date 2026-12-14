@@ -986,3 +986,8 @@ img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
 .pcov,.pdcov{isolation:isolate;transform:translateZ(0)}
 
 .dstrip{touch-action:pan-y;overflow:hidden}.dscells{will-change:transform}
+.sheet.re #sheetBody>*{animation:none!important}
+.sheet.swap #sheetBody>*{animation:sheetSwap .26s var(--ease-out) both!important}
+@keyframes sheetSwap{from{opacity:0;transform:translateY(6px)}}
+.sheet.re .plist .pcard{animation:pcIn .28s var(--ease-out) both}
+@keyframes pcIn{from{opacity:.001}}

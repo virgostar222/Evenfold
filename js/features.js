@@ -816,6 +816,7 @@ function progSheet(){const cp=curProg();
   <span class="pfoc">${p.focus.map(f=>`<em>${esc(f)}</em>`).join('')}</span>
   <span class="sub">Targets ${esc(p.mus.join(', '))}</span></span></button>`).join('')||'<p class="mute">No programs match. Try another filter.</p>'}</div>
  <p class="mute tiny" style="margin-top:12px">Names describe the training style. They are not affiliated with any coach or brand.</p>`)}
+function progKeep(){const c=document.querySelector('#sheetBody .pcats'),x=c?c.scrollLeft:0;progSheet();const n=document.querySelector('#sheetBody .pcats');if(n){n.scrollLeft=x;const on=n.querySelector('.chip.on');on&&on.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}}
 function progDetail(id){const p=PROGRAMS.find(x=>x.id===id);if(!p)return;const D=progDays(p),cp=curProg()===p.id;
  const days=ORDER.filter(k=>D[k]).map(k=>{const d=D[k];return `<div class="pday"><div class="pdh"><b>${DAYNAME[k]} · ${esc(d.name)}</b><span class="mute small">${esc(d.focus||'')}</span></div>
   <ul>${d.ex.map(([eid,s,r])=>`<li><button class="linkbtn" data-a="progex" data-k="${eid}">${esc(EX[eid].n)}</button><span>${s} × ${esc(r)}</span></li>`).join('')}</ul>${d.fin?`<p class="tiny mute" style="margin:6px 0 0">${esc(d.fin)}</p>`:''}</div>`}).join('');
@@ -834,7 +835,7 @@ function progStart(b){const p=PROGRAMS.find(x=>x.id===b.dataset.k);if(!p||curPro
  const equip=p.equip==='gym'?'gym':'db';S.profile.equip=equip;
  ST().plan={tpl:'prog:'+p.id,equip,fixed:p.days?1:0,days};save();closeSheet();
  if(view==='train')renderTrain();else if(view==='more')renderMore();toast(p.name+' started')}
-function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()},pfwhere:()=>{PF.where=b.dataset.k;progSheet()},
+function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progKeep()},pfwhere:()=>{PF.where=b.dataset.k;progKeep()},
  progopen:()=>progDetail(b.dataset.k),progstart:()=>progStart(b),progex:()=>{const e=EX[b.dataset.k];e&&exInfoSheet(e.n)}}}
 /* entry points: Train header, Settings › Training, Change split sheet */
 (function(){const o=AFTER.renderTrain;AFTER.renderTrain=(...a)=>{o&&o(...a);const t=document.querySelector('#v-train .top');
@@ -846,6 +847,7 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.29.6',d:'December 14, 2026',items:['Picking a filter in Programs no longer blanks the sheet. The list fades in place and the filter row keeps your spot.']},
  {v:'1.29.5',d:'December 14, 2026',items:['A calmer pull to refresh: the logo holds still while a soft light glides along its outline.']},
  {v:'1.29.4',d:'December 14, 2026',items:['Slide the week strip on Today left or right to move between weeks.']},
  {v:'1.29.3',d:'December 14, 2026',items:['New pull to refresh animation: the two halves of the logo fold over each other and back while the app checks for updates.']},
