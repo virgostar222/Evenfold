@@ -878,3 +878,20 @@ body.locked{overflow:hidden}
 .tabbar.drag a{transition:color .15s,transform .2s}
 .tabbar.drag a.hov{color:var(--ink);transform:scale(1.06)}
 .tabbar.drag a.on:not(.hov){color:var(--mute2)}
+/* ===== Everyday helpers (v1.26) ===== */
+.cmlink{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;border-radius:999px;border:0;background:var(--card2);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.cmlink svg{width:15px;height:15px}
+.cmrem{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}
+.cmrem div{background:var(--card2);border-radius:14px;padding:10px 6px;text-align:center}.cmrem b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.cmrem span{font-size:11px;color:var(--mute)}
+.cmopt{display:block;width:100%;text-align:left;border:0;background:var(--card2);color:var(--ink);font:inherit;border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:transform .15s}
+.cmopt:active{transform:scale(.98)}
+.cmit{display:grid;grid-template-columns:1fr auto;gap:2px 10px}.cmit b{font-weight:600}.cmit span{color:var(--mute);font-size:13px;text-align:right}
+.cmsum{margin-top:8px;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.tbl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.tbrow{margin-top:-6px}
+.pnbar{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:var(--soft)}
+.pnbar span{flex:1}
+.tag.pntag{margin-left:6px;background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red2,var(--red))}
+.pnwarn{margin-top:14px;font-size:13px;line-height:1.45;color:var(--soft)}
+.pnwarn b{color:var(--ink)}
+.pnchips{display:flex;flex-wrap:wrap;gap:8px}

@@ -846,6 +846,12 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.26.0',d:'December 14, 2026',items:[
+  'Close my macros: on the Food screen, get two or three easy meal ideas from foods you already eat to fill what is left today.',
+  'Short on time? On a training day, pick 15 to 45 minutes and the workout shrinks to fit. Big lifts stay, the rest gets trimmed or paired.',
+  'Something hurts? Tell the app which area is sore and for a few days it flags exercises that load it and offers gentler swaps.',
+  'Daily steps on the Cardio screen: copy your steps and distance from your phone, for today or any past day.'
+ ]},
  {v:'1.25.0',d:'December 14, 2026',items:['You can now drag the glass pill across the tab bar. It follows your finger and lands on the tab where you let go.']},
  {v:'1.24.1',d:'December 14, 2026',items:['Fixed screens playing their opening animation twice when you switch tabs, for example after tapping Log a walk.']},
  {v:'1.24.0',d:'December 14, 2026',items:[
