@@ -190,7 +190,20 @@ function badgeList(){const sess=Object.values(S.sessions).filter(s=>doneSets(s))
   ['post1','Dear diary','Wrote your first journal post.','pen',posts>=1],['post30','Storyteller','Thirty journal posts.','pen',posts>=30],
   ['fast1','First fast','Finished a fast at your goal length.','clock',fasts>=1],['plan6','Run plan started','Finished six run plan sessions.','run',rp>=6]];
  return B.map(([id,n,d,i,got])=>({id,n,d,i,got:!!got}))}
-function badgeArt(b,big){return `<div class="badge ${b.got?'got':''} ${big?'big':''}" title="${esc(b.n)}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l17 9.5v23L24 45 7 35.5v-23z" class="bdh"/></svg><span class="bdi">${ic(b.i)}</span>${big?`<b>${esc(b.n)}</b><small>${esc(b.d)}</small>`:''}</div>`}
+const BADGE_PAL={lift:['#ff6a4a','#e8233f'],cup:['#ffd76e','#ff9a3d'],bolt:['#c86bff','#ff4fa3'],run:['#ffa05c','#ff5f7e'],route:['#62c6ff','#5b6bff'],egg:['#ffa6d8','#ff6f91'],down:['#a78bff','#6b4bff'],pen:['#e2b8ff','#9a7bff'],clock:['#7fe3ff','#3d8bff']};
+const BADGE_TIER={w10:2,w50:3,w100:4,pr10:2,pr50:3,str12:2,k10:2,km100:3,food30:2,lose10:2,lose20:3,post30:2};
+function badgeArt(b,big){const c=BADGE_PAL[b.i]||BADGE_PAL.lift,id='bg'+b.id+(big?'b':''),t=BADGE_TIER[b.id]||1;
+ const hex='M32 4.6c1.6-.9 3.5-.9 5.1 0l18.6 10.7c1.6.9 2.6 2.6 2.6 4.4v21.5c0 1.8-1 3.5-2.6 4.4L37.1 56.3c-1.6.9-3.5.9-5.1 0L13.4 45.6c-1.6-.9-2.6-2.6-2.6-4.4V19.7c0-1.8 1-3.5 2.6-4.4z';
+ const icon=ic(b.i).replace('<svg class="ic','<svg x="23.5" y="17" width="22" height="22" class="ic');
+ const pips=Array.from({length:t},(_,k)=>`<circle cx="${34.5+(k-(t-1)/2)*5}" cy="45.6" r="1.4"/>`).join('');
+ return `<div class="badge ${b.got?'got':''} ${big?'big':''}" title="${esc(b.n)}"><svg class="bdsvg" viewBox="6 0 57 61" aria-hidden="true">
+ ${b.got?`<defs><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>
+ <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+ <path d="${hex}" fill="url(#${id}f)"/><path d="${hex}" fill="url(#${id}h)"/>
+ <path d="${hex}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" transform="translate(34.55 30.45) scale(.84) translate(-34.55 -30.45)"/>
+ <g class="bdic" style="color:#fff">${icon}</g><g fill="#fff" opacity=".9">${pips}</g>`
+ :`<path d="${hex}" class="bdl"/><path d="${hex}" fill="none" class="bdl2" transform="translate(34.55 30.45) scale(.84) translate(-34.55 -30.45)"/><g class="bdic lk">${icon}</g><g class="bdpip">${pips}</g>`}
+ </svg>${big?`<b>${esc(b.n)}</b><small>${esc(b.d)}</small>`:''}</div>`}
 function badgesSheet(){const L=badgeList();sheet('Badges',`<p class="mute small">${L.filter(b=>b.got).length} of ${L.length} earned. They unlock on their own as you train, move, eat and write.</p><div class="bdgrid">${L.map(b=>badgeArt(b,1)).join('')}</div>`)}
 function checkBadges(){if(!S.profile)return;const seen=ST().badgesSeen||(ST().badgesSeen=[]);const first=!ST().badgesInit;
  const fresh=badgeList().filter(b=>b.got&&!seen.includes(b.id));if(!fresh.length){if(first){ST().badgesInit=1;save()}return}
@@ -847,6 +860,7 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progKeep()},
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.30.2',d:'December 14, 2026',items:['New badge art: each kind of badge has its own colour, with dots that show its level. Locked badges show as quiet outlines.','Badges now live on your Profile. Cardio shows your personal bests in that spot instead.']},
  {v:'1.30.1',d:'December 14, 2026',items:['The help for the daily check-in and heart rate zones opened empty. Fixed.','Profile now counts steps in km moved and counts every lift record.','Big numbers on Cardio and Train fit on small phones.']},
  {v:'1.30.0',d:'December 14, 2026',items:['Train has a new look: week rings show how much of each day you trained, a This week card counts workouts, sets and weight lifted, and Volume, Sets, Best lift and Streak cards sit under your workout.','Programs opens smoothly on iPhone again. Covers are drawn as you scroll, so the list no longer goes blank or jumps back to Train.','Saving a meal now uses the app\'s own naming box.']},
  {v:'1.29.6',d:'December 14, 2026',items:['Picking a filter in Programs no longer blanks the sheet. The list fades in place and the filter row keeps your spot.']},

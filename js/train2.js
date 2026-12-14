@@ -32,7 +32,7 @@ function tiles(){const t=today(),mon=monOf(t);
   <button class="card c2tile" data-t2go="progress"><div class="hd"><h3>Volume</h3>${ic('chev')}</div><b class="c2n">${wv[5]>=10000?r1(wv[5]/1000)+'<small>k</small>':fmt(Math.round(wv[5]))}<small> ${U()}</small></b>${bars(wv,weeks.map((m,i)=>i===5?'Now':parse(m).getDate()),5)}</button>
   <button class="card c2tile" data-t2go="progress"><div class="hd"><h3>Sets</h3>${ic('chev')}</div><b class="c2n">${fmt(days.reduce((a,v)=>a+v,0))}<small> this week</small></b>${bars(days,ORDER.map(k=>DAYNAME[k][0]),ti)}</button>
   <button class="card c2tile" data-t2go="progress"><div class="hd"><h3>Best lift</h3>${ic('chev')}</div>${b?`<span class="c2ic">${ic('trophy')}</span><b class="c2s">${esc(b.n)}</b><b class="c2n sm">${esc(b.w)} ${U()} × ${esc(b.r)}</b><span class="tiny mute">${b.first?'First log':'New best'} · ${esc(nice(b.d))}</span>`:'<span class="mute small">Your best sets show up here as you log.</span>'}</button>
-  <button class="card c2tile" data-a="badges"><div class="hd"><h3>Streak</h3>${ic('chev')}</div><b class="c2n">${sw}<small> week${sw===1?'':'s'}</small></b><span class="tiny mute">in a row on plan</span><span class="c2s" style="margin-top:auto">${got} of ${B.length||0} badges</span></button>
+  <button class="card c2tile" data-t2go="progress"><div class="hd"><h3>Streak</h3>${ic('chev')}</div><b class="c2n">${sw}<small> week${sw===1?'':'s'}</small></b><span class="tiny mute">in a row on plan</span><span class="tiny mute" style="margin-top:auto">${sw?'Keep it going this week':'Hit your plan this week to start one'}</span></button>
  </div></div>`}
 function hook(){const v=$('v-train');if(!v)return;
  const pills=v.querySelector(':scope > .pills');if(pills)pills.outerHTML=weekRow();
