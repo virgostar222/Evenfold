@@ -841,3 +841,33 @@ body.locked{overflow:hidden}
 #v-progress > .ptabs{margin:2px 0 14px}
 #v-today > .coachline{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .morebox>summary::after,.morebox>summary::before{display:none!important;content:none!important}
+/* ===== Water glasses (v1.24) ===== */
+.water.glasses{gap:8px}
+.water.glasses i{position:relative;width:26px;height:34px;border-radius:3px 3px 7px 7px;background:var(--card2);overflow:hidden;clip-path:polygon(0 0,100% 0,86% 100%,14% 100%);-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}
+.water.glasses i.f{background:var(--card2)}
+.water.glasses i::before{content:"";position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 80%,white),var(--blue));transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.water.glasses i.f::before{height:74%}
+.water.glasses .wv{position:absolute;left:0;bottom:calc(74% - 1px);width:200%;height:6px;background:var(--wave) repeat-x 0 0/50% 100%;opacity:0;transform:translateX(0);text-decoration:none}
+.water.glasses .wv{-webkit-mask:var(--wave) repeat-x 0 0/50% 100%;mask:var(--wave) repeat-x 0 0/50% 100%;background:color-mix(in srgb,var(--blue) 80%,white)}
+.water.glasses .wv.b{opacity:0;bottom:calc(74% - 2px);background:var(--blue);animation-direction:reverse}
+.water.glasses i.f .wv{opacity:1;animation:wvx 2.4s linear infinite;animation-delay:var(--d,0s)}
+.water.glasses i.f .wv.b{opacity:.55;animation-duration:3.4s}
+.water.glasses i.pour::before{animation:wpour .9s cubic-bezier(.2,.8,.2,1)}
+.water.glasses i.pour .wv{animation:wvx 1.2s linear infinite,wrise .9s cubic-bezier(.2,.8,.2,1)}
+.water.glasses i.pour::after{content:"";position:absolute;left:50%;top:-4px;width:3px;margin-left:-1.5px;height:100%;border-radius:2px;background:color-mix(in srgb,var(--blue) 70%,white);transform-origin:top;animation:wstream .7s ease-out forwards}
+.water.glasses i.drain::before{animation:wdrain .5s ease-in}
+@keyframes wvx{to{transform:translateX(-50%)}}
+@keyframes wpour{0%{height:0}100%{height:74%}}
+@keyframes wrise{0%{bottom:-6px}100%{bottom:calc(74% - 1px)}}
+@keyframes wstream{0%{transform:scaleY(0);opacity:1}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1) translateY(100%);opacity:0}}
+@keyframes wdrain{0%{height:74%}100%{height:0}}
+.card.wcard{position:relative}
+.bigglass{position:absolute;right:14px;top:12px;width:34px;height:46px;background:var(--card2);clip-path:polygon(0 0,100% 0,86% 100%,14% 100%);border-radius:3px 3px 8px 8px;overflow:hidden;-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}
+.bigglass .wb{position:absolute;left:0;right:0;bottom:0;height:calc(var(--lv)*88%);background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 80%,white),var(--blue));transition:height .6s}
+.bigglass.moved .wb{animation:wbig .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes wbig{from{height:calc(var(--from)*88%)}}
+.bigglass .wv{position:absolute;left:0;top:-5px;width:200%;height:6px;-webkit-mask:var(--wave) repeat-x 0 0/50% 100%;mask:var(--wave) repeat-x 0 0/50% 100%;background:color-mix(in srgb,var(--blue) 80%,white);animation:wvx 2.6s linear infinite;text-decoration:none}
+.bigglass .wv.b{top:-6px;opacity:.5;background:var(--blue);animation-duration:3.6s;animation-direction:reverse}
+@media (prefers-reduced-motion:reduce){.water.glasses .wv,.bigglass .wv{animation:none!important}.water.glasses i::before,.water.glasses i.pour::before,.bigglass .wb{animation:none!important;transition:none}.water.glasses i.pour::after{display:none}}
+.bigglass.empty .wv{opacity:0}
+.offbtn{margin-top:12px}.offnote{text-align:center;margin:6px 0 0}

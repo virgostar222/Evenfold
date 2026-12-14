@@ -846,6 +846,12 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.24.0',d:'December 14, 2026',items:[
+  'A much bigger food list: about 9,000 foods. Over 600 dishes from around the world, with a big Filipino section: ulam, silog breakfasts, street food, snacks, kakanin and desserts.',
+  'Frozen meals and grocery staples are in too, plus 8,400 foods from the USDA database that work offline once loaded.',
+  'Cannot find a packaged food? Tap Search packaged foods online to look it up in Open Food Facts.',
+  'Water glasses now fill up with a little wave when you add one.'
+ ]},
  {v:'1.23.0',d:'December 14, 2026',items:[
   'Calmer screens. Today now shows your ring, one next step, weigh-in and water. Everything else sits under More for today.',
   'Food keeps search and your meals up front. Barcode, meal planner and fasting live under More food tools.',

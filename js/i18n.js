@@ -253,6 +253,12 @@ Steps and sleep	Pas et sommeil	Pasos y sueño
 Steps (goal 8–10k)	Pas (objectif 8 000–10 000)	Pasos (objetivo 8.000–10.000)
 Sleep last night (h)	Sommeil cette nuit (h)	Sueño anoche (h)
 Values are typical averages. Check labels on packaged foods.	Valeurs moyennes typiques. Vérifiez les étiquettes des produits emballés.	Valores medios típicos. Revisa las etiquetas de los envasados.
+Search packaged foods online	Chercher des produits emballés en ligne	Buscar alimentos envasados en línea
+Sends only your search words to Open Food Facts, a free public food database.	Envoie seulement vos mots de recherche à Open Food Facts, une base de données publique et gratuite.	Solo envía tus palabras de búsqueda a Open Food Facts, una base de datos pública y gratuita.
+Loading more foods...	Chargement d'autres aliments...	Cargando más alimentos...
+From Open Food Facts. Check the label when you can.	Depuis Open Food Facts. Vérifiez l'étiquette si possible.	De Open Food Facts. Revisa la etiqueta cuando puedas.
+Searching...	Recherche...	Buscando...
+Nothing found online. Create it below.	Rien trouvé en ligne. Créez-le ci-dessous.	No se encontró nada en línea. Créalo abajo.
 Tap any number to see how it is worked out.	Touchez un chiffre pour voir comment il est calculé.	Toca cualquier número para ver cómo se calcula.
 Scan barcode	Scanner un code-barres	Escanear código de barras
 Meal planner	Planificateur de repas	Planificador de comidas

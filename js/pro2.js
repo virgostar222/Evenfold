@@ -17,8 +17,8 @@ const WORDNUM={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,
 function wnum(w){if(w==null)return null;w=String(w).toLowerCase();if(/^\d+(\.\d+)?$/.test(w))return +w;if(/^\d+\/\d+$/.test(w)){const[a,b]=w.split('/');return a/b}return WORDNUM[w]??null}
 const STOP=new Set(['of','a','an','the','with','some','and','cup','cups','slice','slices','piece','pieces','grams','gram','g','large','medium','small','bowl','plate','glass']);
 function matchFood(phrase){const words=phrase.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w)&&wnum(w)==null);if(!words.length)return null;
- let best=null,bs=0;for(const f of allFoods()){const n=f.n.toLowerCase();let s=0;for(const w of words){const st=w.replace(/(es|s)$/,'');if(new RegExp('\\b'+st).test(n))s+=w.length}
-  if(!s)continue;s=s/Math.sqrt(n.length);if(n.split(/[ ,]/)[0].startsWith(words[0].replace(/(es|s)$/,'')))s*=1.3;if(s>bs){bs=s;best=f}}return best}
+ let best=null,bs=0;for(const f of allFoods()){const n=f.n.toLowerCase();let s=0;for(const w of words){const st=w.replace(/(es|s)$/,'');if(new RegExp('\\b'+st).test(n))s+=w.length*(new RegExp('\\b'+st+'(es|s)?\\b').test(n)?1.5:1)}
+  if(!s)continue;s=s/Math.sqrt(n.length);if(n.split(/[ ,]/)[0].startsWith(words[0].replace(/(es|s)$/,'')))s*=1.3;if(f.src==='usda')s*=.7;else if(f.src==='est')s*=.85;if(s>bs){bs=s;best=f}}return best}
 function parseMeal(text){const parts=text.toLowerCase().replace(/\bplus\b|\bwith\b|&/g,',').split(/,|\band\b|\bthen\b/).map(s=>s.trim()).filter(Boolean);
  return parts.map(p=>{const toks=p.split(/\s+/);let q=1;
   const g=p.match(/(\d+(?:\.\d+)?)\s*(g|grams?)\b/);const lead=wnum(toks[0]);if(lead!=null){q=lead;if(toks[1]==='and'&&toks[2]==='a'&&toks[3]==='half')q+=.5}
