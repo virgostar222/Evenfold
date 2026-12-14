@@ -821,3 +821,4 @@ body.locked{overflow:hidden}
 .shd .shtg{border:0!important;box-shadow:none}
 .shd input{width:132px;font-size:15px;padding-left:10px;padding-right:6px}
 .lkpad button{border:0;background:var(--card)}
+.oblang{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;justify-content:center;gap:6px;z-index:5}

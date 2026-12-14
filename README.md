@@ -51,6 +51,7 @@
 - **Apple Health:** an iPhone Shortcut copies your steps, sleep and weight, and one tap pastes them in.
 - **Share cards:** an animated grainy-gradient card for workouts, runs and progress, in Story or Post size, ready to share, save or copy.
 - **Life fit:** fit a week's workouts around changing work shifts, export your plan to your calendar with reminders, and an optional app passcode.
+- **Languages:** English, plus French and Spanish in beta (menus and main screens).
 - **Trust:** sources on every tip with the date the evidence was last checked, undo on deletes, and a privacy page listing what is stored and what leaves the phone.
 - **Feel:** a floating glass tab bar, dark and light themes with any accent colour. Animations use only transform and opacity, and they respect Reduce Motion. Screens change smoothly, Today can be customised, loading states shimmer, and a badge shows when you are offline (everything still saves).
 

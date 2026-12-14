@@ -846,6 +846,10 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.22.0',d:'December 14, 2026',items:[
+  'Evenfold now speaks French and Spanish (beta). Pick a language on the welcome screen or in Settings, Appearance.',
+  'Menus, buttons and the main screens are translated. Exercise guides and program write-ups stay in English for now.',
+  'Eating out portion sizes are now Small, Regular and Big.']},
  {v:'1.21.0',d:'December 14, 2026',items:[
   'Guided warm-up and cool-down on Train, with a timer and voice cues. The warm-up matches the muscles you train today.',
   'Fit this week around work (Settings, Training): tap the days you can train and your workouts move onto them for this week only.',

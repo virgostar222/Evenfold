@@ -59,7 +59,7 @@ const OUT=[
  ['Sub sandwich, turkey, footlong',580,36,92,8],['Chicken stir-fry with rice',750,40,95,22],['Steak dinner, potato and vegetables',900,62,55,45],['Pasta with meat sauce',850,35,110,28],
  ['Fried chicken, 2 pieces',600,45,20,38],['Shawarma plate with rice',850,50,80,35],['Pho with beef, large bowl',550,35,70,12],['Breakfast plate: eggs, toast, potatoes, bacon',850,35,65,50],
  ['Poke bowl with salmon',700,35,85,22],['Wrap, grilled chicken',550,38,50,20],['Curry with rice, chicken',850,40,95,32],['Tacos, 3 (meat)',600,33,48,30]];
-const OUTSZ=[['Light',.75],['Regular',1],['Big',1.35]];
+const OUTSZ=[['Small',.75],['Regular',1],['Big',1.35]];
 function outSheet(){const sz=outSheet.sz??1;
  sheet('Eating out',`<p class="mute small" style="margin-top:0">Rough numbers for typical restaurant portions. Real dishes vary a lot, often by a third or more, so treat these as a starting point. If a menu lists calories, use those instead.</p>
  <div class="seg" style="margin-bottom:10px">${OUTSZ.map(([l],i)=>`<button class="${i===sz?'on':''}" data-a="outsz" data-i="${i}">${l}</button>`).join('')}</div>

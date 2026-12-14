@@ -202,6 +202,11 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   await ev(async()=>{for(const k of '1234')await lockKey(k)});await W(400);ok(!(await pg.$('#lockO')),'did not unlock');await ev(()=>localStorage.removeItem(LOCKK));
   await ev(async()=>{const px='data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';await idb.put({id:'t1',date:addDays(today(),-30),pose:'Front',img:px});await idb.put({id:'t2',date:today(),pose:'Front',img:px})});
   await ev(()=>{CMP=null;return photoCompare()});await W(400);ok(await pg.$('#cmpS'),'no compare slider');await ev(()=>closeSheet())});
+ await test('languages: French and Spanish translate the interface',async()=>{await ev(()=>{S.settings.lang='fr';save()});await pg.goto(BASE+'#today');await pg.reload();await W(1500);
+  ok(await ev(()=>/Accueil/.test(document.querySelector('.tabbar').textContent)),'tab bar not French');ok(await ev(()=>document.documentElement.lang==='fr'),'lang attr');
+  await pg.goto(BASE+'#food');await W(600);ok(await ev(()=>/Petit-déjeuner/.test(document.getElementById('v-food').textContent)),'food not French');
+  await ev(()=>{S.settings.lang='es';save()});await pg.reload();await W(1500);ok(await ev(()=>/Comida/.test(document.querySelector('.tabbar').textContent)),'tab bar not Spanish');
+  await ev(()=>{S.settings.lang='en';save()});await pg.reload();await W(1200);ok(await ev(()=>/Today/.test(document.querySelector('.tabbar').textContent)),'not back to English')});
  await test('numbers count up to the right value',async()=>{await pg.goto(BASE+'#today');await W(1600);ok(await ev(()=>[...document.querySelectorAll('.kpi b,.ring-c b')].every(b=>!/NaN|undefined/.test(b.textContent))),'bad number')});
 
  console.log('Tour');
