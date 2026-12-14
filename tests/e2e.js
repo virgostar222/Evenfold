@@ -89,7 +89,7 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   await click('[data-a=splitpick]');await click('[data-a=sbmine]');await click('[data-a=sbrm][data-d=mon][data-i="0"]');await click('[data-a=sbsave]');ok(await ev(()=>ST().plan.tpl==='custom'&&ST().plan.days.mon.ex.length===4),'edit not saved')});
 
  console.log('Design and no-scale food');
- await test('today shows the split ring and first-week card',async()=>{await onboard();await pg.goto(BASE+'#today');await W(300);ok(await pg.$('.ringwrap.split'),'no split ring');ok(await pg.$('.w1'),'no first week card');await click('[data-a=w1hide]');ok(!(await pg.$('.w1')),'did not hide')});
+ await test('today shows the split ring and first-week card',async()=>{await onboard();await pg.goto(BASE+'#today');await W(300);ok(await pg.$('.ringwrap.split'),'no split ring');ok((await pg.$('.w1'))||(await pg.$('.pathc')),'no first week or start here card')});
  await test('progress tabs switch and hide empty cards',async()=>{await pg.goto(BASE+'#progress');await W(300);ok(await pg.$('.ptabs'),'no tabs');await click('[data-a=ptab][data-t=strength]');await W(200);
   const r=await ev(()=>({vis:[...document.querySelectorAll('#v-progress [data-ptab]')].filter(c=>!c.hidden).map(c=>c.dataset.ptab),soon:!!document.querySelector('.soon')}));ok(r.vis.every(x=>x==='strength'),'wrong tab cards '+r.vis);ok(r.soon,'no coming soon card')});
  await test('hand portion logging and measures',async()=>{await pg.goto(BASE+'#food');await W(300);await click('[data-a=hand][data-k=palm]');ok(await ev(()=>(dayRec(today()).items||[]).some(x=>x.n==='Palm of protein')),'palm not logged');

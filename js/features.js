@@ -846,6 +846,11 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.23.0',d:'December 14, 2026',items:[
+  'Calmer screens. Today now shows your ring, one next step, weigh-in and water. Everything else sits under More for today.',
+  'Food keeps search and your meals up front. Barcode, meal planner and fasting live under More food tools.',
+  'Train has a slimmer warm-up row, and Progress puts its tabs right at the top.'
+ ]},
  {v:'1.22.0',d:'December 14, 2026',items:[
   'Evenfold now speaks French and Spanish (beta). Pick a language on the welcome screen or in Settings, Appearance.',
   'Menus, buttons and the main screens are translated. Exercise guides and program write-ups stay in English for now.',

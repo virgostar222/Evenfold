@@ -376,6 +376,9 @@ This app gives general fitness guidance, not medical advice. Check with a doctor
 Want different days? You can move or edit workouts later in Settings.	Envie d'autres jours ? Vous pourrez déplacer ou modifier les séances dans Réglages.	¿Quieres otros días? Puedes mover o editar entrenamientos en Ajustes.
 Offline. Everything you log is saved on this phone.	Hors ligne. Tout ce que vous notez est enregistré sur ce téléphone.	Sin conexión. Todo lo que registras se guarda en este teléfono.
 Light	Clair	Claro
+More for today	Plus pour aujourd'hui	Más para hoy
+More food tools	Plus d'outils	Más herramientas
+Warm up first (5 min)	S'échauffer d'abord (5 min)	Calentar primero (5 min)
 7-day average	Moyenne sur 7 jours	Media de 7 días
 Your week in review is ready	Votre bilan de la semaine est prêt	Tu resumen semanal está listo
 What you did, and next week's plan	Ce que vous avez fait, et le plan de la semaine prochaine	Lo que hiciste y el plan de la semana que viene
