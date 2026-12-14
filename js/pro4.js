@@ -108,7 +108,7 @@ function installPro4(){if(installPro4.done)return;installPro4.done=1;
  const rr=window.recapRender;window.recapRender=function(f){rr(f);if(!RC||!RC.year)return;const o=$('rcp');o&&o.setAttribute('aria-label','Year in review');const b=o&&o.querySelector('.rcshare');b&&(b.innerHTML=ic('share')+' Share my year')};
  // badges: share earned ones
  const bs=window.badgesSheet;if(bs)window.badgesSheet=function(){bs();document.querySelectorAll('#sheetBody .badge.got').forEach(el=>{const L=badgeList().filter(x=>x.got),bd=L.find(x=>x.n===el.getAttribute('title'));if(bd){el.setAttribute('role','button');el.dataset.a='bdshare';el.dataset.id=bd.id;el.setAttribute('aria-label','Share '+bd.n)}});
-  const p=document.querySelector('#sheetBody p.mute');p&&(p.textContent+=' Tap an earned badge to share it.')};
+  const p=document.querySelector('#sheetBody p.mute');p&&(p.textContent+=' Tap an earned medal to see it up close.')};
  // progress: heatmap + challenges
  if(PTABS){PTABS.strength.push('Training calendar');PTABS.habits.push('Challenges with friends')}
  const oP=AFTER.renderProgress;AFTER.renderProgress=(...a)=>{oP&&oP(...a);const v=$('v-progress');if(!v||v.querySelector('.heatc'))return;

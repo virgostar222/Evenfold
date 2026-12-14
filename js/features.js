@@ -818,7 +818,7 @@ const pWhere=p=>p.equip==='gym'?'gym':p.equip==='bw'||p.equip==='bar'?'none':'ho
 const curProg=()=>{const t=String((ST().plan||{}).tpl||'');return t.startsWith('prog:')?t.slice(5):(PROGRAMS.find(p=>p.tpl!=null&&String(p.tpl)===t&&!p.dbVariant)||{}).id};
 function progMeta(p){return `${progPerWeek(p)} days a week · ${p.min} min · ${esc(p.level)} · ${esc(EQ_LABEL[p.equip])}`}
 function progSheet(){const cp=curProg();
- const L=PROGRAMS.filter(p=>(PF.cat==='All'||p.cat===PF.cat)&&(PF.where==='any'||pWhere(p)===PF.where));
+ const LA=PROGRAMS.filter(p=>(PF.cat==='All'||p.cat===PF.cat)&&(PF.where==='any'||pWhere(p)===PF.where)),L=LA.slice(0,PF.n||10);
  sheet('Programs',`<p class="mute small" style="margin-top:0">${PROGRAMS.length} programs, all free. Tap one to see who it suits, the weekly plan and how to progress. ${I('progs')}</p>
  <div class="sbnames pcats">${PROG_CATS.map(c=>`<button class="chip sm ${PF.cat===c?'on':''}" data-a="pfcat" data-k="${c}">${c}</button>`).join('')}</div>
  <div class="seg pwhere" style="margin:8px 0 12px">${PWHERE.map(([k,n])=>`<button class="${PF.where===k?'on':''}" data-a="pfwhere" data-k="${k}">${n}</button>`).join('')}</div>
@@ -827,7 +827,7 @@ function progSheet(){const cp=curProg();
   <span class="pbody"><span class="prow"><b>${esc(p.name)}</b><span class="tag">${cp===p.id?'Current':'Free'}</span></span>
   <span class="sub">${progMeta(p)}</span>
   <span class="pfoc">${p.focus.map(f=>`<em>${esc(f)}</em>`).join('')}</span>
-  <span class="sub">Targets ${esc(p.mus.join(', '))}</span></span></button>`).join('')||'<p class="mute">No programs match. Try another filter.</p>'}</div>
+  <span class="sub">Targets ${esc(p.mus.join(', '))}</span></span></button>`).join('')||'<p class="mute">No programs match. Try another filter.</p>'}</div>${LA.length>L.length?`<button class="btn block quiet pmore" data-a="pmore">Show more programs (${LA.length-L.length})</button>`:''}
  <p class="mute tiny" style="margin-top:12px">Names describe the training style. They are not affiliated with any coach or brand.</p>`)}
 function progKeep(){const c=document.querySelector('#sheetBody .pcats'),x=c?c.scrollLeft:0;progSheet();const n=document.querySelector('#sheetBody .pcats');if(n){n.scrollLeft=x;const on=n.querySelector('.chip.on');on&&on.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}}
 function progDetail(id){const p=PROGRAMS.find(x=>x.id===id);if(!p)return;const D=progDays(p),cp=curProg()===p.id;
@@ -848,7 +848,7 @@ function progStart(b){const p=PROGRAMS.find(x=>x.id===b.dataset.k);if(!p||curPro
  const equip=p.equip==='gym'?'gym':'db';S.profile.equip=equip;
  ST().plan={tpl:'prog:'+p.id,equip,fixed:p.days?1:0,days};save();closeSheet();
  if(view==='train')renderTrain();else if(view==='more')renderMore();toast(p.name+' started')}
-function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progKeep()},pfwhere:()=>{PF.where=b.dataset.k;progKeep()},
+function XJ(b){return{progs:()=>{PF.n=10;progSheet()},pfcat:()=>{PF.cat=b.dataset.k;PF.n=10;progKeep()},pfwhere:()=>{PF.where=b.dataset.k;PF.n=10;progKeep()},pmore:()=>{PF.n=(PF.n||10)+10;const sh=$('sheet'),y=sh.scrollTop;progKeep();sh.scrollTop=y},
  progopen:()=>progDetail(b.dataset.k),progstart:()=>progStart(b),progex:()=>{const e=EX[b.dataset.k];e&&exInfoSheet(e.n)}}}
 /* entry points: Train header, Settings › Training, Change split sheet */
 (function(){const o=AFTER.renderTrain;AFTER.renderTrain=(...a)=>{o&&o(...a);const t=document.querySelector('#v-train .top');
@@ -860,6 +860,7 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progKeep()},
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.31.0',d:'December 14, 2026',items:['Badges are now metal medals. Tap an earned one to see it full screen and spin it with your finger. The back is engraved with your name and the day you earned it.','Programs loads 10 at a time and more as you scroll, so it stays smooth on iPhone.','The tab bar is slimmer and takes up less of the screen.']},
  {v:'1.30.2',d:'December 14, 2026',items:['New badge art: each kind of badge has its own colour, with dots that show its level. Locked badges show as quiet outlines.','Badges now live on your Profile. Cardio shows your personal bests in that spot instead.']},
  {v:'1.30.1',d:'December 14, 2026',items:['The help for the daily check-in and heart rate zones opened empty. Fixed.','Profile now counts steps in km moved and counts every lift record.','Big numbers on Cardio and Train fit on small phones.']},
  {v:'1.30.0',d:'December 14, 2026',items:['Train has a new look: week rings show how much of each day you trained, a This week card counts workouts, sets and weight lifted, and Volume, Sets, Best lift and Streak cards sit under your workout.','Programs opens smoothly on iPhone again. Covers are drawn as you scroll, so the list no longer goes blank or jumps back to Train.','Saving a meal now uses the app\'s own naming box.']},

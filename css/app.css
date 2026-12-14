@@ -1025,3 +1025,40 @@ img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
 .badge.big small{font-size:11.5px;font-weight:400;letter-spacing:0;color:var(--mute);text-align:center;line-height:1.35}
 .badge:not(.got).big{opacity:1}.badge:not(.got).big b{color:var(--mute)}
 .bdgrid{gap:22px 10px}
+/* ===== Medals v1.31: our own metal medals + 3D viewer ===== */
+.badge.md{width:56px;height:56px}.badge.md .mdsvg{width:56px;height:56px;display:block}
+.badge.md.got .mdsvg{filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
+.badge.md.big{width:auto;height:auto;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:default}
+.badge.md.big .mdsvg{width:84px;height:84px;margin-bottom:8px;transition:transform .25s var(--ease-out)}
+.badge.md.got.big{cursor:pointer}.badge.md.got:active .mdsvg{transform:scale(.94)}
+.badge.md.big b{font-size:13.5px;font-weight:650;letter-spacing:0;text-align:center;line-height:1.25}
+.badge.md.big small{font-size:11.5px;color:var(--mute);text-align:center;line-height:1.35}
+.badge.md:not(.got).big b{color:var(--mute)}
+#medalv{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 70% at 50% 38%,#1b1c20 0%,#060607 60%,#000 100%);display:flex;flex-direction:column;opacity:0;transition:opacity .3s var(--ease-out);touch-action:none;-webkit-user-select:none;user-select:none}
+#medalv.on{opacity:1}
+.mvtop{display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 0}
+.mvtop .icon-btn{width:46px;height:46px;background:rgba(255,255,255,.08);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.mvstage{flex:1;display:flex;align-items:center;justify-content:center;perspective:1100px;position:relative;cursor:grab;min-height:340px}
+.mvcoin{position:relative;width:min(72vw,300px);aspect-ratio:1;transform-style:preserve-3d;will-change:transform;transform:rotateY(-200deg)}
+.mvf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:50%;overflow:hidden;-webkit-mask-image:-webkit-radial-gradient(white,black)}
+.mvf.front{transform:translateZ(6.3px)}.mvf.back{transform:rotateY(180deg) translateZ(6.3px)}
+.mvf .mdsvg{width:100%;height:100%;display:block}
+.mvsheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:soft-light;
+ background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,.75) 46%,rgba(255,255,255,0) 60%,transparent 100%);
+ background-size:250% 250%;background-position:calc(var(--sh,0) * 400% - 100%) calc(50% + var(--tilt,0) * 30%)}
+.mvedge{position:absolute;inset:0;transform-style:preserve-3d}
+.mvedge i{position:absolute;inset:.6%;border-radius:50%;background:linear-gradient(90deg,#4a4d55,#c9ccd3 30%,#7d818b 55%,#e8eaee 75%,#55585f)}
+.mvshadow{position:absolute;bottom:8%;left:50%;width:46%;height:22px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent);filter:blur(6px);pointer-events:none}
+.mvtxt{text-align:center;padding:0 28px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.mvtxt h2{color:#fff;font-size:28px;margin:0 0 8px}.mvtxt p{color:rgba(255,255,255,.6);margin:0;font-size:15px;line-height:1.45}
+.mvhint{margin-top:18px!important;font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.4)!important;transition:opacity .4s}.mvhint.gone{opacity:0}
+@media (prefers-reduced-motion:reduce){#medalv{transition:none}}
+/* v1.31: lighter program cards for iPhone. No per-card mask or forced layer; the list loads 10 at a time */
+.plist .pcard{-webkit-mask-image:none;transform:none;isolation:isolate}
+.plist .pcard:active{transform:none!important}
+.sheet:not(.moving){will-change:auto}
+/* v1.31: a slimmer floating tab pill that leaves more of the screen free */
+.tabbar{left:34px;right:34px;max-width:380px;padding:4px;bottom:calc(var(--safeb) + 8px)}
+.tabbar a{padding:5px 0 4px;font-size:10px;gap:1px}
+.tabbar a svg{width:22px;height:22px}
+@media (max-width:360px){.tabbar{left:18px;right:18px}}

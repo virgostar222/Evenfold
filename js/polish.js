@@ -165,8 +165,10 @@ function lazyCover(a,p){const c0=COVER_PAL[p.cat]||COVER_PAL.Gym;a.style.backgro
  if(!('IntersectionObserver' in window)){a.innerHTML=progCover(p);return}
  if(!coverIO)coverIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,q=PROGRAMS.find(x=>x.id===el.dataset.lz);coverIO.unobserve(el);if(q&&el.isConnected){el.innerHTML=progCover(q);el.style.background='';el.style.aspectRatio=''}}),{root:null,rootMargin:'500px 0px'});
  a.dataset.lz=p.id;coverIO.observe(a)}
+let moreIO=null;function watchMore(){const b=document.querySelector('#sheetBody .pmore');if(!b||!('IntersectionObserver' in window))return;moreIO&&moreIO.disconnect();moreIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){moreIO.disconnect();b.click()}},{rootMargin:'300px 0px'});moreIO.observe(b)}
 function installPolish(){if(installPolish.done)return;installPolish.done=1;const ps=window.progSheet;if(ps){window.progSheet=function(){ps();document.querySelectorAll('.pcard').forEach(c=>{const p=PROGRAMS.find(x=>x.id===c.dataset.k);const a=c.querySelector('.part');if(p&&a){a.className='pcov';lazyCover(a,p)}
   if(p){const tg=c.querySelector('.prow .tag');if(tg&&tg.textContent==='Free')tg.remove();const sb=c.querySelector('.pbody .sub');if(sb)sb.textContent=`About ${p.min} min · ${EQ_LABEL[p.equip]||''}`;c.querySelectorAll('.pbody .tag').forEach(t=>{if(t.textContent===p.level)t.remove()})}})}}
+ {const ps2=window.progSheet;if(ps2)window.progSheet=function(){ps2();watchMore()}}
  const pd=window.progDetail;if(pd){window.progDetail=function(id){pd(id);const p=PROGRAMS.find(x=>x.id===id),a=document.querySelector('#sheetBody .pdart');
   if(p&&a){a.insertAdjacentHTML('beforebegin',`<div class="pdcov">${progCover(p,1)}</div>`);a.insertAdjacentHTML('beforebegin','<h3 style="margin-top:12px">Muscles worked</h3>')}evStamp()}}
  const gl=window.gloss;if(gl){window.gloss=function(k){gl(k);evStamp()}}
