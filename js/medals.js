@@ -6,7 +6,7 @@ const PAL={lift:['#9a5a52','#7a4038','#3a1f1c'],cup:['#a8895a','#86683e','#3e301
 const TIER={w10:2,w50:3,w100:4,pr10:2,pr50:3,str12:2,k10:2,km100:3,food30:2,lose10:2,lose20:3,post30:2};
 const MARK='<path d="M50 7 A43 43 0 0 0 50 93" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/><path d="M64 0 A50 50 0 0 1 64 100 Z" fill="currentColor"/>';
 const GUI=Array.from({length:9},(_,i)=>`<circle cx="${100+Math.cos(i)*3}" cy="${100+Math.sin(i)*3}" r="${28+i*6}"/>`).join(''),RAYS=Array.from({length:72},(_,i)=>{const a=i*5*Math.PI/180;return `<line x1="${(100+Math.cos(a)*74).toFixed(1)}" y1="${(100+Math.sin(a)*74).toFixed(1)}" x2="${(100+Math.cos(a)*83).toFixed(1)}" y2="${(100+Math.sin(a)*83).toFixed(1)}"/>`}).join('');
-const iconIn=(n,x,y,s)=>ic(n).replace('<svg class="ic',`<svg x="${x}" y="${y}" width="${s}" height="${s}" class="ic`);
+const iconIn=(n,x,y,s,w)=>ic(n,w?{w}:{}).replace('<svg class="ic',`<svg x="${x}" y="${y}" width="${s}" height="${s}" class="ic`);
 /* shared metal rim. Light comes from the top left. */
 function rimDefs(id){return `<linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d9098"/><stop offset=".5" stop-color="#4b4e55"/><stop offset="1" stop-color="#26282c"/></linearGradient>
  <linearGradient id="${id}m2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6a6d74"/><stop offset=".6" stop-color="#3a3c42"/><stop offset="1" stop-color="#55585f"/></linearGradient>`}
@@ -14,29 +14,29 @@ function rimDefs(id){return `<linearGradient id="${id}m" x1="0" y1="0" x2="1" y2
 const engr=(inner,dk,lt)=>`<g opacity="${lt}" style="color:#fff" transform="translate(0 1.1)">${inner}</g><g opacity="${dk}" style="color:#000">${inner}</g>`;
 const LOGO=`<g transform="translate(26 35) scale(1.3)">${MARK}</g>`;
 function front(b,id){const c=PAL[b.i]||PAL.lift,t=TIER[b.id]||1;
- const pips=Array.from({length:t},(_,k)=>{const a=(90+(k-(t-1)/2)*11)*Math.PI/180;return `<circle cx="${100+Math.cos(a)*76}" cy="${100+Math.sin(a)*76}" r="2.6" fill="currentColor"/>`}).join('');
+ const pips=Array.from({length:t},(_,k)=>{const a=(90+(k-(t-1)/2)*12)*Math.PI/180;return `<circle cx="${100+Math.cos(a)*75}" cy="${100+Math.sin(a)*75}" r="3.6" fill="currentColor"/>`}).join('');
  return `<svg viewBox="0 0 200 200" class="mdsvg" aria-hidden="true"><defs>${rimDefs(id)}
  <radialGradient id="${id}f" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="${c[0]}"/><stop offset=".7" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>
  <clipPath id="${id}c"><circle cx="100" cy="100" r="84"/></clipPath></defs>
  <circle cx="100" cy="100" r="98" fill="url(#${id}m)"/><circle cx="100" cy="100" r="89" fill="url(#${id}m2)"/>
  <circle cx="100" cy="100" r="84" fill="url(#${id}f)"/>
- <g clip-path="url(#${id}c)">${engr(LOGO,.2,.09)}</g>
- ${engr(iconIn(b.i,72,72,56),.5,.22)}
- ${engr(pips,.38,.18)}
+ <g clip-path="url(#${id}c)">${engr(LOGO,.32,.14)}</g>
+ ${engr(iconIn(b.i,58,58,84,2.5),.58,.26)}
+ ${engr(pips,.5,.22)}
  <circle cx="100" cy="100" r="84" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/><circle cx="100" cy="100" r="85.2" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/></svg>`}
-function back(b,id,when){const c=PAL[b.i]||PAL.lift,nm=((S.profile&&S.profile.name)||'you').toUpperCase(),d=when?parse(when).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}).toUpperCase():'';
+function back(b,id,when){const c=PAL[b.i]||PAL.lift,nm=((S.profile&&S.profile.name)||'you').toUpperCase(),d=when?parse(when).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}).toUpperCase():'';
  const eng=(x,y,sz,t,w)=>`<text x="${x}" y="${y+.8}" font-size="${sz}" fill="#fff" fill-opacity=".14" font-weight="${w}">${t}</text><text x="${x}" y="${y}" font-size="${sz}" fill="#000" fill-opacity=".45" font-weight="${w}">${t}</text>`;
  return `<svg viewBox="0 0 200 200" class="mdsvg" aria-hidden="true"><defs>${rimDefs(id)}
  <radialGradient id="${id}k" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="#6c6f76"/><stop offset=".6" stop-color="#4a4d53"/><stop offset="1" stop-color="#2e3034"/></radialGradient></defs>
  <circle cx="100" cy="100" r="98" fill="url(#${id}m)"/><circle cx="100" cy="100" r="88" fill="url(#${id}m2)"/><circle cx="100" cy="100" r="84" fill="url(#${id}k)"/>
  <g fill="none" stroke="#fff" stroke-opacity=".04" stroke-width=".5">${Array.from({length:26},(_,i)=>`<circle cx="100" cy="100" r="${6+i*3}"/>`).join('')}</g>
  <circle cx="100" cy="100" r="84" fill="${c[1]}" opacity=".08"/>
- <g font-family="Outfit,system-ui,sans-serif" text-anchor="middle" letter-spacing="1.7">${eng(100,64,9,'EARNED BY '+esc(nm.slice(0,18)),600)}${d?eng(100,77,9,'ON '+esc(d),600):''}${eng(100,144,9.5,esc(b.n.toUpperCase()),700)}</g>
- <g transform="translate(86.3 93.5) scale(.25)" style="color:#fff" opacity=".14"><g transform="translate(0 3)">${MARK}</g></g>
- <g transform="translate(86.3 93) scale(.25)" style="color:#000" opacity=".45">${MARK}</g>
+ <g font-family="Outfit,system-ui,sans-serif" text-anchor="middle" letter-spacing="1.4">${eng(100,60,10.5,'EARNED BY '+esc(nm.slice(0,16)),700)}${d?eng(100,75,10.5,'ON '+esc(d),700):''}${eng(100,150,11.5,esc(b.n.toUpperCase()),800)}</g>
+ <g transform="translate(79.5 89.5) scale(.38)" style="color:#fff" opacity=".14"><g transform="translate(0 3)">${MARK}</g></g>
+ <g transform="translate(79.5 89) scale(.38)" style="color:#000" opacity=".45">${MARK}</g>
  <circle cx="100" cy="100" r="72" fill="none" stroke="#24262b" stroke-opacity=".25" stroke-width="1"/><circle cx="100" cy="100" r="72.8" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".6"/></svg>`}
 function locked(b){return `<svg viewBox="0 0 200 200" class="mdsvg" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="var(--card2)" stroke="var(--line,#333)" stroke-width="2"/><circle cx="100" cy="100" r="80" fill="none" stroke="var(--mute)" stroke-opacity=".25" stroke-width="2" stroke-dasharray="3 6"/>
- <g style="color:var(--mute)" opacity=".32">${iconIn(b.i,72,72,56)}</g></svg>`}
+ <g style="color:var(--mute)" opacity=".32">${iconIn(b.i,58,58,84,2.5)}</g></svg>`}
 /* when each badge was earned. New ones are stamped as they unlock; older ones are worked out from your history. */
 function nth(dates,n){const d=dates.filter(Boolean).sort();return d[n-1]||null}
 function guessDate(id){const sess=Object.values(S.sessions).filter(s=>doneSets(s)).map(s=>s.date),runs=Object.values(S.runs),food=Object.entries(S.days).filter(([,d])=>(d.items||[]).length).map(([k])=>k),posts=Object.values(S.posts||{}).map(p=>p.date||String(p.id||'').slice(0,10));
@@ -50,7 +50,7 @@ function art(b,big){let inner;if(b.got){const id='md'+b.id+(big?'b':'s');inner=f
 /* ---------- 3D viewer ---------- */
 let V=null;
 function open(id){const b=badgeList().find(x=>x.id===id&&x.got);if(!b)return;const when=earnedOn(b);close(true);
- const slices=Array.from({length:14},(_,i)=>`<i style="transform:translateZ(${(i-6.5)*0.9}px)"></i>`).join('');
+ const slices=Array.from({length:22},(_,i)=>`<i style="transform:translateZ(${(i-10.5)*0.9}px)"></i>`).join('');
  const el=document.createElement('div');el.id='medalv';el.setAttribute('role','dialog');el.setAttribute('aria-label',b.n);
  el.innerHTML=`<div class="mvtop"><button class="icon-btn" data-mv="close" aria-label="Back">${ic('chevl')}</button><button class="icon-btn" data-mv="share" aria-label="Share">${ic('share')}</button></div>
  <div class="mvstage"><div class="mvcoin"><div class="mvedge">${slices}</div><div class="mvf front">${front(b,'mvF')}<span class="mvsheen"></span></div><div class="mvf back">${back(b,'mvB',when)}<span class="mvsheen"></span></div></div><div class="mvshadow"></div></div>
