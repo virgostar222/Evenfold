@@ -846,6 +846,7 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.27.0',d:'December 14, 2026',items:['Today now has a row of small rings for each day of the week. Tap a past day to see how that day went, or use the arrows to look at earlier weeks.']},
  {v:'1.26.1',d:'December 14, 2026',items:['The opening animation now waits until the app has loaded, so you see the whole logo and name instead of the tail end.']},
  {v:'1.26.0',d:'December 14, 2026',items:[
   'Close my macros: on the Food screen, get two or three easy meal ideas from foods you already eat to fill what is left today.',

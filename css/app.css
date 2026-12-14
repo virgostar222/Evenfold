@@ -895,3 +895,14 @@ body.locked{overflow:hidden}
 .pnwarn{margin-top:14px;font-size:13px;line-height:1.45;color:var(--soft)}
 .pnwarn b{color:var(--ink)}
 .pnchips{display:flex;flex-wrap:wrap;gap:8px}
+/* ===== Past day rings (v1.27) ===== */
+.dstrip{display:flex;align-items:center;gap:2px;margin:-4px -8px 12px}
+.dscells{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dsar{width:24px;height:44px;border:0;background:none;color:var(--mute);display:grid;place-items:center;padding:0;cursor:pointer}
+.dsar svg{width:16px;height:16px}.dsar:disabled{opacity:.25}
+.dsc{border:0;background:none;color:var(--mute);font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px;cursor:pointer;transition:background .2s}
+.dsc svg{width:30px;height:30px;display:block}
+.dsc .dsl{font-size:10px;font-weight:600;letter-spacing:.04em}.dsc .dsn{font-size:11px;font-variant-numeric:tabular-nums}
+.dsc.today .dsn{color:var(--ink);font-weight:700}
+.dsc.on{background:var(--card2);color:var(--ink)}
+.dsc.fut{opacity:.4;cursor:default}
