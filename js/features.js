@@ -846,6 +846,7 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.25.0',d:'December 14, 2026',items:['You can now drag the glass pill across the tab bar. It follows your finger and lands on the tab where you let go.']},
  {v:'1.24.1',d:'December 14, 2026',items:['Fixed screens playing their opening animation twice when you switch tabs, for example after tapping Log a walk.']},
  {v:'1.24.0',d:'December 14, 2026',items:[
   'A much bigger food list: about 9,000 foods. Over 600 dishes from around the world, with a big Filipino section: ulam, silog breakfasts, street food, snacks, kakanin and desserts.',

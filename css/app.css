@@ -872,3 +872,9 @@ body.locked{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.water.glasses .wv,.bigglass .wv{animation:none!important}.water.glasses i::before,.water.glasses i.pour::before,.bigglass .wb{animation:none!important;transition:none}.water.glasses i.pour::after{display:none}}
 .bigglass.empty .wv{opacity:0}
 .offbtn{margin-top:12px}.offnote{text-align:center;margin:6px 0 0}
+/* ===== Draggable tab glass (v1.25) ===== */
+.tabbar .in{touch-action:none;-webkit-user-select:none;user-select:none}
+.tabbar.drag .tglass{transition:opacity .25s;transform:translateX(calc(var(--ti,0) * 100%)) scale(1.08,1.06);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.12))}
+.tabbar.drag a{transition:color .15s,transform .2s}
+.tabbar.drag a.hov{color:var(--ink);transform:scale(1.06)}
+.tabbar.drag a.on:not(.hov){color:var(--mute2)}
