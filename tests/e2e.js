@@ -179,6 +179,18 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   await click('#v-food .ringwrap');await W(300);ok(await ev(()=>/Mifflin/.test(document.getElementById('sheetBody').textContent)),'kcal explain');await ev(()=>closeSheet());
   await pg.setOfflineMode(true);await W(400);ok(await pg.$('#netb'),'no offline badge');await pg.setOfflineMode(false);await W(600);
   await ev(()=>{closeSheet()});});
+ await test('pro pack 4: calendar, year review, challenge link, plan link, holiday, badge share',async()=>{await pg.goto(BASE+'#progress');await W(400);
+  await ev(()=>{ptab='strength';renderProgress()});await W(300);ok(await ev(()=>{const c=document.querySelector('.heatc');return c&&!c.hidden&&c.querySelectorAll('.heat i').length===140}),'no calendar');
+  await click('[data-a=yearopen]');await W(500);ok(await ev(()=>RC&&RC.year&&document.getElementById('rcp')),'no year review');await ev(()=>recapClose());
+  ok(await ev(()=>!!shData('year',String(new Date().getFullYear())).title),'year share data');
+  const url=await ev(()=>{const c={t:'w',n:3,d:14,s:today()};return appURL()+'?ch='+b64e(c)});ok(await ev(u=>{const c=b64d(new URL(u).searchParams.get('ch'));return c.n===3&&c.t==='w'},url),'challenge roundtrip');
+  await ev(()=>{chJoinSheet({t:'w',n:3,d:14,s:today()})});await W(200);await click('[data-a=chjoin]');await W(200);ok(await ev(()=>(ST().challenges||[]).length>=1),'not joined');
+  await ev(()=>{ptab='habits';renderProgress()});await W(300);ok(await ev(()=>{const c=document.querySelector('.chlink');return c&&!c.hidden&&/Workouts|workouts/.test(c.textContent)}),'challenge card');
+  const pl=await ev(()=>planToLink());ok(/\?plan=/.test(pl),'plan link');await ev(u=>{planPreview(new URL(u).searchParams.get('plan'))},pl);await W(400);ok(await ev(()=>document.getElementById('sheet').classList.contains('on')),'plan preview');await ev(()=>closeSheet());
+  const k0=await ev(()=>tgt(today()).k);await ev(()=>{ST().holiday={from:addDays(today(),-1),to:addDays(today(),3)};save()});
+  ok(await ev(()=>tgt(today()).k>=calcTargets(S.profile).maint-1),'holiday not maintenance');await pg.goto(BASE+'#today');await W(500);ok(await pg.$('#v-today .hol'),'no holiday card');
+  await ev(()=>{delete ST().holiday;save()});ok(await ev(()=>tgt(today()).k)===k0,'targets not restored');
+  await ev(()=>{const b=badgeList().find(x=>x.got);if(b){badgesSheet()}});await W(300);await ev(()=>closeSheet())});
  await test('numbers count up to the right value',async()=>{await pg.goto(BASE+'#today');await W(1600);ok(await ev(()=>[...document.querySelectorAll('.kpi b,.ring-c b')].every(b=>!/NaN|undefined/.test(b.textContent))),'bad number')});
 
  console.log('Tour');

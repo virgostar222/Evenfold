@@ -743,7 +743,7 @@ input,select,textarea{font-size:max(16px,1em)}
 .pdot{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--card2);color:var(--mute)}
 .pdot .ic{width:14px;height:14px}
 .pathl li.d .pdot{background:var(--red);color:var(--onred)}
-.pathl li.nx .pdot{box-shadow:0 0 0 2px var(--red) inset;color:var(--text,inherit)}
+.pathl li.nx .pdot{box-shadow:0 0 0 2px var(--red) inset;color:var(--ink)}
 .pnext{margin-top:12px;padding:12px;border-radius:14px;background:var(--card2)}
 .tcust{display:block;margin:4px auto 18px}
 .tsl li{gap:6px}
@@ -761,3 +761,18 @@ input,select,textarea{font-size:max(16px,1em)}
 .empty{padding:22px 16px;text-align:center;color:var(--mute);border-radius:16px;background:color-mix(in srgb,var(--card2) 55%,transparent);line-height:1.45}
 .pathall{margin-top:10px}.pathall summary{font-size:13px;color:var(--mute);cursor:pointer;list-style:none}.pathall summary::-webkit-details-marker{display:none}.pathall summary::after{content:" ›"}.pathall[open] summary{margin-bottom:10px}
 .pathc .pnext{margin-top:0}
+/* pro pack 4 */
+.heatw{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.heatw::-webkit-scrollbar{display:none}
+.heatm{display:grid;grid-template-columns:repeat(20,13px);gap:3px;font-size:10px;color:var(--mute);margin-bottom:4px;min-width:max-content}
+.heatm span{white-space:nowrap}
+.heat{display:flex;gap:3px;min-width:max-content}.hc{display:grid;grid-template-rows:repeat(7,13px);gap:3px}
+.heat i,.hmleg i{display:block;width:13px;height:13px;border-radius:4px;background:var(--card2)}
+.hmleg{display:inline-flex;align-items:center;gap:3px}.hmleg i{width:10px;height:10px;border-radius:3px}
+.h1{background:color-mix(in srgb,var(--red) 30%,var(--card2))!important}.h2{background:color-mix(in srgb,var(--red) 55%,var(--card2))!important}
+.h3{background:color-mix(in srgb,var(--red) 78%,var(--card2))!important}.h4{background:var(--red)!important}
+.heat i.hf{background:transparent}.heat i.ht{box-shadow:0 0 0 1.5px var(--ink)}
+.chrow{padding:12px 0;border-top:1px solid var(--line,rgba(255,255,255,.06))}.chrow:first-of-type{border-top:0;padding-top:2px}
+.chrow .pathbar,.chlink .pathbar{height:6px;border-radius:99px;background:var(--card2);overflow:hidden;margin:8px 0 6px}.chlink .pathbar i{display:block;height:100%;background:var(--red);transform-origin:left}
+.hol h3{display:flex;gap:8px;align-items:center}
+.badge.got[role=button]{cursor:pointer}
+.heatc .heatw{display:flex;flex-direction:column;align-items:center}
