@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.29.6';
+const VERSION='1.30.0';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -935,7 +935,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  logfood:()=>{const amt=num($('fAmt').value);if(!amt)return;const r=amt/pick.a;setDay(fDate,rec=>rec.items.push({n:pick.n,q:r1(amt)+' '+pick.u,m:fMeal,k:pick.k*r,p:pick.p*r,c:pick.c*r,f:pick.f*r}));closeSheet();renderFood();toast('Added to '+fMeal)},
  readd:()=>{const x=JSON.parse(b.dataset.x);setDay(fDate,rec=>rec.items.push({...x,m:fMeal}));closeSheet();renderFood();toast('Added to '+fMeal)},
  addmeal:()=>{const m=ST().meals[i];setDay(fDate,rec=>m.items.forEach(x=>rec.items.push({...x,m:fMeal})));closeSheet();renderFood();toast('Added '+esc(m.n))},
- savemeal:()=>{const m=b.dataset.m,its=dayRec(fDate).items.filter(x=>x.m===m).map(({m,...x})=>x);const n=prompt('Name this meal',m+' '+short(fDate));if(!n)return;ST().meals=[{n,items:its},...(ST().meals||[])];save();toast('Meal saved. Find it under Meals.')},
+ savemeal:()=>{const m=b.dataset.m,its=dayRec(fDate).items.filter(x=>x.m===m).map(({m,...x})=>x);const go=n=>{if(!n)return;ST().meals=[{n,items:its},...(ST().meals||[])];save();toast('Meal saved. Find it under Meals.')};typeof promptName==='function'?promptName('Name this meal',m+' '+short(fDate),n=>{closeSheet();go(n)}):go(prompt('Name this meal',m+' '+short(fDate)))},
  savecustom:()=>{const n=$('cN').value.trim();if(!n)return;const f={n,a:num($('cA').value)||1,u:$('cU').value||'serving',k:num($('cK').value),p:num($('cP').value),c:num($('cC').value),f:num($('cF').value)};ST().custom=[f,...(ST().custom||[]).filter(x=>x.n!==n)];save();$('fq').value=n;fTab='all';foodResults();toast('Saved to my foods')},
  delfood:()=>{setDay(fDate,r=>r.items.splice(i,1));renderFood()},
  copyday:()=>{const y=dayRec(addDays(fDate,-1));if(!y.items.length){toast('Nothing logged the day before');return}setDay(fDate,r=>r.items.push(...JSON.parse(JSON.stringify(y.items))));renderFood();toast('Copied '+y.items.length+' items')},
@@ -985,7 +985,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){const hadSW=!!navi
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW||reloaded)return;reloaded=true;const busy=(typeof gps!=='undefined'&&gps)||(typeof iv!=='undefined'&&iv)||($('timer')&&$('timer').classList.contains('on'));if(busy){window.__upd=1;return}location.reload()});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}
 
-if(window.installFeatures)installFeatures();if(window.installPolish)installPolish();if(window.installMoments)installMoments();if(window.installPremium)installPremium();if(window.installDemos)installDemos();installPro();if(window.installPro2)installPro2();if(window.installPro3)installPro3();if(window.installPro4)installPro4();if(window.installPro5)installPro5();if(window.installCalm)installCalm();if(window.installWater)installWater();if(window.installFoods)installFoods();if(window.installTabSlide)installTabSlide();if(window.installEveryday)installEveryday();if(window.installDays)installDays();if(window.installPull)installPull();if(window.installCardio2)installCardio2();if(window.installI18n)installI18n();applyTheme();route();
+if(window.installFeatures)installFeatures();if(window.installPolish)installPolish();if(window.installMoments)installMoments();if(window.installPremium)installPremium();if(window.installDemos)installDemos();installPro();if(window.installPro2)installPro2();if(window.installPro3)installPro3();if(window.installPro4)installPro4();if(window.installPro5)installPro5();if(window.installCalm)installCalm();if(window.installWater)installWater();if(window.installFoods)installFoods();if(window.installTabSlide)installTabSlide();if(window.installEveryday)installEveryday();if(window.installDays)installDays();if(window.installPull)installPull();if(window.installCardio2)installCardio2();if(window.installTrain2)installTrain2();if(window.installI18n)installI18n();applyTheme();route();
 
 /* ===== onboarding + in-screen motion ===== */
 (function(){const base=renderOnboarding;let last=-1,tap=null;

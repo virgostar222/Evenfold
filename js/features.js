@@ -847,6 +847,7 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progKeep()},
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.30.0',d:'December 14, 2026',items:['Train has a new look: week rings show how much of each day you trained, a This week card counts workouts, sets and weight lifted, and Volume, Sets, Best lift and Streak cards sit under your workout.','Programs opens smoothly on iPhone again. Covers are drawn as you scroll, so the list no longer goes blank or jumps back to Train.','Saving a meal now uses the app\'s own naming box.']},
  {v:'1.29.6',d:'December 14, 2026',items:['Picking a filter in Programs no longer blanks the sheet. The list fades in place and the filter row keeps your spot.']},
  {v:'1.29.5',d:'December 14, 2026',items:['A calmer pull to refresh: the logo holds still while a soft light glides along its outline.']},
  {v:'1.29.4',d:'December 14, 2026',items:['Slide the week strip on Today left or right to move between weeks.']},

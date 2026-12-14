@@ -113,6 +113,9 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('past day rings on Today',async()=>{await ev(()=>{location.hash='#today'});await W(600);ok(await ev(()=>document.querySelectorAll('.dstrip .dsc').length===7),'no day strip');
   await click('[data-dsw="-1"]');await W(300);await click('.dsc[data-dsd]');await W(300);ok(await ev(()=>/day done/.test(document.querySelector('.card.hero').textContent)&&!!document.querySelector('.card.hero [data-dsd]')),'past day not shown');
   await click('.card.hero .btn.pri[data-dsd]');await W(300);ok(await ev(()=>!!document.querySelector('.dsc.today.on')),'back to today failed')});
+ await test('train summary rings and tiles',async()=>{await ev(()=>{location.hash='#train'});await W(700);ok(await ev(()=>document.querySelectorAll('.t2week .t2d').length===7&&!document.querySelector('#v-train > .pills')),'no week rings');
+  ok(await ev(()=>!!document.querySelector('.t2move')&&document.querySelectorAll('.t2tiles .c2tile').length===4),'no summary card or tiles');
+  await click('.t2d[data-d=wed]');await W(300);ok(await ev(()=>wDay==='wed'&&!!document.querySelector('.t2d.on[data-d=wed]')),'ring tap did not switch day')});
  await test('swipe week strip and clear steps',async()=>{await ev(()=>{location.hash='#today';scrollTo(0,0)});await W(500);const d0=await ev(()=>document.querySelector('.dsc').dataset.dsd);
   const r=await ev(()=>{const b=document.querySelector('.dscells').getBoundingClientRect();return{x:b.left,y:b.top+b.height/2,w:b.width}});
   await pg.touchscreen.touchStart(r.x+r.w*.2,r.y);for(let k=1;k<=10;k++){await pg.touchscreen.touchMove(r.x+r.w*(.2+k*.05),r.y);await W(16)}await pg.touchscreen.touchEnd();await W(800);
@@ -153,7 +156,7 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('delete food can be undone',async()=>{await pg.goto(BASE+'#food');await W(300);await ev(()=>{setDay(fDate,r=>r.items.push({n:'Test apple',q:'1',k:95,p:0,c:25,f:0,m:'Snack'}));renderFood()});
   const n=await ev(()=>dayRec(fDate).items.length);await ev(()=>document.querySelector('#v-food [data-a=delfood][data-i="'+(dayRec(fDate).items.length-1)+'"]').click());ok(await ev(()=>dayRec(fDate).items.length)===n-1,'not deleted');
   await click('#toast [data-a=undo]');ok(await ev(()=>dayRec(fDate).items.length)===n,'undo failed')});
- await test('program covers, privacy and evidence date render',async()=>{await ev(()=>progSheet());ok(await ev(()=>document.querySelectorAll('.pcover').length>=30),'no covers');await ev(()=>{closeSheet();gloss('progs')});ok(await pg.$('.evchk'),'no evidence date');await ev(()=>closeSheet());
+ await test('program covers, privacy and evidence date render',async()=>{await ev(()=>progSheet());await W(400);const cv=await ev(()=>({svg:document.querySelectorAll('.pcov .pcover').length,all:document.querySelectorAll('.pcov').length}));ok(cv.svg>=1&&cv.svg<cv.all&&cv.all>=30,'covers not lazy '+JSON.stringify(cv));await ev(()=>{closeSheet();gloss('progs')});ok(await pg.$('.evchk'),'no evidence date');await ev(()=>closeSheet());
   await pg.goto(BASE+'#more');await W(300);await ev(()=>moreOpen('data'));ok(await ev(()=>!document.querySelector('.privacy').hidden),'privacy hidden')});
 
  await test('share studio opens, switches colour and size, and builds an image',async()=>{await pg.goto(BASE+'#progress');await W(300);await click('#v-progress [data-a=share]');ok(await pg.$('#shr .shcard'),'no card');
