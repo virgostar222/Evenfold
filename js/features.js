@@ -846,6 +846,7 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.29.3',d:'December 14, 2026',items:['New pull to refresh animation: the two halves of the logo fold over each other and back while the app checks for updates.']},
  {v:'1.29.2',d:'December 14, 2026',items:['Holding a card or text no longer selects words or shows the blue handles.','You can now remove steps from a day: pick the date in Daily steps, clear the boxes and save.','Program and workout covers dim slightly when pressed, so no faint lines show up on the art.']},
  {v:'1.29.1',d:'December 14, 2026',items:['The tab pill glides faster and lighter, and sticks closer to your finger when you drag it.']},
  {v:'1.29.0',d:'December 14, 2026',items:['Cardio has a new Activity summary: a ring for each day of the week, a big steps ring, cards for steps, distance, your last session and badges, and one-tap tracking.','Free guided workouts with voice cues: HIIT, low impact, core, mobility, run/walk, stairs and bike intervals.','Dragging the tab pill now turns it into a glass lens with a soft rainbow edge that magnifies the tab under it.']},

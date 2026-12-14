@@ -921,10 +921,19 @@ body.locked{overflow:hidden}
 #ptr svg{width:100%;height:100%;overflow:visible}
 #ptr .pa{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0))}
 #ptr .pb{opacity:calc(var(--p,0) * 1);transform:translateX(calc((1 - var(--p,0)) * 20px));transform-box:fill-box}
-#ptr.spin svg{animation:ptrSpin 1.3s cubic-bezier(.45,.05,.55,.95) infinite}
-#ptr.spin .pb{animation:ptrHalf 1.3s ease-in-out infinite}
-@keyframes ptrSpin{to{transform:rotate(360deg)}}
-@keyframes ptrHalf{0%,100%{opacity:1}50%{opacity:.35}}
+/* v1.29.3 loader: the two halves fold over each other and back, like a page turning (transform and opacity only) */
+#ptr .pa,#ptr .pb{transform-box:view-box;transform-origin:57px 50px}
+#ptr.ready svg{animation:ptrPop .32s cubic-bezier(.34,1.56,.64,1)}
+#ptr.spin .pa{stroke-dashoffset:0;animation:ptrFoldA 1.6s cubic-bezier(.65,0,.35,1) infinite}
+#ptr.spin .pb{opacity:1;animation:ptrFoldB 1.6s cubic-bezier(.65,0,.35,1) infinite}
+#ptr.spin svg{animation:ptrBreath 1.6s ease-in-out infinite}
+#ptr.done svg{animation:ptrDone .38s cubic-bezier(.34,1.56,.64,1)}
+#ptr.done .pa{stroke-dashoffset:0}#ptr.done .pb{opacity:1;transform:none}
+@keyframes ptrFoldA{0%,8%{transform:scaleX(1);opacity:1}46%,54%{transform:scaleX(-1);opacity:1}25%{opacity:.55}75%{opacity:.55}92%,100%{transform:scaleX(1);opacity:1}}
+@keyframes ptrFoldB{0%,8%{transform:scaleX(1);opacity:1}25%{opacity:.6}46%,54%{transform:scaleX(-1);opacity:1}75%{opacity:.6}92%,100%{transform:scaleX(1);opacity:1}}
+@keyframes ptrBreath{0%,8%,46%,54%,92%,100%{transform:scale(1)}25%,75%{transform:scale(.86)}}
+@keyframes ptrPop{50%{transform:scale(1.14)}}
+@keyframes ptrDone{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
 #main{will-change:auto}
 /* ===== Liquid glass lens while dragging (v1.29) ===== */
 .tabbar.drag{overflow:visible}

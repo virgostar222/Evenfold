@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.29.2';
+const VERSION='1.29.3';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
