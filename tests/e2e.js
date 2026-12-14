@@ -113,6 +113,7 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('past day rings on Today',async()=>{await ev(()=>{location.hash='#today'});await W(600);ok(await ev(()=>document.querySelectorAll('.dstrip .dsc').length===7),'no day strip');
   await click('[data-dsw="-1"]');await W(300);await click('.dsc[data-dsd]');await W(300);ok(await ev(()=>/day done/.test(document.querySelector('.card.hero').textContent)&&!!document.querySelector('.card.hero [data-dsd]')),'past day not shown');
   await click('.card.hero .btn.pri[data-dsd]');await W(300);ok(await ev(()=>!!document.querySelector('.dsc.today.on')),'back to today failed')});
+ await test('help sheets never open empty',async()=>{const bad=await ev(()=>Object.keys(GLOSS).filter(k=>{closeSheet();gloss(k);const t=$('sheetTitle');return !t||!t.textContent.trim()||/undefined/.test($('sheetBody').textContent)}));await ev(()=>closeSheet());ok(!bad.length,'empty help: '+bad.join(','))});
  await test('train summary rings and tiles',async()=>{await ev(()=>{location.hash='#train'});await W(700);ok(await ev(()=>document.querySelectorAll('.t2week .t2d').length===7&&!document.querySelector('#v-train > .pills')),'no week rings');
   ok(await ev(()=>!!document.querySelector('.t2move')&&document.querySelectorAll('.t2tiles .c2tile').length===4),'no summary card or tiles');
   await click('.t2d[data-d=wed]');await W(300);ok(await ev(()=>wDay==='wed'&&!!document.querySelector('.t2d.on[data-d=wed]')),'ring tap did not switch day')});

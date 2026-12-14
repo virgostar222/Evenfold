@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.30.0';
+const VERSION='1.30.1';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -237,7 +237,7 @@ addEventListener('hashchange',route);
 function sheet(title,html,onopen){const _sh=$('sheet'),_t=$('sheetTitle'),_open=_sh.classList.contains('on');_sh.classList.toggle('re',_open&&!!_t&&_t.textContent===String(title));_sh.classList.toggle('swap',_open&&!(_t&&_t.textContent===String(title)));$('sheetBody').innerHTML=`<div class="grab"></div><div class="sh"><h2 id="sheetTitle" tabindex="-1">${esc(title)}</h2><button class="icon-btn" data-a="close" aria-label="Close">${ic('x')}</button></div>`+html;
  $('sheet').classList.add('on');$('scrim').classList.add('on');document.body.style.overflow='hidden';onopen&&onopen()}
 function closeSheet(){$('sheet').classList.remove('on','re','swap');$('scrim').classList.remove('on');document.body.style.overflow=''}
-function gloss(k){const g=GLOSS[k];if(g)sheet(g[0],`<p class="art">${g[1]}</p>${srcHTML(GLOSS_SRC[k])}`)}
+function gloss(k){let g=GLOSS[k];if(g&&!Array.isArray(g))g=[g.t,g.b];if(g)sheet(g[0],`<p class="art">${g[1]}</p>${srcHTML(GLOSS_SRC[k])}`)}
 const I=k=>`<button class="info" data-a="gloss" data-k="${k}" aria-label="What is this?">?</button>`;
 
 /* ================= onboarding ================= */
