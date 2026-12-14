@@ -776,3 +776,48 @@ input,select,textarea{font-size:max(16px,1em)}
 .hol h3{display:flex;gap:8px;align-items:center}
 .badge.got[role=button]{cursor:pointer}
 .heatc .heatw{display:flex;flex-direction:column;align-items:center}
+/* pro pack 5 */
+.wurow{display:flex;gap:8px;margin:8px 0 12px}
+.cmps{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/4;background:var(--card2);touch-action:none;user-select:none;-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}
+.cmps img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cmpb{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.cmph{position:absolute;top:0;bottom:0;left:50%;width:0;pointer-events:none}
+.cmph::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#fff;box-shadow:0 0 12px rgba(0,0,0,.4)}
+.cmph i{position:absolute;top:50%;left:-18px;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.cmph i::before,.cmph i::after{content:"";position:absolute;top:50%;margin-top:-5px;border:5px solid transparent}
+.cmph i::before{left:5px;border-right-color:#111}.cmph i::after{right:5px;border-left-color:#111}
+.cmpt{position:absolute;bottom:10px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.cmpt.l{left:10px}.cmpt.r{right:10px}
+#gcam{position:fixed;inset:0;z-index:120;background:#000;color:#fff}
+#gcam video,#gcam #gcG{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#gcam #gcG{opacity:.35;pointer-events:none}
+#gcam .mir{transform:scaleX(-1)}
+.gctop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.gctop .icon-btn{background:rgba(255,255,255,.16);color:#fff}
+.gcbot{position:absolute;left:0;right:0;bottom:0;padding:18px 18px calc(env(safe-area-inset-bottom) + 22px);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.gcbot .chip{background:rgba(255,255,255,.16);color:#fff;border:0;min-width:88px;justify-content:center}
+.gcshut{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box}
+.gcshut:active{transform:scale(.92)}
+.gcn{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s}.gcn.on{opacity:.9}
+#lockO{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;transition:opacity .25s}
+#lockO.out{opacity:0}
+body.locked{overflow:hidden}
+.lkin{display:flex;flex-direction:column;align-items:center;gap:16px;width:min(320px,86vw)}
+.lkmark{width:52px;height:46px;color:var(--ink)}
+.lkin h2{margin:0;font-size:20px}
+.lkdots{display:flex;gap:14px;margin:4px 0 10px}.lkdots i{width:13px;height:13px;border-radius:50%;border:2px solid var(--mute)}.lkdots i.on{background:var(--ink);border-color:var(--ink)}
+.lkdots.shake{animation:lkshake .4s}
+@keyframes lkshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lkpad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 22px}
+.lkpad button{width:76px;height:76px;border-radius:50%;background:var(--card);color:var(--ink);font-size:28px;font-weight:500;display:grid;place-items:center}
+.lkpad button:active{background:var(--card2)}
+.shdays{display:grid;gap:6px;margin-bottom:10px}
+.shd{display:flex;align-items:center;gap:10px;padding:6px;border-radius:14px;background:var(--card2)}
+.shd .shtg{flex:1;display:flex;align-items:baseline;gap:8px;text-align:left;padding:8px 10px;border-radius:10px;color:var(--mute)}
+.shd .shtg b{color:inherit;font-size:15px}.shd .shtg small{font-size:12px}
+.shd input{width:118px;opacity:.35;pointer-events:none}
+.shd.on .shtg{background:var(--red);color:var(--onred)}.shd.on input{opacity:1;pointer-events:auto}
+.shd.past{opacity:.45}
+.shd .shtg{border:0!important;box-shadow:none}
+.shd input{width:132px;font-size:15px;padding-left:10px;padding-right:6px}
+.lkpad button{border:0;background:var(--card)}

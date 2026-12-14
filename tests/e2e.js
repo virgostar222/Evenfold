@@ -191,6 +191,17 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   ok(await ev(()=>tgt(today()).k>=calcTargets(S.profile).maint-1),'holiday not maintenance');await pg.goto(BASE+'#today');await W(500);ok(await pg.$('#v-today .hol'),'no holiday card');
   await ev(()=>{delete ST().holiday;save()});ok(await ev(()=>tgt(today()).k)===k0,'targets not restored');
   await ev(()=>{const b=badgeList().find(x=>x.got);if(b){badgesSheet()}});await W(300);await ev(()=>closeSheet())});
+ await test('pro pack 5: warm-up, calendar file, shift week, app lock, photo compare',async()=>{
+  ok(await ev(()=>warmSteps('warm').length>=6&&warmSteps('cool').length>=4),'warm steps');
+  const ics=await ev(()=>buildICS(planEvents(2,'18:00')));ok(/BEGIN:VCALENDAR/.test(ics)&&(/BEGIN:VEVENT/.test(ics)||!/VEVENT/.test(ics)),'ics');
+  await pg.goto(BASE+'#train');await W(500);if(await pg.$('#v-train [data-a=focus]'))ok(await pg.$('#v-train [data-a=warmup]'),'no warm-up button');
+  const sh=await ev(()=>{const before=JSON.stringify(ST().plan.days);shiftSheet();document.querySelectorAll('.shd').forEach(d=>d.classList.remove('on'));const free=[...document.querySelectorAll('.shd:not(.past)')];free.slice(0,2).forEach(d=>d.classList.add('on'));
+   document.querySelector('[data-a=shsave]').click();const after=Object.keys(ST().plan.days);const ws=ST().weekShift;ws.mon=addDays(ws.mon,-7);shiftRestore();return {before,restored:JSON.stringify(ST().plan.days),n:after.length,free:free.length}});
+  ok(sh.n===Math.min(2,sh.free,JSON.parse(sh.before)?Object.keys(JSON.parse(sh.before)).length:0),'shift days '+sh.n);ok(sh.before===sh.restored,'shift not restored');
+  await ev(async()=>{localStorage.setItem(LOCKK,JSON.stringify({h:await sha('1234'),n:4}));lockShow()});await W(200);ok(await pg.$('#lockO'),'no lock');
+  await ev(async()=>{for(const k of '1234')await lockKey(k)});await W(400);ok(!(await pg.$('#lockO')),'did not unlock');await ev(()=>localStorage.removeItem(LOCKK));
+  await ev(async()=>{const px='data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';await idb.put({id:'t1',date:addDays(today(),-30),pose:'Front',img:px});await idb.put({id:'t2',date:today(),pose:'Front',img:px})});
+  await ev(()=>{CMP=null;return photoCompare()});await W(400);ok(await pg.$('#cmpS'),'no compare slider');await ev(()=>closeSheet())});
  await test('numbers count up to the right value',async()=>{await pg.goto(BASE+'#today');await W(1600);ok(await ev(()=>[...document.querySelectorAll('.kpi b,.ring-c b')].every(b=>!/NaN|undefined/.test(b.textContent))),'bad number')});
 
  console.log('Tour');

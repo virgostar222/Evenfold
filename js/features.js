@@ -332,7 +332,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{}),...(window.XN?XN(b):{}),...(window.XO?XO(b):{}),...(window.XP?XP(b):{}),...(window.XQ?XQ(b):{}),...(window.XR?XR(b):{}),...(window.XS?XS(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{}),...(window.XN?XN(b):{}),...(window.XO?XO(b):{}),...(window.XP?XP(b):{}),...(window.XQ?XQ(b):{}),...(window.XR?XR(b):{}),...(window.XS?XS(b):{}),...(window.XT?XT(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -846,6 +846,13 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.21.0',d:'December 14, 2026',items:[
+  'Guided warm-up and cool-down on Train, with a timer and voice cues. The warm-up matches the muscles you train today.',
+  'Fit this week around work (Settings, Training): tap the days you can train and your workouts move onto them for this week only.',
+  'Add your planned workouts to Apple Calendar, Google Calendar or Outlook, with a reminder 30 minutes before.',
+  'Progress photos: compare two photos with a slider, and take new ones with your last photo shown faintly as a guide. The camera turns off as soon as you close it.',
+  'App lock: an optional 4-digit passcode when the app opens (Settings, Backup and data).',
+  'Light haptic taps on Android phones. iPhone web apps cannot vibrate.']},
  {v:'1.20.0',d:'December 14, 2026',items:[
   'Training calendar in Progress, Strength: every active day of the last 20 weeks at a glance.',
   'Year in Review: a full screen story of your year, ready to share.',
