@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.18.0';
+const VERSION='1.19.0';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -798,7 +798,7 @@ function aiSheet(mode){const titles={describe:'Describe your meal',photo:'Photo 
  <textarea id="aiTxt" placeholder="${mode==='describe'?'e.g. 2 eggs scrambled with cheese, 2 slices toast with butter, black coffee':mode==='label'?'How much did you eat? e.g. 1.5 servings (optional)':'Anything the photo misses? e.g. cooked in 1 tbsp oil (optional)'}"></textarea>
  <button class="btn block ${mode==='describe'?'pri':''}" style="margin-top:8px" data-a="airun" data-m="${mode}">${ic('spark')} Estimate</button><div id="aiOut" style="margin-top:12px"></div>`,()=>{const f=$('aiImg');if(f)f.onchange=async e=>{const file=e.target.files[0];if(!file)return;aiSheet.img=await shrink(file);$('aiPrev').src=aiSheet.img;$('aiPrev').style.display='block'}});aiSheet.img=null}
 async function aiRun(mode){const out=$('aiOut'),txt=$('aiTxt').value.trim();if(mode==='describe'&&!txt)return;if(mode!=='describe'&&!aiSheet.img){toast('Add a photo first');return}
- out.innerHTML='<p class="mute">Estimating…</p>';
+ out.innerHTML='<div class="skel" role="status" aria-label="Estimating"><i></i><i></i><i></i></div>';
  try{const r=await aiFood(mode,txt,aiSheet.img);aiRun.items=(r.items||[]).filter(x=>num(x.kcal)>0);if(!aiRun.items.length)throw{code:'empty'};
   out.innerHTML=`<ul class="list">${aiRun.items.map(x=>`<li><span class="nm"><b>${esc(x.name)}</b><div class="sub">${esc(x.amount)} · ${fmt(x.kcal)} kcal · P ${r1(x.protein)} C ${r1(x.carbs)} F ${r1(x.fat)}</div></span></li>`).join('')}</ul>${r.note?`<p class="mute small">${esc(r.note)}</p>`:''}<button class="btn pri block" data-a="aiadd">Add ${aiRun.items.length>1?'all':''} to ${esc(fMeal)}</button><p class="mute tiny">AI estimates can be off by 20% or more. Edit or remove items that look wrong.</p>`}
  catch(e){const c=e&&(e.code||e.status);out.innerHTML=`<p class="red">${c==='offline'?'You are offline. AI logging needs a connection.':c===401||e?.status===401?'Your API key was rejected. Check it in Settings.':c===429?'Too many requests. Try again in a minute.':c==='refusal'?'The AI declined that request.':'Could not estimate that. Try describing it differently.'}</p>`}}
@@ -985,7 +985,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){const hadSW=!!navi
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW||reloaded)return;reloaded=true;const busy=(typeof gps!=='undefined'&&gps)||(typeof iv!=='undefined'&&iv)||($('timer')&&$('timer').classList.contains('on'));if(busy){window.__upd=1;return}location.reload()});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}
 
-if(window.installFeatures)installFeatures();if(window.installPolish)installPolish();if(window.installMoments)installMoments();if(window.installPremium)installPremium();if(window.installDemos)installDemos();installPro();if(window.installPro2)installPro2();applyTheme();route();
+if(window.installFeatures)installFeatures();if(window.installPolish)installPolish();if(window.installMoments)installMoments();if(window.installPremium)installPremium();if(window.installDemos)installDemos();installPro();if(window.installPro2)installPro2();if(window.installPro3)installPro3();applyTheme();route();
 
 /* ===== onboarding + in-screen motion ===== */
 (function(){const base=renderOnboarding;let last=-1,tap=null;

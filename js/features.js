@@ -332,7 +332,7 @@ function XB(b){const i=+b.dataset.i;return{
  mealrm:()=>{const L=[...MEALSL()];if(L.length<=1)return;const gone=L.splice(i,1)[0];ST().mealNames=L;renameMeal(gone,L[L.length-1]);save();renderMore();toast(esc(gone)+' removed. Its foods moved to '+esc(L[L.length-1]))},
  mealreset:()=>{delete ST().mealNames;save();renderMore()},
  editprofile:editProfileSheet,saveprofile:saveProfile,
- ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{}),...(window.XN?XN(b):{}),...(window.XO?XO(b):{}),...(window.XP?XP(b):{}),...(window.XQ?XQ(b):{})}}
+ ...(window.XC?XC(b):{}),...(window.XD?XD(b):{}),...(window.XE?XE(b):{}),...(window.XF?XF(b):{}),...(window.XG?XG(b):{}),...(window.XH?XH(b):{}),...(window.XI?XI(b):{}),...(window.XJ?XJ(b):{}),...(window.XK?XK(b):{}),...(window.XL?XL(b):{}),...(window.XM?XM(b):{}),...(window.XN?XN(b):{}),...(window.XO?XO(b):{}),...(window.XP?XP(b):{}),...(window.XQ?XQ(b):{}),...(window.XR?XR(b):{})}}
 document.addEventListener('click',ev=>{const w=ev.target.closest('.hidew .wcard .big');if(w)w.classList.toggle('peek')});
 
 /* ---------- barcode scanning (Open Food Facts) ---------- */
@@ -361,7 +361,7 @@ function gotCode(code){buzz(40);stopScan();if($('bcCode'))$('bcCode').value=code
 async function lookupCode(code){code=String(code||'').replace(/\D/g,'');const out=$('bcOut');if(!out)return;if(code.length<8){toast('Barcodes are 8 to 14 digits');return}
  const cache=ST().bcCache||(ST().bcCache={});if(cache[code]){showProduct(cache[code]);return}
  if(!navigator.onLine){out.innerHTML='<div class="empty">You are offline. Connect to look up new products.</div>';return}
- out.innerHTML='<div class="empty">Looking it up…</div>';
+ out.innerHTML='<div class="skel" role="status" aria-label="Looking it up"><i></i><i></i><i></i></div>';
  try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}?fields=product_name,brands,nutriments,serving_size,serving_quantity`);const j=await r.json();
   if(!j||j.status!==1||!j.product){out.innerHTML=`<div class="empty">Not found in Open Food Facts. Use Quick add, or create it in the food search.</div>`;return}
   const p=j.product,n=p.nutriments||{};const k100=n['energy-kcal_100g']??(n.energy_100g?n.energy_100g/4.184:null);
@@ -846,6 +846,14 @@ function XJ(b){return{progs:progSheet,pfcat:()=>{PF.cat=b.dataset.k;progSheet()}
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.19.0',d:'December 14, 2026',items:[
+  'Start here: a short path for your goal on Today, one step at a time, that disappears when you are done.',
+  'Customise Today: hide or reorder the cards from the link at the bottom of Today.',
+  'Tap any number on the Food screen to see how it is worked out from your own stats.',
+  'Smoother movement between screens.',
+  'Swipe a food to the left to remove it, with Undo.',
+  'A small badge tells you when you are offline. Everything still saves on your phone.',
+  'Loading states now show a soft shimmer instead of plain text.']},
  {v:'1.18.0',d:'December 14, 2026',items:[
   'Say what you ate: tap the microphone when adding food, for example "two eggs and a banana".',
   'In focus mode you can say your set, like "100 for 8", instead of typing.',

@@ -171,6 +171,14 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   await ev(()=>{S.profile.age=30;ST().maxHR=undefined});await pg.goto(BASE+'#cardio');await W(400);ok(await ev(()=>/Max 187 bpm/.test(document.querySelector('.zcard')?.textContent||'')),'zones');
   await pg.goto(BASE+'#train');await W(400);const ss=await ev(()=>{if(!cur||cur.ex.length<2)return 'skip';cur.ex[0].ss=1;cur.ex[1].ss=0;cur.ex[0].sets.forEach(s=>s.d=0);cur.ex[1].sets.forEach(s=>s.d=0);persist();focusOpen(0);$('fxR').value=8;$('fxW').value=20;fxDone();return 'ok'});
   if(ss==='ok'){await W(800);ok(await ev(()=>FX&&FX.i===1),'superset did not advance');ok(await ev(()=>/Superset/.test(document.querySelector('#fx .eyebrow').textContent)),'no superset tag');await ev(()=>focusClose())}});
+ await test('pro pack 3: start here, custom Today, explain numbers, offline badge, skeleton',async()=>{await ev(()=>{delete ST().pathDone;delete ST().todayLayout;save()});await pg.goto(BASE+'#today');await W(600);
+  const hasPath=await ev(()=>!!document.querySelector('#v-today .pathc')||pathSteps().every(s=>s[1]));ok(hasPath,'no start here');
+  await ev(()=>{const L=todayLayout();L.find(x=>x.k==='tip').on=false;ST().todayLayout=L;save();renderToday()});await W(200);ok(await ev(()=>!document.querySelector('#v-today > .tsecs .tip, #v-today > .tip')),'tip not hidden');
+  ok(await pg.$('#v-today .tcust'),'no customise link');await click('#v-today .tcust');await W(300);ok(await pg.$('.tsl'),'no customise sheet');await ev(()=>{closeSheet();delete ST().todayLayout;save()});
+  await pg.goto(BASE+'#food');await W(500);ok(await pg.$('#v-food .mac[data-a=explain]'),'macros not explainable');await click('#v-food .mac[data-a=explain]');await W(300);ok(await ev(()=>/lean mass/i.test(document.getElementById('sheetBody').textContent)),'protein explain');await ev(()=>closeSheet());
+  await click('#v-food .ringwrap');await W(300);ok(await ev(()=>/Mifflin/.test(document.getElementById('sheetBody').textContent)),'kcal explain');await ev(()=>closeSheet());
+  await pg.setOfflineMode(true);await W(400);ok(await pg.$('#netb'),'no offline badge');await pg.setOfflineMode(false);await W(600);
+  await ev(()=>{closeSheet()});});
  await test('numbers count up to the right value',async()=>{await pg.goto(BASE+'#today');await W(1600);ok(await ev(()=>[...document.querySelectorAll('.kpi b,.ring-c b')].every(b=>!/NaN|undefined/.test(b.textContent))),'bad number')});
 
  console.log('Tour');
