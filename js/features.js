@@ -860,6 +860,7 @@ function XJ(b){return{progs:()=>{PF.n=10;progSheet()},pfcat:()=>{PF.cat=b.datase
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.32.1',d:'December 15, 2026',items:['The walking tip now uses a 2025 review of 57 studies: most of the health benefit shows up by about 7,000 steps a day, and more still helps a little.','Weekly check of every tip and source.']},
  {v:'1.32.0',d:'December 14, 2026',items:['Earn a medal and it drops in, spins and settles, with a soft chime.','Monthly limited medals: hit the month\'s workout goal to keep that month\'s medal. Miss it and it is gone.','A new finish screen after every workout with your time, sets, weight lifted, records and any medals you earned.','Your Profile has a trophy case with your medals on a shelf, by year.','Tilt to shine: allow motion access in the medal viewer and medals catch the light as you tilt your phone.']},
  {v:'1.31.3',d:'December 14, 2026',items:['Medals look more like metal: a steel rim, a fine turned finish and a shine that sweeps across as you spin them. The icon now sits inside the logo instead of over it.']},
  {v:'1.31.2',d:'December 14, 2026',items:['Bigger, bolder medals: larger engraved icons and logo, thicker medals, and bigger lettering on the back.']},

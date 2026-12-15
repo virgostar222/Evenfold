@@ -152,7 +152,7 @@ const TIPS=[
  ['Weigh yourself every morning after the bathroom and watch the 7-day average. Single days move up and down with water and salt.',[]],
  ['Log every set. It is how you know when to add weight or reps, which is called progressive overload.',['acsm']],
  ['Aim for at least 7 hours of sleep. Short sleep makes you hungrier and weaker in the gym.',['watson']],
- ['Walk more. People who take more steps a day live longer, and the benefit levels off around 8,000 to 10,000 steps for adults under 60.',['paluch']],
+ ['Walk more. Going from about 2,000 to 7,000 steps a day is linked to a much lower risk of early death. Past 7,000 the extra benefit is smaller, though it keeps helping for some outcomes like diabetes. These studies follow people over time, so they show a link, not proof.',['ding','paluch']],
  ['Feeling sore in the first two weeks is normal. Soreness does not mean the workout was better.',[]],
  ['Machine taken? Use the swap button on the exercise. Training the same muscle matters more than using the exact machine.',[]],
  ['Rest 2 to 3 minutes between sets of big lifts. Short rests usually cost you reps.',['schoenfeld16']],
@@ -182,6 +182,7 @@ const SRC={
  freq19:['Schoenfeld et al. 2019, J Sports Sci: how many times a week to train a muscle','https://pubmed.ncbi.nlm.nih.gov/30558493/'],
  acsm:['American College of Sports Medicine 2009: progression in resistance training','https://pubmed.ncbi.nlm.nih.gov/19204579/'],
  watson:['AASM and SRS 2015 consensus: adults need 7 or more hours of sleep','https://pubmed.ncbi.nlm.nih.gov/25979105/'],
+ ding:['Ding et al. 2025, Lancet Public Health: daily steps and health outcomes, dose-response meta-analysis of 57 studies','https://pubmed.ncbi.nlm.nih.gov/40713949/'],
  paluch:['Paluch et al. 2022, Lancet Public Health: daily steps and mortality','https://pubmed.ncbi.nlm.nih.gov/35247352/'],
  lowe:['Lowe et al. 2020, JAMA Intern Med: time-restricted eating trial','https://pubmed.ncbi.nlm.nih.gov/32986097/'],
  compendium:['Herrmann et al. 2024: Adult Compendium of Physical Activities (MET values)','https://pubmed.ncbi.nlm.nih.gov/38242596/'],
@@ -189,7 +190,7 @@ const SRC={
  off:['Open Food Facts: open food product database','https://world.openfoodfacts.org/'],
 };
 const GLOSS_SRC={bfest:['deurenberg'],bodyf:['mifflin','eatright'],hands:['pnhand','gibson','lichtman'],rir:['refalo'],range:['acsm'],next:['acsm'],warm:['acsm'],rest:['schoenfeld16'],tdee:['mifflin','deurenberg','hall'],protein:['morton','helms','issnprot'],volume:['schoenfeld17'],recomp:['helms']};
-const LEARN_SRC={2:['acsm'],3:['garthe','helms'],4:['issnprot'],6:['watson','paluch']};
+const LEARN_SRC={2:['acsm'],3:['garthe','helms'],4:['issnprot'],6:['watson','ding','paluch']};
 function srcHTML(ids){ids=(ids||[]).filter(k=>SRC[k]);return ids.length?`<div class="srcs"><b>Sources</b>${ids.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join('')}</div>`:''}
 
 
@@ -221,7 +222,7 @@ const LEARN=[
  ['Losing fat without losing muscle',`<p>Eat a moderate calorie deficit, hit your protein every day, and keep lifting heavy. Aim to lose about 0.5 to 1% of your body weight per week.</p><p>The app checks your 7-day average weight, waist and lifts every Monday and nudges your calories up or down.</p>`],
  ['Calories and macros, simply',`<p><b>Protein</b> (4 kcal/g) builds and keeps muscle. <b>Carbs</b> (4 kcal/g) fuel hard training. <b>Fat</b> (9 kcal/g) supports hormones and keeps food tasty.</p><p>Hit calories and protein first. Carbs and fat can trade places day to day.</p><p>Use a food scale for a week or two. It teaches your eye what 100 g of chicken or rice looks like.</p>`],
  ['Gym etiquette',`<p>Re-rack your weights, wipe down benches, and ask "how many sets left?" if you want to share a machine. Everyone started as a beginner, and most regulars are happy to help.</p>`],
- ['Sleep, steps and stress',`<p>Get at least 7 hours of sleep. Short sleep raises hunger and lowers strength. Walk more during the day: more daily steps are linked to a longer life, with the benefit leveling off around 8,000 to 10,000 steps for adults under 60. A short walk after meals adds up.</p>`],
+ ['Sleep, steps and stress',`<p>Get at least 7 hours of sleep. Short sleep raises hunger and lowers strength. Walk more during the day: more daily steps are linked to a longer life. Most of the benefit shows up by about 7,000 steps a day, and more still helps a little. A short walk after meals adds up.</p>`],
  ['When to see a professional',`<p>Stop an exercise if you feel sharp pain, numbness or dizziness. Talk to a doctor before starting if you have a heart condition, high blood pressure, are pregnant, or have an injury. This app gives general guidance, not medical advice.</p>`],
 ];
 

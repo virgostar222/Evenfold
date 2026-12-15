@@ -2,7 +2,7 @@
    faster food logging, undo, evidence dates and the privacy page.
    Loaded after features.js and before app.js. Only transform and opacity are animated. */
 'use strict';
-const EVIDENCE_CHECKED='2026-12-13'; // the weekly evidence check updates this date
+const EVIDENCE_CHECKED='2026-12-15'; // the weekly evidence check updates this date
 
 /* ---------- program covers: original geometric art built on the two-halves mark ---------- */
 const COVER_IC={Gym:'lift',Strength:'lift',Hypertrophy:'up2',Home:'look',Calisthenics:'user',

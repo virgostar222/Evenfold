@@ -10,6 +10,8 @@ const results=[];let pg,b,errs=[];
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 const click=async s=>{await pg.waitForSelector(s,{timeout:5000});await pg.$eval(s,e=>e.click());await W(150)};
 const ev=(f,...a)=>pg.evaluate(f,...a);
+/* medal unlock drops cover the screen; tap through them before mouse clicks */
+const noDrop=async()=>{for(let k=0;k<8;k++){if(!(await pg.$('#mdrop [data-md=ok]')))break;await pg.$eval('#mdrop [data-md=ok]',e=>e.click());await W(450)}};
 function ok(c,msg){if(!c)throw new Error(msg)}
 async function test(name,fn){const before=errs.length;try{await fn();if(errs.length>before)throw new Error('page errors: '+errs.slice(before).join(' / '));results.push([true,name]);console.log('  ok   '+name)}catch(e){results.push([false,name,e.message]);console.log('  FAIL '+name+'\n       '+e.message)}}
 async function fresh(tour){await pg.goto(BASE,{waitUntil:'networkidle0'});await ev(t=>{localStorage.clear();sessionStorage.setItem('recomp.sp','1');if(!t)localStorage.setItem('recomp.tour','done')},!!tour);await pg.reload({waitUntil:'networkidle0'})}
@@ -53,7 +55,7 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  await test('light mode and a custom colour render',async()=>{await ev(()=>{S.settings.theme='light';S.settings.accent='#3d8bff';save();applyTheme()});await pg.goto(BASE+'#today');await W(300);const r=await ev(()=>[document.documentElement.dataset.theme,getComputedStyle(document.documentElement).getPropertyValue('--red').trim()]);ok(r[0]==='light','theme '+r[0]);ok(r[1].startsWith('#'),'accent '+r[1]);await ev(()=>{S.settings.theme='dark';S.settings.accent='mono';save();applyTheme()})});
 
  console.log('Training');
- await test('tick a set, scroll wheel, effort question',async()=>{await pg.goto(BASE+'#train');await W(300);await click('[data-a=wday][data-d=mon]');
+ await test('tick a set, scroll wheel, effort question',async()=>{await pg.goto(BASE+'#train');await W(300);await click('[data-a=wday][data-d=mon]');await noDrop();
   const done=await pg.$('.set.done .ck');if(done){await done.click();await W(200)}await click('.set:not(.done) input[data-k=w]');await W(300);ok(await pg.$('#whW'),'wheel did not open');await click('[data-a=whdone]');await W(300);ok(await pg.$('.rirq'),'no effort question');await click('.rirq .chip');ok(await ev(()=>cur.ex.some(e=>e.sets.some(s=>s.rir!=null))),'effort not saved')});
  await test('exercise how-to has an illustration',async()=>{await click('[data-a=exinfo]');ok(await pg.$('#sheet svg.mmap'),'no muscle map');await click('[data-a=close]')});
  await test('every exercise has an illustration',async()=>{const miss=await ev(()=>Object.keys(EX).filter(k=>!artFor(k)));ok(!miss.length,'missing: '+miss.join(','))});
@@ -191,7 +193,8 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   const a=await ev(()=>document.querySelector('#sheetBody .dmbox svg').innerHTML);await W(500);ok(await ev(()=>document.querySelector('#sheetBody .dmbox svg').innerHTML)!==a,'demo not moving');await ev(()=>closeSheet());
   const r=await ev(()=>{const x=healthParse('EVENFOLD steps=9123 weight=82.5 unit=kg sleep=444');return x});ok(r&&r.steps=='9123'&&r.weight=='82.5'&&r.sleep=='444','parse '+JSON.stringify(r));
   await ev(()=>weekOpen());ok(await pg.$('#rcp .rcbig'),'no week review');const b1=await ev(()=>{window._bb=document.querySelector('#rcp .b1');return 1});await click('[data-a=rcnext]');ok(await ev(()=>_bb===document.querySelector('#rcp .b1')),'background remounted');await ev(()=>recapClose())});
- await test('pro pack: check-in, custom exercise, plate picture, smart rest',async()=>{await pg.goto(BASE+'#today');await W(500);
+ await test('pro pack: check-in, custom exercise, plate picture, smart rest',async()=>{/* the check-in shows on plan days; open it so the test does not depend on the weekday */
+  await ev(()=>{rdyCard.open=1});await pg.goto(BASE+'#today');await W(500);await ev(()=>{rdyCard.open=1;renderToday()});await W(200);
   ok(await pg.$('.rdyc'),'no check-in');await click('[data-a=rdyone]');await W(300);ok(await ev(()=>!!dayRec(today()).rdy),'check-in not saved');
   const r=await ev(()=>{ST().myEx=[{id:'my_t1',n:'Test cable fly',mus:'chest',t:'I',eq:'Cable',cue:''}];loadMyEx();return {ex:!!EX.my_t1,score:rdyScore(),svg:/<svg/.test(plateSVG([20,10],20)),rest:smartRest(90)}});
   ok(r.ex,'custom exercise not loaded');ok(r.score>=1&&r.score<=5,'score '+r.score);ok(r.svg,'no plate svg');ok(r.rest>=45,'rest '+r.rest);
