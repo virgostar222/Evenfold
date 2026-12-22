@@ -11,7 +11,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
 const click=async s=>{await pg.waitForSelector(s,{timeout:5000});await pg.$eval(s,e=>e.click());await W(150)};
 const ev=(f,...a)=>pg.evaluate(f,...a);
 /* medal unlock drops cover the screen; tap through them before mouse clicks */
-const noDrop=async()=>{for(let k=0;k<8;k++){if(!(await pg.$('#mdrop [data-md=ok]')))break;await pg.$eval('#mdrop [data-md=ok]',e=>e.click());await W(450)}};
+const noDrop=async()=>{for(let k=0;k<40;k++){await W(450);if(!(await pg.$('#mdrop [data-md=ok]')))break;await pg.$eval('#mdrop [data-md=ok]',e=>e.click())}};
 function ok(c,msg){if(!c)throw new Error(msg)}
 async function test(name,fn){const before=errs.length;try{await fn();if(errs.length>before)throw new Error('page errors: '+errs.slice(before).join(' / '));results.push([true,name]);console.log('  ok   '+name)}catch(e){results.push([false,name,e.message]);console.log('  FAIL '+name+'\n       '+e.message)}}
 async function fresh(tour){await pg.goto(BASE,{waitUntil:'networkidle0'});await ev(t=>{localStorage.clear();sessionStorage.setItem('recomp.sp','1');if(!t)localStorage.setItem('recomp.tour','done')},!!tour);await pg.reload({waitUntil:'networkidle0'})}
