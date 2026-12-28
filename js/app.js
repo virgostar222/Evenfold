@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.32.2';
+const VERSION='1.32.3';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -31,6 +31,15 @@ try{const raw=localStorage.getItem(LS);if(raw)S={...blank(),...JSON.parse(raw)}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Storage is full. Export a backup and delete old photos.')}}
 const ST=()=>S.settings;
 const U=()=>(S.profile&&S.profile.unit)||'lb';
+/* what the weight number means for an exercise: [short, long]. Labels only, logged numbers are never changed. */
+function wHow(e){const x=(e&&e.id&&EX[e.id])||(e&&typeof EX_BY_NAME!=='undefined'&&EX_BY_NAME[e.n])||{},n=String((e&&e.n)||x.n||'').toLowerCase(),eq=x.eq||'';
+ if(/single-arm|one-arm|single arm|one arm/.test(n))return['per arm','per arm'];
+ if(/goblet|pullover|overhead dumbbell|dumbbell hip thrust|single-leg dumbbell/.test(n))return['1 DB','one dumbbell'];
+ if(/smith or db|or machine|bar or|or db/.test(n))return null;
+ if(eq==='db'||/dumbbell|\bdb\b/.test(n))return['each','per dumbbell'];
+ if(/barbell|ez-bar|bench press|deadlift|t-bar|jm press|smith|overhead press/.test(n))return['total','total, with the bar'];
+ if(/cable|machine|pulldown|pec deck|leg extension|leg curl|hamstring curl|abduction|adductor|face pull/.test(n))return['stack','on the stack'];
+ return null}
 const LEN=()=>ST().len||(U()==='kg'?'cm':'in');
 // photos in IndexedDB
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('recomp',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -459,7 +468,7 @@ function renderTrain(keep){
   ${nt?`<div class="next">Next: ${r1(nt.w)} ${U()} × ${nt.r}${nt.dSets?` · ${nt.dSets>0?'+1 set':'−1 set'}`:''}</div>`:''}
   ${lowReady?`<div class="tiny" style="color:var(--warn)">${esc(m)} ${rd[m]}% recovered: keep 3 reps in reserve today ${I('ready')}</div>`:''}</div>
   <button class="icon-btn" data-a="exmenu" data-i="${i}" aria-label="Exercise options">${ic('more')}</button></div>
-  <div class="sets"><div class="sethd"><span>Set</span><span>${l?'Previous':'Target'}</span><span>${U()}</span><span>Reps</span><span>${ic('check')}</span></div>
+  <div class="sets"><div class="sethd"><span>Set</span><span>${l?'Previous':'Target'}</span><span>${U()}${(h=>h?`<small class="wper" title="${h[1]}">${h[0]}</small>`:'')(wHow(e))}</span><span>Reps</span><span>${ic('check')}</span></div>
   ${e.sets.map((s,j)=>{const pv=l&&l.sets[s.wu?99:j-e.sets.slice(0,j).filter(x=>x.wu).length];
    const phW=s.wu?(s.pw||''):nt?r1(nt.w):pv?pv.w:'',phR=s.wu?(s.pr_||''):nt?nt.r:pv?pv.r:'';
    const wn=s.wu?'W':j+1-e.sets.slice(0,j).filter(x=>x.wu).length;

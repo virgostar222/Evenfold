@@ -25,6 +25,14 @@ Keep	Garder	Mantener
 Reset	Réinitialiser	Restablecer
 Reset to default	Rétablir par défaut	Restablecer
 Previous	Précédent	Anterior
+per arm	par bras	por brazo
+per dumbbell	par haltère	por mancuerna
+one dumbbell	un haltère	una mancuerna
+each	chacun	cada una
+total	total	total
+total, with the bar	total, barre comprise	total, con la barra
+stack	pile	pila
+on the stack	sur la pile	en la pila
 Next day	Jour suivant	Día siguiente
 Previous day	Jour précédent	Día anterior
 Move up	Monter	Subir
