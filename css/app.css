@@ -1125,3 +1125,43 @@ html.tilt .badge.md.big.got{--msz:100px}html.tilt .tcm{--msz:72px}
 .sethd .wper{display:block;font-size:9px;font-weight:600;letter-spacing:.02em;opacity:.8;margin-top:1px;white-space:nowrap}
 .fxf .wper{display:block;font-size:10.5px;line-height:1.15;opacity:.75;margin-top:2px}
 .fxin2:has(.wper) .fxf>span{width:58px}
+
+/* ---------- v1.33 build for me, exercise finder, muscle activity (halftone art is a mask so it takes the theme colour) ---------- */
+.ht{display:block;width:100%;aspect-ratio:120/82;background:currentColor;-webkit-mask:var(--ht) center/contain no-repeat;mask:var(--ht) center/contain no-repeat;opacity:.92}
+.ht.sm{width:34px;flex:none}
+.btn .ht.btn{display:inline-block;width:26px;flex:none;vertical-align:middle;margin-right:2px}
+.bdtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bdt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:0;background:var(--card2);color:var(--ink);border-radius:18px;padding:14px 14px 12px;text-align:left;font:inherit;cursor:pointer;transition:background-color .22s,color .22s,transform .16s var(--ease-out)}
+.bdt .ht{width:86%;margin:0 auto 4px}
+.bdt .bdtl{font-weight:700;font-size:15px}
+.bdt .bdck{position:absolute;right:12px;bottom:12px;opacity:0;transition:opacity .2s}.bdt .bdck .ic{width:18px;height:18px}
+.bdt.on{background:var(--ink);color:var(--onink)}.bdt.on .bdck{opacity:1}
+.bdt:active{transform:scale(.97)}
+.bdtiles.act .bdt{cursor:default}.bdtiles.act .bdt:active{transform:none}
+.bdgroups{display:flex;gap:8px;overflow-x:auto;margin:12px -4px 0;padding:2px 4px 4px;scrollbar-width:none}.bdgroups::-webkit-scrollbar{display:none}
+.bdg{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:var(--card2);color:var(--ink);border-radius:16px;padding:10px 6px 8px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.bdg .ht{width:62px}
+.bdg.on{background:var(--ink);color:var(--onink)}
+.bdall{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:26px;height:42px;align-content:center}.bdall i{display:block;height:11px;border-radius:3.5px;background:currentColor}
+.bdareas{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.bda{display:flex;align-items:center;gap:6px;border:0;background:var(--card2);color:var(--ink);border-radius:999px;padding:5px 14px 5px 8px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.bda.on{background:var(--ink);color:var(--onink)}
+#bdQ{margin-top:2px}
+.bdlist{margin-top:10px}
+.bdrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.bdrow:last-child{border-bottom:0}
+.bdrow b{display:block;font-size:15px}.bdrow .sub{display:block;font-size:12.5px;margin-top:2px}
+.bdinfo{border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;min-width:0}
+.bdn{width:22px;flex:none;color:var(--mute);font-weight:700;text-align:center}
+.bdadd.done{color:var(--red)}
+.bdpick{display:flex;gap:8px;margin:2px 0 6px;animation:bdIn .22s var(--ease-out)}
+.bdpick .btn{flex:1}
+@keyframes bdIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.bdseg{margin:14px 0 6px}
+.bdeff{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 12px}.bdeff .seg{flex:none;width:auto}.bdeff .seg button{padding:6px 12px}
+.set .n{cursor:pointer}
+.bdcar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bdcarl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.bdcarl b{font-size:16px}.bdcarl .sub{font-size:13px}
+.bdcck{flex:none;width:44px;height:44px}.bdcck.on{background:var(--red);color:var(--onred)}
+.bdcar.done .bdcarl b{opacity:.75}
+.bdcck{border:0;border-radius:12px;background:var(--card2);color:var(--mute);cursor:pointer;display:grid;place-items:center}.bdcck:disabled{opacity:.45}

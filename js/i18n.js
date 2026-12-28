@@ -25,6 +25,26 @@ Keep	Garder	Mantener
 Reset	Réinitialiser	Restablecer
 Reset to default	Rétablir par défaut	Restablecer
 Previous	Précédent	Anterior
+Build for me	Créer pour moi	Crear para mí
+Find exercise	Trouver un exercice	Buscar ejercicio
+Add exercise	Ajouter un exercice	Añadir ejercicio
+Search exercises	Chercher un exercice	Buscar ejercicios
+What do you want to train?	Que voulez-vous entraîner ?	¿Qué quieres entrenar?
+How long?	Combien de temps ?	¿Cuánto tiempo?
+Equipment	Équipement	Equipo
+Build my workout	Créer ma séance	Crear mi entrenamiento
+Use this workout	Utiliser cette séance	Usar este entrenamiento
+Add to workout	Ajouter à la séance	Añadir al entrenamiento
+Change	Modifier	Cambiar
+Exercises	Exercices	Ejercicios
+Muscle activity	Activité musculaire	Actividad muscular
+Working set	Série de travail	Serie efectiva
+Warm-up set	Série d'échauffement	Serie de calentamiento
+Effort scale	Échelle d'effort	Escala de esfuerzo
+Target reps	Répétitions visées	Repeticiones objetivo
+Cardio finisher	Cardio de fin	Cardio final
+Sunday cardio	Cardio du dimanche	Cardio del domingo
+Long walk	Longue marche	Caminata larga
 per arm	par bras	por brazo
 per dumbbell	par haltère	por mancuerna
 one dumbbell	un haltère	una mancuerna

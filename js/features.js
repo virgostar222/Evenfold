@@ -669,7 +669,7 @@ const TOUR=[
  {v:'today',q:'.ringwrap',t:'Your day, in two halves',x:'The left half fills as you train: sets done out of today\'s plan, or steps on a rest day. The right half fills as you eat: calories and protein against your targets. Fill both and the day is done.'},
  {v:'today',q:'.wcard',t:'Weigh in',x:'Weigh in the morning, after the bathroom, before food. Daily weight swings 1 to 2 kg with water and salt, so the app uses your 7-day average and adjusts your calories once a week, not every day.'},
  {v:'today',q:'.hdact a[href="#more"]',t:'Settings',x:'Units, targets, colours, rest timers, reminders and backups. Your data stays on this phone, so make a backup now and then.'},
- {v:'train',q:'.tabbar a[data-v=train]',t:'Train',x:'Today\'s workout from your plan. Tap the day pills to see other days of the week.'},
+ {v:'train',q:'.tabbar a[data-v=train]',t:'Train',x:'Today\'s workout from your plan. Tap the day pills to see other days of the week. Short on time or want something different? Build for me makes a workout from the muscles, time and equipment you pick.'},
  {v:'train',q:'#v-train [data-a=progs]',t:'Free programs',x:'Browse 77 free programs: gym splits, strength, muscle building, home and dumbbell plans, calisthenics, short sessions and healthy aging. Each one says who it suits, how to progress and the research behind it.'},
  {v:'train',q:'[data-a=exinfo]',t:'How to do each exercise',x:'Tap an exercise name for step-by-step cues, the muscles it works and the most common mistake. The three dots let you swap it if a machine is taken.'},
  {v:'train',q:'.set',t:'Log a set',x:'The grey numbers are your target: the weight and reps the app suggests from last time. Enter what you did and tick the set. The rest timer starts on its own.'},
@@ -860,6 +860,7 @@ function XJ(b){return{progs:()=>{PF.n=10;progSheet()},pfcat:()=>{PF.cat=b.datase
 
 /* ================= what's new (shown once after each update) ================= */
 const NOTES=[
+ {v:'1.33.0',d:'December 28, 2026',items:['Build for me: pick muscles, how long you have and your equipment, and get a workout you can change before you start.','Find exercise: browse by muscle, then narrow to an area like upper chest or rear shoulders.','Tap + Add set to choose a working set or a warm-up set. Tap a set number to switch it.','Pick a target rep range from an exercise\'s menu, and choose reps left (RIR) or RPE for the effort question in Settings.','Open a finished workout and tap Muscle activity to see sets for each muscle.','If your plan has cardio, it now shows in your split: the finisher at the end of the day and a long walk on Sunday, each with a check-off.']},
  {v:'1.32.3',d:'December 28, 2026',items:['The weight box now says what to enter: per arm for single-arm moves, per dumbbell, total with the bar for barbells, or the stack weight for cables and machines. Your logged numbers stay the same.']},
  {v:'1.32.2',d:'December 22, 2026',items:['Weekly check of every tip and source. Nothing needed to change this week.']},
  {v:'1.32.1',d:'December 15, 2026',items:['The walking tip now uses a 2025 review of 57 studies: most of the health benefit shows up by about 7,000 steps a day, and more still helps a little.','Weekly check of every tip and source.']},
