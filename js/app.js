@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.33.0';
+const VERSION='1.33.1';
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -789,20 +789,43 @@ function repRangeHTML(){const from=addDays(today(),-27),b={'1–5':0,'6–12':0,
 
 /* ================= AI food logging (bring your own key) ================= */
 const AI_MODEL='claude-opus-5-5';
+/* Google Gemini free tier as a no-cost option. Tried in order until one answers (model names change over time). */
+const G_MODELS=['gemini-3.5-flash','gemini-2.5-flash','gemini-2.5-flash-lite'];
+const hasAI=()=>!!(ST().aiKey||ST().gKey);
+const aiProv=()=>ST().aiProv==='anthropic'&&ST().aiKey?'anthropic':ST().gKey?'gemini':ST().aiKey?'anthropic':'gemini';
+async function geminiJSON(prompt,img){const key=ST().gKey;if(!key)throw{code:'nokey'};if(!navigator.onLine)throw{code:'offline'};
+ const parts=[];if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}});parts.push({text:prompt});
+ const body=JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:0.2}});
+ const list=ST().gModel?[ST().gModel,...G_MODELS.filter(m=>m!==ST().gModel)]:G_MODELS;let last;
+ for(const m of list){let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body})}catch(e){throw{code:navigator.onLine?'net':'offline'}}
+  if(r.status===404){last={status:404};continue}
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok){const msg=String(j.error&&(j.error.status+' '+j.error.message)||'');if(/API_KEY_INVALID|API key not valid|PERMISSION_DENIED/i.test(msg)||r.status===401||r.status===403)throw{status:401};if(r.status===429)throw{status:429,gem:1};if(/not found|not supported/i.test(msg)){last={status:404};continue}throw{status:r.status}}
+  const c=j.candidates&&j.candidates[0];if(!c){if(j.promptFeedback&&j.promptFeedback.blockReason)throw{code:'refusal'};throw{code:'empty'}}
+  if(c.finishReason==='SAFETY'||c.finishReason==='PROHIBITED_CONTENT')throw{code:'refusal'};
+  const txt=(c.content&&c.content.parts||[]).map(p=>p.text||'').join('').trim().replace(/^```(?:json)?\s*|\s*```$/g,'');
+  if(ST().gModel!==m){ST().gModel=m;save()}
+  try{return JSON.parse(txt)}catch(e){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(txt.slice(a,b+1));throw{code:'empty'}}}
+ throw last||{code:'empty'}}
 let aiClient=null;
 async function ai(){const key=ST().aiKey;if(!key)throw{code:'nokey'};if(!navigator.onLine)throw{code:'offline'};
  if(!aiClient||aiClient._k!==key){const {default:Anthropic}=await import('https://esm.sh/@anthropic-ai/sdk');aiClient=new Anthropic({apiKey:key,dangerouslyAllowBrowser:true});aiClient._k=key}return aiClient}
 const FOOD_SCHEMA={type:'object',additionalProperties:false,required:['items'],properties:{items:{type:'array',items:{type:'object',additionalProperties:false,required:['name','amount','kcal','protein','carbs','fat'],properties:{name:{type:'string'},amount:{type:'string'},kcal:{type:'number'},protein:{type:'number'},carbs:{type:'number'},fat:{type:'number'}}}},note:{type:'string'}}};
-async function aiFood(mode,text,img){const c=await ai();
+async function aiFood(mode,text,img){
  const ask={describe:`Estimate the nutrition of this food as eaten: "${text}". Split it into its separate foods. Assume typical portions when no amount is given.`,
   photo:`Identify each food in this photo and estimate its portion and nutrition.${text?' Extra context from the user: '+text:''}`,
   label:`Read this nutrition facts label. Return one item for one serving, with the serving size as the amount and the name of the product if visible.${text?' The user ate: '+text+' (scale the numbers to that).':''}`}[mode];
- const content=[];if(img)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}});content.push({type:'text',text:ask+' Use grams for protein, carbs and fat, and kcal for energy. In note, say in one short sentence how confident you are.'});
+ const tail=' Use grams for protein, carbs and fat, and kcal for energy. In note, say in one short sentence how confident you are.';
+ if(aiProv()==='gemini')return geminiJSON(ask+tail+' Reply with JSON only, shaped like {"items":[{"name":"","amount":"","kcal":0,"protein":0,"carbs":0,"fat":0}],"note":""}. Use numbers, not strings, for kcal, protein, carbs and fat.',img);
+ const c=await ai();const content=[];if(img)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}});content.push({type:'text',text:ask+' Use grams for protein, carbs and fat, and kcal for energy. In note, say in one short sentence how confident you are.'});
  const r=await c.messages.create({model:AI_MODEL,max_tokens:4000,output_config:{effort:'low',format:{type:'json_schema',schema:FOOD_SCHEMA}},messages:[{role:'user',content}]});
  if(r.stop_reason==='refusal')throw{code:'refusal'};const tb=r.content.find(b=>b.type==='text');return JSON.parse(tb.text)}
 function aiSheet(mode){const titles={describe:'Describe your meal',photo:'Photo of your meal',label:'Scan a nutrition label'};
- if(!ST().aiKey){sheet('AI food logging',`<p class="art">Describing a meal, snapping a photo of your plate, or scanning a nutrition label uses an AI model. It's free inside the app, but the AI itself costs money per use, so for now it runs on your own Anthropic API key (about 1–2 cents per photo).</p>
- <ol class="cues"><li>Create a key at <b>console.anthropic.com</b> › API keys.</li><li>Paste it in Settings › AI food logging.</li></ol><p class="mute small">Your key and photos go only from this phone to Anthropic. A built-in option with no key needed is on the roadmap.</p><a class="btn pri block" href="#more" data-a="close">Open Settings</a>`);return}
+ if(!hasAI()){sheet('AI food logging',`<p class="art">Describe a meal, snap a photo of your plate or drink, or scan a nutrition label, and AI estimates the calories and macros. It needs a key, which you set up once.</p>
+ <h3 class="ih">Free: Google Gemini</h3><ol class="cues"><li>Go to <b>aistudio.google.com</b> and sign in with a Google account.</li><li>Tap <b>Get API key</b>, then <b>Create API key</b>, and copy it.</li><li>Paste it in Settings › AI food logging.</li></ol>
+ <p class="mute small">The free tier has daily limits, and Google may use what you send to improve its products, so avoid photos with faces or private details.</p>
+ <h3 class="ih">Paid: Anthropic</h3><p class="mute small">Use a key from console.anthropic.com instead, about 1 to 2 cents per photo.</p>
+ <a class="btn pri block" href="#more" data-a="close">Open Settings</a>`);return}
  sheet(titles[mode],`${mode!=='describe'?`<label class="btn block pri" style="margin-bottom:10px">${ic('cam')} ${mode==='label'?'Take a photo of the label':'Take or choose a photo'}<input type="file" accept="image/*" capture="environment" id="aiImg" hidden></label><img id="aiPrev" style="display:none;width:100%;border-radius:14px;margin-bottom:10px" alt="">`:''}
  <textarea id="aiTxt" placeholder="${mode==='describe'?'e.g. 2 eggs scrambled with cheese, 2 slices toast with butter, black coffee':mode==='label'?'How much did you eat? e.g. 1.5 servings (optional)':'Anything the photo misses? e.g. cooked in 1 tbsp oil (optional)'}"></textarea>
  <button class="btn block ${mode==='describe'?'pri':''}" style="margin-top:8px" data-a="airun" data-m="${mode}">${ic('spark')} Estimate</button><div id="aiOut" style="margin-top:12px"></div>`,()=>{const f=$('aiImg');if(f)f.onchange=async e=>{const file=e.target.files[0];if(!file)return;aiSheet.img=await shrink(file);$('aiPrev').src=aiSheet.img;$('aiPrev').style.display='block'}});aiSheet.img=null}
@@ -810,7 +833,7 @@ async function aiRun(mode){const out=$('aiOut'),txt=$('aiTxt').value.trim();if(m
  out.innerHTML='<div class="skel" role="status" aria-label="Estimating"><i></i><i></i><i></i></div>';
  try{const r=await aiFood(mode,txt,aiSheet.img);aiRun.items=(r.items||[]).filter(x=>num(x.kcal)>0);if(!aiRun.items.length)throw{code:'empty'};
   out.innerHTML=`<ul class="list">${aiRun.items.map(x=>`<li><span class="nm"><b>${esc(x.name)}</b><div class="sub">${esc(x.amount)} · ${fmt(x.kcal)} kcal · P ${r1(x.protein)} C ${r1(x.carbs)} F ${r1(x.fat)}</div></span></li>`).join('')}</ul>${r.note?`<p class="mute small">${esc(r.note)}</p>`:''}<button class="btn pri block" data-a="aiadd">Add ${aiRun.items.length>1?'all':''} to ${esc(fMeal)}</button><p class="mute tiny">AI estimates can be off by 20% or more. Edit or remove items that look wrong.</p>`}
- catch(e){const c=e&&(e.code||e.status);out.innerHTML=`<p class="red">${c==='offline'?'You are offline. AI logging needs a connection.':c===401||e?.status===401?'Your API key was rejected. Check it in Settings.':c===429?'Too many requests. Try again in a minute.':c==='refusal'?'The AI declined that request.':'Could not estimate that. Try describing it differently.'}</p>`}}
+ catch(e){const c=e&&(e.code||e.status);out.innerHTML=`<p class="red">${c==='offline'?'You are offline. AI logging needs a connection.':c===401||e?.status===401?'Your API key was rejected. Check it in Settings.':c===429?(e.gem?'You have hit the free daily limit for now. Try again later, or log it with search.':'Too many requests. Try again in a minute.'):c==='refusal'?'The AI declined that request.':'Could not estimate that. Try describing it differently.'}</p>`}}
 
 /* ================= MORE / SETTINGS ================= */
 function renderMore(){const st=ST(),P=S.profile,T=tgt(today()),u=U();
@@ -836,8 +859,11 @@ function renderMore(){const st=ST(),P=S.profile,T=tgt(today()),u=U();
  <button class="btn block" style="margin-top:8px" data-a="splitpick">Change split or build your own</button>
  <button class="btn block" style="margin-top:8px" data-a="moveday">Move a workout to another day</button>
  <button class="btn block" style="margin-top:8px" data-a="redo">Redo setup (new plan and targets)</button></div>
- <div class="card"><div class="hd"><h3>AI food logging (optional)</h3></div><p class="mute small" style="margin-top:0">Describe a meal, photograph your plate, or scan a nutrition label. Uses your own Anthropic API key from console.anthropic.com, about 1–2 cents per photo. The key stays on this phone and is not included in backups.</p>
- <div class="row"><input type="password" id="sAi" class="grow" style="width:auto" placeholder="sk-ant-…" value="${esc(st.aiKey||'')}" autocomplete="off"><button class="btn" data-a="saveai">Save</button></div></div>
+ <div class="card"><div class="hd"><h3>AI food logging (optional)</h3></div><p class="mute small" style="margin-top:0">Describe a meal, photograph your plate or drink, or scan a nutrition label. Keys stay on this phone and are never in backups.</p>
+ <div class="seg" style="margin-bottom:10px"><button class="${aiProv()==='gemini'?'on':''}" data-a="aiprov" data-v="gemini">Google Gemini (free)</button><button class="${aiProv()==='anthropic'?'on':''}" data-a="aiprov" data-v="anthropic">Anthropic</button></div>
+ ${aiProv()==='gemini'?`<p class="mute small" style="margin-top:0">Free key from <b>aistudio.google.com</b> › Get API key. There are daily limits, and Google may use what you send to improve its products, so avoid photos with faces or private details.</p>
+ <div class="row"><input type="password" id="sGk" class="grow" style="width:auto" placeholder="Paste your Google AI key" value="${esc(st.gKey||'')}" autocomplete="off"><button class="btn" data-a="savegk">Save</button></div>`:`<p class="mute small" style="margin-top:0">Your own key from console.anthropic.com, about 1 to 2 cents per photo.</p>
+ <div class="row"><input type="password" id="sAi" class="grow" style="width:auto" placeholder="sk-ant-…" value="${esc(st.aiKey||'')}" autocomplete="off"><button class="btn" data-a="saveai">Save</button></div>`}</div>
  <div class="card"><div class="hd"><h3>Backup and data</h3></div><p class="mute small" style="margin-top:0">Everything is saved on this phone only. ${st.lastBackup?'Last backup '+new Date(st.lastBackup).toLocaleDateString()+'.':'No backup yet.'}</p>
  <div class="stack"><button class="btn block pri" data-a="export">Save backup file</button><label class="btn block">Restore from backup file<input type="file" accept=".json,application/json,text/plain" id="impFile" hidden></label>
  <button class="btn block" data-a="csv">Export spreadsheet (CSV)</button><details><summary>Paste a backup instead</summary><textarea id="impTxt" placeholder="Paste backup text here (also works with Training log backups)"></textarea><button class="btn block" style="margin-top:6px" data-a="imppaste">Restore pasted backup</button></details>
@@ -854,7 +880,7 @@ function edCollect(k){const d=planDay(k);d.name=$('edN').value.trim()||d.name;d.
 function moveDaySheet(){sheet('Move a workout',`<div class="grid2"><label class="f">From<select id="mvF">${ORDER.map(k=>`<option value="${k}">${DAYNAME[k]}${planDay(k)?' · '+esc(planDay(k).name):''}</option>`).join('')}</select></label>
  <label class="f">To<select id="mvT">${ORDER.map(k=>`<option value="${k}">${DAYNAME[k]}${planDay(k)?' · '+esc(planDay(k).name):''}</option>`).join('')}</select></label></div>
  <p class="mute small">If the target day already has a workout, the two swap.</p><button class="btn pri block" data-a="domove">Move</button>`)}
-function exportBackup(){const {aiKey,...stNoKey}=S.settings;const data=JSON.stringify({...S,settings:stNoKey,app:'recomp',exported:new Date().toISOString()});const name='training-backup-'+today()+'.json';
+function exportBackup(){const {aiKey,gKey,...stNoKey}=S.settings;const data=JSON.stringify({...S,settings:stNoKey,app:'recomp',exported:new Date().toISOString()});const name='training-backup-'+today()+'.json';
  const file=new File([data],name,{type:'application/json'});
  const done=()=>{ST().lastBackup=Date.now();save();render()};
  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Training backup'}).then(done).catch(()=>{})}
@@ -867,7 +893,7 @@ function importText(txt){let o;try{o=JSON.parse(txt);if(!o||typeof o!=='object')
   S.profile=S.profile||{unit:'lb',sex:'m',goal:'recomp',exp:'back',days:6,equip:'gym',activity:'sit',diet:'low',name:'',weight:num(weighList().pop()?.w)||0,age:30,heightCm:178};
   S.settings={...S.settings,auto:ls.auto!==false,base:2100,ramp:2500,floor:2000,max:2500,maint:2500,p:ls.p||190,fatPct:.43,k:ls.k||2100,c:ls.c,f:ls.f,goal:ls.goal||'',start:ls.start||nextMonday(),
    plan:S.settings.plan||buildPlan(6,'gym'),rest:S.settings.rest||{c:150,i:75},water:S.settings.water||8,sound:true,custom:[...(ls.custom||[]),...(S.settings.custom||[])],meals:S.settings.meals||[],favs:S.settings.favs||[]};}
-  else S.settings={...o.settings,aiKey:S.settings.aiKey}}
+  else S.settings={...o.settings,aiKey:S.settings.aiKey,gKey:S.settings.gKey}}
  save();closeSheet();toast('Backup restored');if(location.hash!=='#today')location.hash='#today';route()}
 function csvExport(){const rows=[['type','date','name','set','weight','reps','kcal','protein','carbs','fat','km','seconds','weight_'+U(),'waist']];
  Object.values(S.sessions).forEach(s=>s.ex.forEach(e=>e.sets.forEach((x,i)=>{if(num(x.w)||num(x.r))rows.push(['set',s.date,e.n,x.wu?'W':i+1,x.w,x.r])})));
@@ -962,7 +988,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  aiadd:()=>{setDay(fDate,rec=>aiRun.items.forEach(x=>rec.items.push({n:x.name,q:x.amount+' (AI)',m:fMeal,k:num(x.kcal),p:num(x.protein),c:num(x.carbs),f:num(x.fat)})));closeSheet();renderFood();toast('Added to '+fMeal)},
  settheme:()=>{ST().theme=b.dataset.t;save();applyTheme();renderMore()},
  setaccent:()=>{ST().accent=b.dataset.t;save();applyTheme();renderMore()},
- saveai:()=>{ST().aiKey=$('sAi').value.trim();save();aiClient=null;toast(ST().aiKey?'Key saved':'Key removed')},
+ saveai:()=>{ST().aiKey=$('sAi').value.trim();if(ST().aiKey)ST().aiProv='anthropic';save();aiClient=null;toast(ST().aiKey?'Key saved':'Key removed')},
+ savegk:()=>{ST().gKey=$('sGk').value.trim().replace(/\s+/g,'');if(ST().gKey)ST().aiProv='gemini';delete ST().gModel;save();toast(ST().gKey?'Key saved. Try a photo in Food.':'Key removed')},
+ aiprov:()=>{ST().aiProv=b.dataset.v;save();renderMore()},
  learn:()=>sheet(LEARN[i][0],`<div class="art">${LEARN[i][1]}</div>${srcHTML(LEARN_SRC[i])}`),
  tipsrc:()=>{const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];sheet('Tip of the day',`<p class="art">${esc(tip[0])}</p>${srcHTML(tip[1])}`)},
  savesettings:()=>{const st=ST(),auto=$('sAuto').checked,k=num($('sK').value);

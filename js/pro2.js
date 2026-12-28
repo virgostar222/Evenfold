@@ -30,7 +30,7 @@ function voiceFoodSheet(text){const rows=parseMeal(text),ok=rows.filter(r=>r.f);
  ${ok.length?`<ul class="list">${ok.map((r,i)=>{const m=r.amt/r.f.a;return `<li><div class="nm"><b>${esc(r.f.n)}</b><div class="sub">${r1(r.amt)} ${esc(r.f.u)} · ${fmt(r.f.k*m)} kcal · P ${r1(r.f.p*m)}</div></div><button class="btn sm quiet" data-a="vfdrop" data-i="${i}" aria-label="Remove">${ic('x')}</button></li>`}).join('')}</ul>
  <button class="btn pri block" style="margin-top:10px" data-a="vfadd">Add ${ok.length} to ${esc(fMeal||nowMeal())}</button>`:`<div class="empty">No foods matched. Try naming them one by one, like "two eggs and a banana".</div>`}
  ${rows.some(r=>!r.f)?`<p class="mute small">Not matched: ${rows.filter(r=>!r.f).map(r=>esc(r.p)).join(', ')}. Search for these or use Quick add.</p>`:''}
- ${ST().aiKey?`<button class="btn block" style="margin-top:8px" data-a="vfai">${ic('spark')} Estimate with AI instead</button>`:''}
+ ${hasAI()?`<button class="btn block" style="margin-top:8px" data-a="vfai">${ic('spark')} Estimate with AI instead</button>`:''}
  <p class="mute tiny">Amounts are a best guess from what you said. Tap an item in your log later to adjust.</p>`);voiceFoodSheet.text=text}
 function parseSet(text){const t=text.toLowerCase().replace(/pounds?|lbs?|kilos?|kg|kilograms?/g,' ');
  let m=t.match(/(\d+(?:\.\d+)?)\s*(?:for|x|times|by)\s*(\d+)/);if(m)return{w:m[1],r:m[2]};
