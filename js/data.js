@@ -183,6 +183,7 @@ const SRC={
  acsm:['American College of Sports Medicine 2009: progression in resistance training','https://pubmed.ncbi.nlm.nih.gov/19204579/'],
  watson:['AASM and SRS 2015 consensus: adults need 7 or more hours of sleep','https://pubmed.ncbi.nlm.nih.gov/25979105/'],
  ding:['Ding et al. 2025, Lancet Public Health: daily steps and health outcomes, dose-response meta-analysis of 57 studies','https://pubmed.ncbi.nlm.nih.gov/40713949/'],
+ cochraneIF:['Cochrane review 2026: intermittent fasting for adults with overweight or obesity (22 trials, 1,995 adults)','https://pubmed.ncbi.nlm.nih.gov/41692034/'],
  paluch:['Paluch et al. 2022, Lancet Public Health: daily steps and mortality','https://pubmed.ncbi.nlm.nih.gov/35247352/'],
  lowe:['Lowe et al. 2020, JAMA Intern Med: time-restricted eating trial','https://pubmed.ncbi.nlm.nih.gov/32986097/'],
  compendium:['Herrmann et al. 2024: Adult Compendium of Physical Activities (MET values)','https://pubmed.ncbi.nlm.nih.gov/38242596/'],
