@@ -57,7 +57,7 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
  console.log('Training');
  await test('tick a set, scroll wheel, effort question',async()=>{await pg.goto(BASE+'#train');await W(300);await click('[data-a=wday][data-d=mon]');await noDrop();
   const done=await pg.$('.set.done .ck');if(done){await done.click();await W(200)}await click('.set:not(.done) input[data-k=w]');await W(300);ok(await pg.$('#whW'),'wheel did not open');await click('[data-a=whdone]');await W(300);ok(await pg.$('.rirq'),'no effort question');await click('.rirq .chip');ok(await ev(()=>cur.ex.some(e=>e.sets.some(s=>s.rir!=null))),'effort not saved')});
- await test('exercise how-to has an illustration',async()=>{await click('[data-a=exinfo]');ok(await pg.$('#sheet svg.mmap'),'no muscle map');await click('[data-a=close]')});
+ await test('exercise how-to has an illustration',async()=>{await click('[data-a=exinfo]');ok(await pg.$('#sheet .mmht .mmh'),'no muscle map');ok(await ev(()=>/^url\("?data:image\/png/.test(getComputedStyle(document.querySelector('#sheet .mmht .mmh')).getPropertyValue('--ht').trim())),'map not drawn');ok(!(await pg.$('#sheet .dmbox')),'demo still shown');await click('[data-a=close]')});
  await test('every exercise has an illustration',async()=>{const miss=await ev(()=>Object.keys(EX).filter(k=>!artFor(k)));ok(!miss.length,'missing: '+miss.join(','))});
  await test('weight label says per arm, per dumbbell, total or stack',async()=>{const r=await ev(()=>['Single-arm cable triceps extension','Dumbbell bench press','Barbell bench press','Cable triceps pushdown','Push-up'].map(n=>(wHow({n})||[''])[1]));ok(r.join('|')==='per arm|per dumbbell|total, with the bar|on the stack|','labels '+r.join('|'))});
  await test('build for me makes an editable workout and the finder filters by area',async()=>{const r=await ev(()=>{const B=_bd.B;B.g=['chest','back'];B.min=45;B.eq='db';B.seed=7;const L=_bd.plan();return{n:L.length,eq:L.every(x=>['db','bw'].includes((EX_BY_NAME[x.n]||{}).eq||'db')),g:[...new Set(L.map(x=>_bd.groupOf(EX_BY_NAME[x.n]||x)))].sort().join()}});
@@ -199,8 +199,7 @@ async function seed(){await ev(()=>{const t=today();for(let i=30;i>=1;i--){const
   await ev(()=>barcodeSheet());await W(30);await ev(()=>closeSheet());await W(1500);ok(await ev(()=>!scan&&!($('bcV')&&$('bcV').srcObject)),'camera started after a fast close')});
 
  console.log('Premium');
- await test('exercise demo animates, Health paste applies, weekly review runs',async()=>{await ev(()=>{closeSheet();exInfoSheet(EX.squat.n)});await W(700);ok(await pg.$('#sheetBody .dmbox'),'no demo');
-  const a=await ev(()=>document.querySelector('#sheetBody .dmbox svg').innerHTML);await W(500);ok(await ev(()=>document.querySelector('#sheetBody .dmbox svg').innerHTML)!==a,'demo not moving');await ev(()=>closeSheet());
+ await test('no moving demo, Health paste applies, weekly review runs',async()=>{await ev(()=>{closeSheet();exInfoSheet(EX.squat.n)});await W(400);ok(!(await pg.$('#sheetBody .dmbox')),'moving demo should be gone');await ev(()=>closeSheet());
   const r=await ev(()=>{const x=healthParse('EVENFOLD steps=9123 weight=82.5 unit=kg sleep=444');return x});ok(r&&r.steps=='9123'&&r.weight=='82.5'&&r.sleep=='444','parse '+JSON.stringify(r));
   await ev(()=>weekOpen());ok(await pg.$('#rcp .rcbig'),'no week review');const b1=await ev(()=>{window._bb=document.querySelector('#rcp .b1');return 1});await click('[data-a=rcnext]');ok(await ev(()=>_bb===document.querySelector('#rcp .b1')),'background remounted');await ev(()=>recapClose())});
  await test('pro pack: check-in, custom exercise, plate picture, smart rest',async()=>{/* the check-in shows on plan days; open it so the test does not depend on the weekday */

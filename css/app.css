@@ -1165,3 +1165,11 @@ html.tilt .badge.md.big.got{--msz:100px}html.tilt .tcm{--msz:72px}
 .bdcck{flex:none;width:44px;height:44px}.bdcck.on{background:var(--red);color:var(--onred)}
 .bdcar.done .bdcarl b{opacity:.75}
 .bdcck{border:0;border-radius:12px;background:var(--card2);color:var(--mute);cursor:pointer;display:grid;place-items:center}.bdcck:disabled{opacity:.45}
+
+/* v1.33.2 full-body muscle map in dots: dim base layer plus bright worked muscles */
+.mmht{position:relative;display:block;width:100%;aspect-ratio:210/199}
+.mmht>span{position:absolute;inset:0;background:currentColor;-webkit-mask:var(--ht) center/contain no-repeat;mask:var(--ht) center/contain no-repeat}
+.mmht .mmb{color:var(--mute2);opacity:.75}.mmht .mmh{color:var(--ink)}
+.mmlab{display:flex;justify-content:space-around;font:600 11px var(--display,sans-serif);letter-spacing:.04em;color:var(--mute);margin-top:2px}.mmlab i{font-style:normal}
+.mmleg i{width:9px;height:9px;border-radius:50%;background:var(--ink)}.mmleg i.ms{opacity:1;width:7px;height:7px;background:var(--ink);box-shadow:none;filter:none;opacity:.55}
+.pcard .part .mmlab{display:none}

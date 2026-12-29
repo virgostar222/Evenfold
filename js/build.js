@@ -64,6 +64,28 @@ function htURL(key){if(cache[key])return cache[key];const a=ART[key]||ART.core,W
 function ht(key,cls){return `<span class="ht ${cls||''}" aria-hidden="true" style="--ht:url(${htURL(key)})"></span>`}
 window.htArt=ht;
 
+
+/* ---------- full-body muscle map in the same dot style (exercise sheets, program pages) ---------- */
+function shapeOf(svg){const m=svg.match(/^<(\w+)/)[1],at=k=>{const r=svg.match(new RegExp('\\s'+k+'="([^"]*)"'));return r?r[1]:null};
+ if(m==='path')return new Path2D(at('d'));if(m==='ellipse'){const p=new Path2D();const cx=+at('cx'),cy=+at('cy'),rx=+at('rx'),ry=+at('ry');p.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);return p}
+ if(m==='circle'){const p=new Path2D();p.arc(+at('cx'),+at('cy'),+at('r'),0,Math.PI*2);return p}
+ if(m==='rect'){const p=new Path2D();p.rect(+at('x'),+at('y'),+at('width'),+at('height'));return p}return null}
+let RG=null;function regs(){if(!RG&&typeof regions==='function')RG=regions().map(([m,d])=>[m,shapeOf(d)]).filter(r=>r[1]);return RG||[]}
+function bodyDots(W,H,paint,rad){const K=3,c=document.createElement('canvas');c.width=W*K;c.height=H*K;const x=c.getContext('2d');x.scale(K,K);paint(x);
+ const d=x.getImageData(0,0,W*K,H*K).data,lum=(px,py)=>{px=Math.max(0,Math.min(W*K-1,Math.round(px*K)));py=Math.max(0,Math.min(H*K-1,Math.round(py*K)));return d[(py*W*K+px)*4]/255};
+ const o=document.createElement('canvas');o.width=W*K;o.height=H*K;const g=o.getContext('2d');g.scale(K,K);g.fillStyle='#fff';const S=2.5,R=1.1;
+ for(let row=0,py=S/2;py<H;py+=S,row++)for(let px=(row%2?S:S/2);px<W;px+=S){let v=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)v+=lum(px+dx*R,py+dy*R);v/=9;
+  if(v<0.05)continue;const r=rad(v);if(r<=0.12)continue;g.beginPath();g.arc(px,py,r,0,Math.PI*2);g.fill()}
+ try{return o.toDataURL('image/png')}catch(e){return ''}}
+const mmCache={};
+function mmURLs(P,S2){const key=[...P].sort().join(',')+'|'+[...S2].sort().join(',');if(mmCache[key])return mmCache[key];const L=regs(),W=210,H=199;
+ const base=bodyDots(W,H,x=>{x.fillStyle='#fff';L.forEach(([m,p])=>{if(!P.has(m)&&!S2.has(m))x.fill(p)})},v=>0.28+v*0.62);
+ const hi=bodyDots(W,H,x=>{L.forEach(([m,p])=>{if(P.has(m)){x.fillStyle='#fff';x.fill(p)}else if(S2.has(m)){x.fillStyle='rgb(150,150,150)';x.fill(p)}})},v=>v>0.7?0.5+v*0.78:0.3+v*0.82);
+ return mmCache[key]={base,hi}}
+function muscleMapHT(primary,secondary){const P=new Set(primary||[]),S2=new Set(secondary||[]);const u=mmURLs(P,S2);
+ return `<span class="mmht" role="img" aria-label="Works ${esc([...P].join(', '))}"><span class="mmb" style="--ht:url(${u.base})"></span><span class="mmh" style="--ht:url(${u.hi})"></span></span><span class="mmlab"><i>Front</i><i>Back</i></span>`}
+window.muscleMapHT=muscleMapHT;
+
 /* ---------- exercise finder ---------- */
 let F={g:'',a:'',q:''};
 function finderList(){const q=F.q.trim().toLowerCase();return exList().filter(x=>(!F.g||groupOf(x)===F.g)&&(!F.a||areasOf(x).includes(F.a))&&(!q||x.n.toLowerCase().includes(q)||String(x.m).toLowerCase().includes(q))).sort((a,b)=>(a.t===b.t?0:a.t==='C'?-1:1)||a.n.localeCompare(b.n))}
@@ -141,6 +163,7 @@ window._cardioCard=cardioCard;
 
 /* ---------- install ---------- */
 window.installBuild=function(){if(installBuild.done)return;installBuild.done=1;
+ if(typeof regions==='function')window.muscleMap=muscleMapHT;
  const oTr=AFTER.renderTrain;AFTER.renderTrain=(...a)=>{oTr&&oTr(...a);const v=$('v-train');if(!v||!cur)return;
   const add=$('wAddName');if(add&&!v.querySelector('.bdbar')){const card=add.closest('.card');card&&card.insertAdjacentHTML('beforebegin',`<div class="grid2 bdbar" style="margin-bottom:12px"><button class="btn" data-bd="build">${ht('chest','btn')} Build for me</button><button class="btn" data-bd="find">${ht('back','btn')} Find exercise</button></div>`)}
   const cc=cardioCard();v.querySelector('.bdcar')?.remove();if(cc){const exs=v.querySelectorAll('.ex'),last=exs[exs.length-1];if(last)last.insertAdjacentHTML('afterend',cc);else{const anchor=v.querySelector('.bdbar')||(add&&add.closest('.card'));if(anchor)anchor.insertAdjacentHTML('beforebegin',cc);else v.insertAdjacentHTML('beforeend',cc)}}
